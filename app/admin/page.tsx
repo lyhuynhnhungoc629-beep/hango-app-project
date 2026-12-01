@@ -6,17 +6,35 @@ import { useRouter } from 'next/navigation'
 import {
   Activity,
   BookOpen,
+  FileText,
+  Layers,
   Lock,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
+  Upload,
   Users,
 } from 'lucide-react'
+import { DataImportPanel } from '@/components/admin/data-import-panel'
+import { LearningPathAdminTab } from '@/components/admin/learning-path-admin-tab'
 import { UsersTable, type AdminUserItem } from '@/components/admin/users-table'
 import { QuickActions } from '@/components/admin/quick-actions'
+import { FlashcardAdminView } from '@/components/flashcard/flashcard-admin-view'
 import { AppShell } from '@/components/hango/app-shell'
+import { TopikAdminView } from '@/components/topik/topik-admin-view'
 import { useAuth } from '@/lib/auth-context'
 import type { StudyActivityItem } from '@/lib/backend/user-store'
+import { cn } from '@/lib/utils'
+
+type AdminTab = 'overview' | 'flashcard' | 'learning-path' | 'topik' | 'import'
+
+const ADMIN_TABS: Array<{ id: AdminTab; label: string; icon: typeof Users }> = [
+  { id: 'overview', label: 'Tổng quan & Tài khoản', icon: Users },
+  { id: 'flashcard', label: 'Chủ đề & Từ vựng Flashcard', icon: BookOpen },
+  { id: 'learning-path', label: 'Lộ trình học (7 chặng)', icon: Layers },
+  { id: 'topik', label: 'Đề thi thử TOPIK', icon: FileText },
+  { id: 'import', label: 'Import CSV / JSON', icon: Upload },
+]
 
 interface AdminStats {
   totalAccounts: number
@@ -41,6 +59,7 @@ export default function AdminPage() {
   >([])
   const [fetching, setFetching] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState<AdminTab>('overview')
 
   const isAuthenticated = Boolean(user || profile)
   const isAdmin = Boolean(profile && (profile.role === 'admin' || profile.isRootAdmin))
@@ -205,49 +224,89 @@ export default function AdminPage() {
                 <span>Làm mới dữ liệu</span>
               </button>
             </div>
+
+            {/* Thanh điều hướng các phân hệ Quản trị (Tuần 8) */}
+            <nav
+              aria-label="Phân hệ quản trị"
+              className="mt-5 flex flex-wrap gap-2 border-t border-slate-200 pt-4"
+            >
+              {ADMIN_TABS.map(({ id, label, icon: Icon }) => {
+                const active = activeTab === id
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveTab(id)}
+                    className={cn(
+                      'inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold transition',
+                      active
+                        ? 'border-slate-900 bg-[#2563EB] text-white shadow-[0_2px_0_rgba(15,23,42,0.12)]'
+                        : 'border-slate-300 bg-slate-50 text-slate-700 hover:border-slate-500 hover:bg-white hover:text-slate-900',
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                )
+              })}
+            </nav>
           </section>
 
-          {apiError && (
+          {apiError && activeTab === 'overview' && (
             <div className="rounded-xl border border-red-500 bg-red-50 p-4 text-sm font-semibold text-red-900">
               {apiError}
             </div>
           )}
 
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {statCards.map(({ label, value, unit, note, icon: Icon, iconBg }) => (
-              <li
-                key={label}
-                className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)]"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                    {label}
-                  </span>
-                  <span
-                    className={`flex size-10 items-center justify-center rounded-xl border-2 border-slate-900 shadow-[0_2px_0_rgba(15,23,42,0.15)] ${iconBg}`}
+          {activeTab === 'overview' && (
+            <>
+              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {statCards.map(({ label, value, unit, note, icon: Icon, iconBg }) => (
+                  <li
+                    key={label}
+                    className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)]"
                   >
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                </div>
-                <p className="mt-3 text-3xl font-black text-slate-900">
-                  {value}{' '}
-                  <span className="text-sm font-semibold text-slate-500">{unit}</span>
-                </p>
-                <p className="mt-1 text-xs font-semibold text-emerald-700">{note}</p>
-              </li>
-            ))}
-          </ul>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                        {label}
+                      </span>
+                      <span
+                        className={`flex size-10 items-center justify-center rounded-xl border-2 border-slate-900 shadow-[0_2px_0_rgba(15,23,42,0.15)] ${iconBg}`}
+                      >
+                        <Icon className="size-5" aria-hidden="true" />
+                      </span>
+                    </div>
+                    <p className="mt-3 text-3xl font-black text-slate-900">
+                      {value}{' '}
+                      <span className="text-sm font-semibold text-slate-500">{unit}</span>
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-emerald-700">{note}</p>
+                  </li>
+                ))}
+              </ul>
 
-          <div className="grid gap-6 2xl:grid-cols-[1fr_360px]">
-            <UsersTable
-              users={users}
-              actorIsRootAdmin={isRootAdmin}
-              actorUid={profile.uid}
-              token={token}
-              onRefresh={fetchAdminDashboard}
-            />
-            <QuickActions topLearners={topLearners} recentActivities={recentActivities} />
-          </div>
+              <div className="grid gap-6 2xl:grid-cols-[1fr_360px]">
+                <UsersTable
+                  users={users}
+                  actorIsRootAdmin={isRootAdmin}
+                  actorUid={profile.uid}
+                  token={token}
+                  onRefresh={fetchAdminDashboard}
+                />
+                <QuickActions topLearners={topLearners} recentActivities={recentActivities} />
+              </div>
+            </>
+          )}
+
+          {activeTab === 'flashcard' && <FlashcardAdminView />}
+
+          {activeTab === 'learning-path' && <LearningPathAdminTab />}
+
+          {activeTab === 'topik' && (
+            <TopikAdminView onTryExamAsStudent={() => router.push('/topik')} />
+          )}
+
+          {activeTab === 'import' && <DataImportPanel />}
         </main>
       </div>
     </AppShell>
