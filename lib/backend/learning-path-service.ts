@@ -554,6 +554,7 @@ export async function getLessonDetailForUser(
     LessonCode: string
     LessonNumber: number
     LevelId: number
+    LevelDisplayOrder: number
     LevelTitle: string
     LevelBadge: string
     TotalLessonsInLevel: number
@@ -587,6 +588,7 @@ export async function getLessonDetailForUser(
         ls.LessonCode,
         ls.LessonNumber,
         ls.LevelId,
+        lv.DisplayOrder AS LevelDisplayOrder,
         lv.Title AS LevelTitle,
         lv.BadgeText AS LevelBadge,
         (SELECT COUNT(*) FROM dbo.Lessons ls2 WHERE ls2.LevelId = ls.LevelId AND ls2.Status = 'Published') AS TotalLessonsInLevel,
@@ -841,8 +843,120 @@ export async function getLessonDetailForUser(
     })
   }
 
+  // Chặng 1 (Bảng chữ cái): Buổi 1 (Nguyên âm cơ bản 1) không có Kiểm tra đầu buổi;
+  // từ Buổi 2 trở đi mới có Kiểm tra đầu buổi dựa trên kiến thức các buổi trước.
+  const filteredActivities =
+    header.LevelDisplayOrder === 1 && header.LessonNumber === 1
+      ? activities.filter((a) => a.ActivityType !== 'warmup_quiz')
+      : activities
+
+  // Lấy kiến thức từ buổi gần nhất (chính) và một số ít từ các buổi cũ hơn để dùng cho Kiểm tra đầu buổi
+  const prevJamos: Array<{ ko: string; roman?: string; vi: string; lessonNumber: number; lessonTitle: string }> = []
+  let prevVocabularies: Array<{
+    vocabId: number
+    vocabCode: string
+    ko: string
+    hanja: string | null
+    roman: string
+    vi: string
+    pos: string
+    exKo: string
+    exVi: string
+    topikLevel: string
+  }> = []
+
+  if (header.LessonNumber > 1) {
+    const immediatePrevLesson = header.LessonNumber - 1
+
+    interface RawPrevJamoSection {
+      LessonNumber: number
+      LessonTitle: string
+      ExamplesJson: string | null
+    }
+    const prevSections = await executeSqlJsonQuery<RawPrevJamoSection[]>(`
+      SELECT ls.LessonNumber, ls.Title AS LessonTitle, sec.ExamplesJson
+      FROM dbo.LessonSections sec
+      INNER JOIN dbo.Lessons ls ON ls.LessonId = sec.LessonId
+      WHERE ls.LevelId = ${header.LevelId}
+        AND ls.LessonNumber < ${header.LessonNumber}
+        AND ls.Status = 'Published'
+        AND sec.Status = 'Published'
+        AND sec.SectionType = 'jamo_cards'
+      ORDER BY ls.LessonNumber DESC, sec.DisplayOrder ASC
+      FOR JSON PATH;
+    `).catch(() => [] as RawPrevJamoSection[])
+
+    const recentJamos: typeof prevJamos = []
+    const olderJamos: typeof prevJamos = []
+
+    for (const ps of prevSections) {
+      try {
+        const parsed = ps.ExamplesJson ? JSON.parse(ps.ExamplesJson) : []
+        if (Array.isArray(parsed)) {
+          for (const item of parsed) {
+            if (item && item.ko) {
+              const entry = {
+                ko: String(item.ko),
+                roman: item.roman ? String(item.roman) : '',
+                vi: item.vi ? String(item.vi) : '',
+                lessonNumber: ps.LessonNumber,
+                lessonTitle: ps.LessonTitle,
+              }
+              if (ps.LessonNumber === immediatePrevLesson) {
+                recentJamos.push(entry)
+              } else {
+                olderJamos.push(entry)
+              }
+            }
+          }
+        }
+      } catch {
+        // ignore invalid JSON
+      }
+    }
+
+    // Ưu tiên buổi gần nhất (tối đa 6), cộng thêm tối đa 2 chữ từ các buổi cũ hơn
+    prevJamos.push(...recentJamos.slice(0, 6), ...olderJamos.slice(0, 2))
+
+    interface RawPrevVocab extends RawVocab {
+      LessonNumber: number
+    }
+    const prevVocabRows = await executeSqlJsonQuery<RawPrevVocab[]>(`
+      SELECT
+        ls.LessonNumber,
+        v.VocabId, v.VocabCode, v.KoreanWord, v.Hanja, v.Romanization,
+        v.VietnameseMeaning, v.PartOfSpeech, v.ExampleSentenceKo, v.ExampleSentenceVi,
+        v.TopikLevel, lv.DisplayOrder
+      FROM dbo.LessonVocabulary lv
+      INNER JOIN dbo.Vocabulary v ON v.VocabId = lv.VocabId
+      INNER JOIN dbo.Lessons ls ON ls.LessonId = lv.LessonId
+      WHERE ls.LevelId = ${header.LevelId}
+        AND ls.LessonNumber < ${header.LessonNumber}
+        AND ls.Status = 'Published'
+        AND v.Status = 'Published'
+      ORDER BY ls.LessonNumber DESC, lv.DisplayOrder ASC
+      FOR JSON PATH;
+    `).catch(() => [] as RawPrevVocab[])
+
+    const recentVocab = prevVocabRows.filter((v) => v.LessonNumber === immediatePrevLesson).slice(0, 5)
+    const olderVocab = prevVocabRows.filter((v) => v.LessonNumber < immediatePrevLesson).slice(0, 2)
+
+    prevVocabularies = [...recentVocab, ...olderVocab].map((v) => ({
+      vocabId: v.VocabId,
+      vocabCode: v.VocabCode,
+      ko: v.KoreanWord,
+      hanja: v.Hanja,
+      roman: v.Romanization || '',
+      vi: v.VietnameseMeaning,
+      pos: v.PartOfSpeech,
+      exKo: v.ExampleSentenceKo || '',
+      exVi: v.ExampleSentenceVi || '',
+      topikLevel: v.TopikLevel,
+    }))
+  }
+
   // Kiểm tra các hoạt động bắt buộc trước bài kiểm tra cuối buổi đã hoàn thành chưa
-  const mandatoryPreQuizActivities = activities.filter(
+  const mandatoryPreQuizActivities = filteredActivities.filter(
     (a) => a.IsRequired && a.ActivityType !== 'final_test',
   )
   const completedMandatoryPreQuizCount = mandatoryPreQuizActivities.filter(
@@ -860,6 +974,7 @@ export async function getLessonDetailForUser(
         lessonCode: header.LessonCode,
         lessonNumber: header.LessonNumber,
         levelId: header.LevelId,
+        levelDisplayOrder: header.LevelDisplayOrder,
         levelTitle: header.LevelTitle,
         levelBadge: header.LevelBadge,
         totalLessonsInLevel: header.TotalLessonsInLevel || 9,
@@ -942,7 +1057,11 @@ export async function getLessonDetailForUser(
           targetChars,
         }
       }),
-      activities: activities.map((a) => ({
+      previousKnowledge: {
+        jamos: prevJamos,
+        vocabularies: prevVocabularies,
+      },
+      activities: filteredActivities.map((a) => ({
         activityId: a.ActivityId,
         activityCode: a.ActivityCode,
         activityType: a.ActivityType,
@@ -1276,8 +1395,8 @@ export async function submitExerciseForUser(
     const mandRows = await executeSqlJsonQuery<RawMandatoryCheck[]>(`
       DECLARE @Uid NVARCHAR(128) = ${safeUid};
       SELECT
-        (SELECT COUNT(*) FROM dbo.LessonActivities a WHERE a.LessonId = ${meta.LessonId} AND a.IsRequired = 1 AND a.ActivityType <> 'final_test' AND a.Status = 'Published') AS TotalPreQuizMandatory,
-        (SELECT COUNT(*) FROM dbo.LessonActivities a INNER JOIN dbo.UserActivityProgress uap ON uap.ActivityId = a.ActivityId AND uap.UserUid = @Uid AND uap.IsCompleted = 1 WHERE a.LessonId = ${meta.LessonId} AND a.IsRequired = 1 AND a.ActivityType <> 'final_test' AND a.Status = 'Published') AS CompletedPreQuizMandatory
+        (SELECT COUNT(*) FROM dbo.LessonActivities a INNER JOIN dbo.Lessons ls ON ls.LessonId = a.LessonId INNER JOIN dbo.LearningLevels lv ON lv.LevelId = ls.LevelId WHERE a.LessonId = ${meta.LessonId} AND a.IsRequired = 1 AND a.ActivityType <> 'final_test' AND a.Status = 'Published' AND NOT (lv.DisplayOrder = 1 AND ls.LessonNumber = 1 AND a.ActivityType = 'warmup_quiz')) AS TotalPreQuizMandatory,
+        (SELECT COUNT(*) FROM dbo.LessonActivities a INNER JOIN dbo.Lessons ls ON ls.LessonId = a.LessonId INNER JOIN dbo.LearningLevels lv ON lv.LevelId = ls.LevelId INNER JOIN dbo.UserActivityProgress uap ON uap.ActivityId = a.ActivityId AND uap.UserUid = @Uid AND uap.IsCompleted = 1 WHERE a.LessonId = ${meta.LessonId} AND a.IsRequired = 1 AND a.ActivityType <> 'final_test' AND a.Status = 'Published' AND NOT (lv.DisplayOrder = 1 AND ls.LessonNumber = 1 AND a.ActivityType = 'warmup_quiz')) AS CompletedPreQuizMandatory
       FOR JSON PATH;
     `)
     const mand = mandRows[0]
@@ -2494,4 +2613,127 @@ export async function adminMutateCurriculumInSqlServer(payload: {
   }
 
   throw new Error('INVALID_ADMIN_CURRICULUM_ACTION')
+}
+
+/**
+ * Mở khóa lộ trình học phù hợp cho học viên dựa trên kết quả bài thi thử TOPIK I / II.
+ * - Mở khóa các chặng có DisplayOrder <= targetDisplayOrder (các chặng trước thành 'Available', chặng mục tiêu thành 'InProgress').
+ * - Mở khóa buổi học đầu tiên của các chặng được mở và đặt CurrentLevelId/CurrentLessonId về chặng mục tiêu.
+ */
+export async function unlockLearningPathByPlacement(
+  userUid: string,
+  targetDisplayOrder: number,
+): Promise<{
+  unlockedLevelId: number
+  unlockedDisplayOrder: number
+  levelTitle: string
+  levelBadge: string
+  topikLevel: string
+}> {
+  await ensureUserLearningProgressInitialized(userUid)
+  const safeUid = sqlStr(userUid)
+  const clampedOrder = Math.max(1, Math.min(7, sqlInt(targetDisplayOrder, 1)))
+
+  interface UnlockResultRow {
+    LevelId: number
+    DisplayOrder: number
+    Title: string
+    BadgeText: string
+    TopikLevel: string
+  }
+
+  const rows = await executeSqlJsonQuery<UnlockResultRow[]>(`
+    DECLARE @Uid NVARCHAR(128) = ${safeUid};
+    DECLARE @TargetOrder INT = ${clampedOrder};
+    DECLARE @PathId INT = (SELECT TOP 1 PathId FROM dbo.LearningPaths WHERE Status = 'Published' ORDER BY PathId ASC);
+    DECLARE @TargetLevelId INT = (
+      SELECT TOP 1 LevelId
+      FROM dbo.LearningLevels
+      WHERE PathId = @PathId AND Status = 'Published' AND DisplayOrder <= @TargetOrder
+      ORDER BY DisplayOrder DESC
+    );
+    DECLARE @TargetLessonId INT = (
+      SELECT TOP 1 LessonId
+      FROM dbo.Lessons
+      WHERE LevelId = @TargetLevelId AND Status = 'Published'
+      ORDER BY DisplayOrder ASC
+    );
+    DECLARE @TargetActivityId INT = (
+      SELECT TOP 1 ActivityId
+      FROM dbo.LessonActivities
+      WHERE LessonId = @TargetLessonId AND Status = 'Published'
+      ORDER BY DisplayOrder ASC
+    );
+
+    -- 1. Mở khóa các chặng <= @TargetOrder (không hạ trạng thái nếu đã Completed)
+    UPDATE ulp
+    SET
+      UnlockStatus = CASE
+        WHEN ulp.UnlockStatus = 'Completed' THEN 'Completed'
+        WHEN lv.LevelId = @TargetLevelId THEN 'InProgress'
+        ELSE 'Available'
+      END,
+      UnlockedAt = ISNULL(ulp.UnlockedAt, SYSUTCDATETIME())
+    FROM dbo.UserLevelProgress ulp
+    INNER JOIN dbo.LearningLevels lv ON lv.LevelId = ulp.LevelId
+    WHERE ulp.UserUid = @Uid
+      AND lv.PathId = @PathId
+      AND lv.Status = 'Published'
+      AND lv.DisplayOrder <= @TargetOrder;
+
+    -- 2. Mở khóa buổi học đầu tiên của các chặng <= @TargetOrder
+    ;WITH FirstLessons AS (
+      SELECT ls.LessonId, ls.LevelId,
+        ROW_NUMBER() OVER (PARTITION BY ls.LevelId ORDER BY ls.DisplayOrder ASC) AS rn
+      FROM dbo.Lessons ls
+      INNER JOIN dbo.LearningLevels lv ON lv.LevelId = ls.LevelId
+      WHERE lv.PathId = @PathId AND lv.Status = 'Published' AND ls.Status = 'Published' AND lv.DisplayOrder <= @TargetOrder
+    )
+    UPDATE ulsp
+    SET
+      UnlockStatus = CASE
+        WHEN ulsp.UnlockStatus = 'Completed' THEN 'Completed'
+        WHEN ulsp.LessonId = @TargetLessonId THEN 'InProgress'
+        WHEN ulsp.UnlockStatus = 'Locked' THEN 'Available'
+        ELSE ulsp.UnlockStatus
+      END,
+      UnlockedAt = ISNULL(ulsp.UnlockedAt, SYSUTCDATETIME())
+    FROM dbo.UserLessonProgress ulsp
+    INNER JOIN FirstLessons fl ON fl.LessonId = ulsp.LessonId AND fl.rn = 1
+    WHERE ulsp.UserUid = @Uid;
+
+    -- 3. Cập nhật chặng/buổi hiện tại trong UserLearningProgress
+    IF @TargetLevelId IS NOT NULL AND @TargetLessonId IS NOT NULL
+    BEGIN
+      UPDATE dbo.UserLearningProgress
+      SET
+        CurrentLevelId = @TargetLevelId,
+        CurrentLessonId = @TargetLessonId,
+        CurrentActivityId = @TargetActivityId
+      WHERE UserUid = @Uid;
+    END
+
+    SELECT TOP 1
+      lv.LevelId,
+      lv.DisplayOrder,
+      lv.Title,
+      lv.BadgeText,
+      lv.TopikLevel
+    FROM dbo.LearningLevels lv
+    WHERE lv.LevelId = @TargetLevelId
+    FOR JSON PATH;
+  `)
+
+  const row = rows[0]
+  if (!row) {
+    throw new Error('Không tìm thấy chặng lộ trình phù hợp để mở khóa.')
+  }
+
+  return {
+    unlockedLevelId: row.LevelId,
+    unlockedDisplayOrder: row.DisplayOrder,
+    levelTitle: row.Title,
+    levelBadge: row.BadgeText,
+    topikLevel: row.TopikLevel,
+  }
 }

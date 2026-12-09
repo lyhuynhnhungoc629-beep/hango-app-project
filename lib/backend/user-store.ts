@@ -17,6 +17,7 @@ import {
   verifyIncomingAuthToken,
   syncFirebaseUserLockState,
   deleteFirebaseAuthAccount,
+  getAdminAuth,
   getAdminFirestore,
 } from '@/lib/backend/firebase-admin'
 import type { SrsState } from '@/lib/backend/srs'
@@ -28,6 +29,7 @@ export interface UserAccountRecord {
   email: string
   passwordHash?: string
   photoURL: string | null
+  hasCustomAvatar?: boolean
   provider: string
   role: UserRole
   isRootAdmin: boolean
@@ -423,7 +425,7 @@ export async function authenticateUserCredentials(params: {
   if (params.displayName && !user.displayName) {
     user.displayName = params.displayName
   }
-  if (params.photoURL) {
+  if (params.photoURL && !user.hasCustomAvatar && !user.photoURL) {
     user.photoURL = params.photoURL
   }
 
@@ -1093,4 +1095,352 @@ export function getAdminDashboardData() {
 export function getAllStudentAccounts(): UserAccountRecord[] {
   const store = loadStore()
   return Object.values(store.users).filter((u) => u.role === 'student' && !u.isRootAdmin)
+}
+
+interface RealisticSeedSpec {
+  name: string
+  email: string
+  xp: number
+  streak: number
+  totalStudyMinutes: number
+  learnedVocabCount: number
+  daysAgoCreated: number
+  topikScore?: number
+  topikTitle?: string
+}
+
+const REALISTIC_STUDENT_SEEDS: RealisticSeedSpec[] = [
+  {
+    name: 'Nguyễn Thảo Vy',
+    email: 'thaovy.nguyen@gmail.com',
+    xp: 2145,
+    streak: 19,
+    totalStudyMinutes: 465,
+    learnedVocabCount: 142,
+    daysAgoCreated: 38,
+    topikScore: 176,
+    topikTitle: 'Đề thi thử TOPIK I - Kỳ 35',
+  },
+  {
+    name: 'Trần Quốc Bảo',
+    email: 'quocbao.tran@gmail.com',
+    xp: 1680,
+    streak: 12,
+    totalStudyMinutes: 370,
+    learnedVocabCount: 118,
+    daysAgoCreated: 31,
+    topikScore: 158,
+    topikTitle: 'Đề thi thử TOPIK I - Kỳ 36',
+  },
+  {
+    name: 'Lê Minh Anh',
+    email: 'minhanh.le@gmail.com',
+    xp: 1295,
+    streak: 15,
+    totalStudyMinutes: 295,
+    learnedVocabCount: 94,
+    daysAgoCreated: 27,
+    topikScore: 142,
+    topikTitle: 'Đề thi thử TOPIK I - Kỳ 35',
+  },
+  {
+    name: 'Phạm Hoàng Nam',
+    email: 'hoangnam.pham@gmail.com',
+    xp: 875,
+    streak: 7,
+    totalStudyMinutes: 210,
+    learnedVocabCount: 68,
+    daysAgoCreated: 22,
+  },
+  {
+    name: 'Võ Khánh Linh',
+    email: 'khanhlinh.vo@gmail.com',
+    xp: 640,
+    streak: 9,
+    totalStudyMinutes: 165,
+    learnedVocabCount: 51,
+    daysAgoCreated: 18,
+  },
+  {
+    name: 'Đỗ Tuấn Kiệt',
+    email: 'tuankiet.do@gmail.com',
+    xp: 418,
+    streak: 4,
+    totalStudyMinutes: 115,
+    learnedVocabCount: 34,
+    daysAgoCreated: 14,
+  },
+  {
+    name: 'Bùi Mỹ Duyên',
+    email: 'myduyen.bui@gmail.com',
+    xp: 235,
+    streak: 5,
+    totalStudyMinutes: 68,
+    learnedVocabCount: 19,
+    daysAgoCreated: 9,
+  },
+  {
+    name: 'Hồ Đức Mạnh',
+    email: 'ducmanh.ho@gmail.com',
+    xp: 115,
+    streak: 2,
+    totalStudyMinutes: 35,
+    learnedVocabCount: 11,
+    daysAgoCreated: 5,
+  },
+  {
+    name: 'Ngô Phương Nhi',
+    email: 'phuongnhi.ngo@gmail.com',
+    xp: 1920,
+    streak: 16,
+    totalStudyMinutes: 410,
+    learnedVocabCount: 129,
+    daysAgoCreated: 34,
+    topikScore: 164,
+    topikTitle: 'Đề thi thử TOPIK I - Kỳ 35',
+  },
+  {
+    name: 'Đặng Quang Huy',
+    email: 'quanghuy.dang@gmail.com',
+    xp: 1490,
+    streak: 11,
+    totalStudyMinutes: 330,
+    learnedVocabCount: 105,
+    daysAgoCreated: 29,
+    topikScore: 150,
+    topikTitle: 'Đề thi thử TOPIK I - Kỳ 36',
+  },
+  {
+    name: 'Trịnh Ngọc Hân',
+    email: 'ngochan.trinh@gmail.com',
+    xp: 1065,
+    streak: 10,
+    totalStudyMinutes: 255,
+    learnedVocabCount: 82,
+    daysAgoCreated: 24,
+  },
+  {
+    name: 'Lý Gia Bảo',
+    email: 'giabao.ly@gmail.com',
+    xp: 760,
+    streak: 6,
+    totalStudyMinutes: 188,
+    learnedVocabCount: 59,
+    daysAgoCreated: 19,
+  },
+  {
+    name: 'Huỳnh Thanh Trúc',
+    email: 'thanhtruc.huynh@gmail.com',
+    xp: 535,
+    streak: 8,
+    totalStudyMinutes: 140,
+    learnedVocabCount: 43,
+    daysAgoCreated: 15,
+  },
+  {
+    name: 'Dương Minh Khôi',
+    email: 'minhkhoi.duong@gmail.com',
+    xp: 310,
+    streak: 3,
+    totalStudyMinutes: 85,
+    learnedVocabCount: 25,
+    daysAgoCreated: 11,
+  },
+  {
+    name: 'Mai Thảo Ngân',
+    email: 'thaongan.mai@gmail.com',
+    xp: 175,
+    streak: 4,
+    totalStudyMinutes: 52,
+    learnedVocabCount: 16,
+    daysAgoCreated: 7,
+  },
+]
+
+/**
+ * Tạo các tài khoản học viên thực tế (lưu đồng bộ vào Firebase Auth nếu có Admin SDK, Cloud Firestore và user-store)
+ */
+export async function seedRealisticStudentAccounts(): Promise<{
+  createdCount: number
+  createdEmails: string[]
+}> {
+  const store = loadStore()
+  const adminAuth = getAdminAuth()
+  const createdEmails: string[] = []
+  const nowMs = Date.now()
+  const todayStr = new Date().toISOString().slice(0, 10)
+
+  for (const spec of REALISTIC_STUDENT_SEEDS) {
+    const email = spec.email.toLowerCase()
+    const exists = Object.values(store.users).some((u) => u.email.toLowerCase() === email)
+    if (exists) continue
+
+    let uid = `usr_${crypto.createHash('sha256').update(email).digest('hex').slice(0, 20)}`
+
+    // Thử tạo trên Firebase Authentication nếu Admin SDK đã cấu hình Service Account
+    if (adminAuth) {
+      try {
+        const existingFb = await adminAuth.getUserByEmail(email).catch(() => null)
+        if (existingFb) {
+          uid = existingFb.uid
+        } else {
+          const createdFb = await adminAuth.createUser({
+            email,
+            password: 'HangoStudent@2026',
+            displayName: spec.name,
+            emailVerified: true,
+          })
+          uid = createdFb.uid
+        }
+      } catch {
+        // Fallback giữ nguyên uid deterministic nếu môi trường chưa gắn Service Account key
+      }
+    }
+
+    const createdAt = new Date(nowMs - spec.daysAgoCreated * 86_400_000).toISOString()
+    const lastLoginAt = new Date(nowMs - Math.floor(Math.random() * 12) * 3_600_000).toISOString()
+    const level = calculateLevelFromXp(spec.xp)
+
+    const record: UserAccountRecord = {
+      uid,
+      displayName: spec.name,
+      email,
+      passwordHash: hashPassword('HangoStudent@2026'),
+      photoURL: null,
+      provider: 'password',
+      role: 'student',
+      isRootAdmin: false,
+      locked: false,
+      level,
+      xp: spec.xp,
+      streak: spec.streak,
+      lastStudyDate: todayStr,
+      totalStudyMinutes: spec.totalStudyMinutes,
+      learnedVocabCount: spec.learnedVocabCount,
+      createdAt,
+      lastLoginAt,
+      updatedAt: lastLoginAt,
+    }
+
+    const progress = createEmptyProgress(uid)
+    progress.studyHistory = [
+      {
+        id: `act_${uid}_1`,
+        type: 'srs',
+        title: 'Ôn tập từ vựng Flashcard SRS',
+        detail: `Đã ghi nhớ ${spec.learnedVocabCount} từ vựng theo lộ trình.`,
+        xpEarned: Math.min(45, Math.round(spec.xp * 0.1)),
+        timestamp: lastLoginAt,
+      },
+      {
+        id: `act_${uid}_2`,
+        type: 'pomodoro',
+        title: 'Hoàn thành phiên học Pomodoro',
+        detail: `Tổng thời gian tích lũy ${spec.totalStudyMinutes} phút học tập trung.`,
+        xpEarned: 25,
+        timestamp: new Date(nowMs - 86_400_000).toISOString(),
+      },
+    ]
+
+    if (spec.topikScore && spec.topikTitle) {
+      progress.topikResults = [
+        {
+          examId: 'topik-1-35',
+          examTitle: spec.topikTitle,
+          score: spec.topikScore,
+          maxScore: 200,
+          correctCount: Math.round((spec.topikScore / 200) * 70),
+          totalQuestions: 70,
+          durationSeconds: 3240,
+          levelAchieved: spec.topikScore >= 140 ? 'Cấp 2 (2급)' : 'Cấp 1 (1급)',
+          submittedAt: new Date(nowMs - 2 * 86_400_000).toISOString(),
+        },
+      ]
+    }
+
+    store.users[uid] = record
+    store.progress[uid] = progress
+    createdEmails.push(email)
+
+    void syncDocToFirestoreWithTimeout('users', uid, toPublicUserProfile(record))
+  }
+
+  if (createdEmails.length > 0) {
+    saveStore(store)
+  }
+
+  return {
+    createdCount: createdEmails.length,
+    createdEmails,
+  }
+}
+
+/**
+ * Người dùng tự cập nhật tên hiển thị và ảnh đại diện của chính mình
+ */
+export function updateSelfProfile(
+  uid: string,
+  updates: { displayName?: string; photoURL?: string | null },
+): UserAccountRecord {
+  const store = loadStore()
+  const existing = store.users[uid]
+  if (!existing) {
+    throw new Error('USER_NOT_FOUND')
+  }
+
+  const nextName =
+    typeof updates.displayName === 'string' && updates.displayName.trim().length > 0
+      ? updates.displayName.trim().slice(0, 80)
+      : existing.displayName
+
+  const nextPhoto = updates.photoURL !== undefined ? updates.photoURL : existing.photoURL
+
+  const updated: UserAccountRecord = {
+    ...existing,
+    displayName: nextName,
+    photoURL: nextPhoto,
+    hasCustomAvatar: updates.photoURL !== undefined ? true : existing.hasCustomAvatar,
+    updatedAt: new Date().toISOString(),
+  }
+
+  store.users[uid] = updated
+  saveStore(store)
+
+  void syncDocToFirestoreWithTimeout('users', uid, toPublicUserProfile(updated))
+  return updated
+}
+
+/**
+ * Người dùng tự đổi mật khẩu trên hệ thống (đồng bộ passwordHash)
+ */
+export function changeSelfPassword(
+  uid: string,
+  params: { currentPassword?: string; newPassword: string; skipCurrentCheck?: boolean },
+): UserAccountRecord {
+  const store = loadStore()
+  const existing = store.users[uid]
+  if (!existing) {
+    throw new Error('USER_NOT_FOUND')
+  }
+
+  const newPw = params.newPassword.trim()
+  if (newPw.length < 6) {
+    throw new Error('PASSWORD_TOO_SHORT')
+  }
+
+  if (!params.skipCurrentCheck && existing.passwordHash) {
+    if (!params.currentPassword || !verifyPassword(params.currentPassword, existing.passwordHash)) {
+      throw new Error('INVALID_CURRENT_PASSWORD')
+    }
+  }
+
+  const updated: UserAccountRecord = {
+    ...existing,
+    passwordHash: hashPassword(newPw),
+    updatedAt: new Date().toISOString(),
+  }
+
+  store.users[uid] = updated
+  saveStore(store)
+  return updated
 }

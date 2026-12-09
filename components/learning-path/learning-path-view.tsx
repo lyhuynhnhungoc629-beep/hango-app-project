@@ -124,6 +124,7 @@ interface LessonDetailData {
     lessonCode: string
     lessonNumber: number
     levelId: number
+    levelDisplayOrder?: number
     levelTitle: string
     levelBadge: string
     totalLessonsInLevel?: number
@@ -159,6 +160,21 @@ interface LessonDetailData {
     examples: Array<{ ko: string; roman?: string; vi: string }>
     displayOrder: number
   }>
+  previousKnowledge?: {
+    jamos: Array<{ ko: string; roman?: string; vi: string; lessonNumber: number; lessonTitle: string }>
+    vocabularies: Array<{
+      vocabId: number
+      vocabCode: string
+      ko: string
+      hanja: string | null
+      roman: string
+      vi: string
+      pos: string
+      exKo: string
+      exVi: string
+      topikLevel: string
+    }>
+  }
   vocabularies: Array<{
     vocabId: number
     vocabCode: string
@@ -280,6 +296,204 @@ function formatEstimatedTime(minutes: number) {
     return m > 0 ? `~${h}g${m}` : `~${h} giờ`
   }
   return `~${minutes} phút`
+}
+
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const cleaned = text.replace(/sáng제/g, 'sáng chế')
+  const parts = cleaned.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-extrabold text-slate-900">
+          {part.slice(2, -2)}
+        </strong>
+      )
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="mx-0.5 rounded-md border border-violet-200 bg-violet-50 px-1.5 py-0.5 font-mono text-[12px] font-bold text-violet-950"
+        >
+          {part.slice(1, -1)}
+        </code>
+      )
+    }
+    return <span key={idx}>{part}</span>
+  })
+}
+
+function TheoryMarkdownRenderer({ content }: { content: string }) {
+  const lines = content.replace(/\r\n/g, '\n').split('\n')
+  const blocks: React.ReactNode[] = []
+  let i = 0
+
+  const isTableRow = (line: string) => /^\s*\|.*\|\s*$/.test(line)
+  const isSeparatorRow = (line: string) => /^\s*\|[\s:-|]+\|\s*$/.test(line)
+  const splitRow = (line: string) =>
+    line
+      .trim()
+      .replace(/^\|/, '')
+      .replace(/\|$/, '')
+      .split('|')
+      .map((c) => c.trim())
+
+  while (i < lines.length) {
+    const raw = lines[i]
+    const trimmed = raw.trim()
+
+    if (!trimmed) {
+      i++
+      continue
+    }
+
+    // 1. Heading (##, ###, ####)
+    const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/)
+    if (headingMatch) {
+      const level = headingMatch[1].length
+      const titleText = headingMatch[2]
+      blocks.push(
+        <div
+          key={`h-${i}`}
+          className={cn(
+            'mt-4 first:mt-0 border-l-4 border-[#2563EB] bg-white/80 py-1.5 pl-3 pr-2 rounded-r-lg',
+            level <= 2 ? 'text-base font-black text-slate-900' : 'text-sm font-extrabold text-slate-900',
+          )}
+        >
+          {renderInlineMarkdown(titleText)}
+        </div>,
+      )
+      i++
+      continue
+    }
+
+    // 2. Markdown Table
+    if (isTableRow(trimmed) && i + 1 < lines.length && isSeparatorRow(lines[i + 1])) {
+      const headers = splitRow(trimmed)
+      i += 2
+      const rows: string[][] = []
+      while (i < lines.length && isTableRow(lines[i].trim())) {
+        rows.push(splitRow(lines[i]))
+        i++
+      }
+      blocks.push(
+        <div
+          key={`tbl-${i}`}
+          className="my-3 overflow-x-auto rounded-xl border border-slate-300 bg-white shadow-xs"
+        >
+          <table className="w-full border-collapse text-left text-xs md:text-sm">
+            <thead>
+              <tr className="border-b border-slate-300 bg-violet-50 text-violet-950">
+                {headers.map((h, hIdx) => (
+                  <th key={hIdx} className="px-3.5 py-2.5 font-extrabold whitespace-nowrap">
+                    {renderInlineMarkdown(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {rows.map((r, rIdx) => (
+                <tr key={rIdx} className={rIdx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'}>
+                  {headers.map((_, cIdx) => (
+                    <td key={cIdx} className="px-3.5 py-2.5 align-top text-slate-700 leading-relaxed">
+                      {renderInlineMarkdown(r[cIdx] ?? '')}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      )
+      continue
+    }
+
+    // 3. Blockquote (> ...)
+    if (trimmed.startsWith('>')) {
+      const quoteLines: string[] = []
+      while (i < lines.length && lines[i].trim().startsWith('>')) {
+        quoteLines.push(lines[i].trim().replace(/^>\s?/, ''))
+        i++
+      }
+      blocks.push(
+        <div
+          key={`qt-${i}`}
+          className="my-2.5 rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs leading-relaxed text-amber-950 md:text-sm"
+        >
+          {quoteLines.map((ql, qIdx) => (
+            <p key={qIdx}>{renderInlineMarkdown(ql)}</p>
+          ))}
+        </div>,
+      )
+      continue
+    }
+
+    // 4. Bullet list (- or *)
+    if (/^[-*•]\s+/.test(trimmed)) {
+      const items: string[] = []
+      while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-*•]\s+/, ''))
+        i++
+      }
+      blocks.push(
+        <ul key={`ul-${i}`} className="my-2 space-y-1.5 pl-1 text-xs leading-relaxed text-slate-700 md:text-sm">
+          {items.map((it, idx) => (
+            <li key={idx} className="flex items-start gap-2 rounded-lg bg-white/70 px-3 py-1.5 border border-slate-200/80">
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#7C3AED]" />
+              <span>{renderInlineMarkdown(it)}</span>
+            </li>
+          ))}
+        </ul>,
+      )
+      continue
+    }
+
+    // 5. Ordered list (1. 2. ...)
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items: { num: string; text: string }[] = []
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        const m = lines[i].trim().match(/^(\d+)\.\s+(.+)$/)
+        if (m) items.push({ num: m[1], text: m[2] })
+        i++
+      }
+      blocks.push(
+        <ol key={`ol-${i}`} className="my-2 space-y-1.5 pl-1 text-xs leading-relaxed text-slate-700 md:text-sm">
+          {items.map((it, idx) => (
+            <li key={idx} className="flex items-start gap-2.5 rounded-lg bg-white/70 px-3 py-1.5 border border-slate-200/80">
+              <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-blue-100 text-[11px] font-black text-[#2563EB]">
+                {it.num}
+              </span>
+              <span>{renderInlineMarkdown(it.text)}</span>
+            </li>
+          ))}
+        </ol>,
+      )
+      continue
+    }
+
+    // 6. Regular paragraph (always advance at least 1 line to prevent infinite loops)
+    const paraLines: string[] = [lines[i].trim()]
+    i++
+    while (
+      i < lines.length &&
+      lines[i].trim() !== '' &&
+      !/^#{1,4}\s+/.test(lines[i].trim()) &&
+      !(isTableRow(lines[i].trim()) && i + 1 < lines.length && isSeparatorRow(lines[i + 1])) &&
+      !/^[-*•]\s+/.test(lines[i].trim()) &&
+      !/^\d+\.\s+/.test(lines[i].trim()) &&
+      !lines[i].trim().startsWith('>')
+    ) {
+      paraLines.push(lines[i].trim())
+      i++
+    }
+    blocks.push(
+      <p key={`p-${i}`} className="my-1.5 text-xs leading-relaxed text-slate-700 md:text-sm">
+        {renderInlineMarkdown(paraLines.join(' '))}
+      </p>,
+    )
+  }
+
+  return <div className="space-y-1">{blocks}</div>
 }
 
 function getStepperButtonMeta(activityType: string, rawTitle: string) {
@@ -427,6 +641,21 @@ export function LearningPathView() {
   const [practiceIdx, setPracticeIdx] = useState(0)
   const [practicePickedOption, setPracticePickedOption] = useState<string | null>(null)
   const [practiceScore, setPracticeScore] = useState(0)
+  const [practiceMode, setPracticeMode] = useState<'read' | 'listen' | 'typing'>('read')
+  const [typingInput, setTypingInput] = useState('')
+  const [typingResult, setTypingResult] = useState<'correct' | 'wrong' | null>(null)
+
+  // Luyện viết giấy ô vuông 원고지 cho Chặng 2-7
+  const [wongojiText, setWongojiText] = useState('')
+
+  // Kiểm tra trình độ đầu vào (Placement Test)
+  const [showPlacementModal, setShowPlacementModal] = useState(false)
+  const [placementQuickQuiz, setPlacementQuickQuiz] = useState(false)
+  const [unlockedBanner, setUnlockedBanner] = useState<string | null>(null)
+  const [placementIdx, setPlacementIdx] = useState(0)
+  const [placementScore, setPlacementScore] = useState(0)
+  const [placementPicked, setPlacementPicked] = useState<number | null>(null)
+  const [placementDone, setPlacementDone] = useState(false)
 
   // Bài kiểm tra cuối buổi (Final Test)
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({})
@@ -513,9 +742,33 @@ export function LearningPathView() {
         setLevels(json.levels || [])
         setContentSources(json.contentSources || [])
 
-        const initialLevelId = json.journey?.currentLevelId || json.levels?.[0]?.levelId || 1
+        const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
+        const unlockedParam = urlParams?.get('unlockedLevel')
+        const unlockedId = unlockedParam ? Number(unlockedParam) : NaN
+        const matchedUnlocked = Number.isFinite(unlockedId)
+          ? (json.levels || []).find((lv: LevelItem) => lv.levelId === unlockedId)
+          : null
+
+        const initialLevelId = matchedUnlocked?.levelId || json.journey?.currentLevelId || json.levels?.[0]?.levelId || 1
         setSelectedLevelId(initialLevelId)
         void fetchLevelDetail(initialLevelId, targetUid)
+
+        if (matchedUnlocked) {
+          setUnlockedBanner(
+            `🎉 Đã mở khóa ${matchedUnlocked.title} (${matchedUnlocked.badgeText}) dựa trên kết quả thi thử TOPIK của bạn!`,
+          )
+        } else if (
+          !isAdmin &&
+          !inspectingStudent &&
+          profile?.uid &&
+          typeof window !== 'undefined' &&
+          (json.journey?.completedLessonsCount ?? 0) === 0 &&
+          !localStorage.getItem(`hango_placement_done_${profile.uid}`) &&
+          !sessionStorage.getItem(`hango_placement_dismissed_${profile.uid}`)
+        ) {
+          setPlacementQuickQuiz(false)
+          setShowPlacementModal(true)
+        }
       } catch {
         setError('Không thể kết nối tới máy chủ lộ trình học.')
       } finally {
@@ -797,9 +1050,12 @@ export function LearningPathView() {
     return cards
   }, [activeLessonData, jamoSection])
 
-  // Danh sách câu hỏi phản xạ nhanh cho bước "Kiểm tra đầu buổi" và "Trắc nghiệm"
-  const interactivePracticeQuestions = useMemo(() => {
-    if (!activeLessonData) return []
+  // Hàm tạo câu hỏi phản xạ từ danh sách chữ cái, từ vựng và ngữ pháp
+  const buildPracticeQuestions = (
+    jamos: Array<{ ko: string; roman?: string; vi: string }>,
+    vocabularies: Array<{ ko: string; roman: string; vi: string; exKo: string; exVi: string }>,
+    grammars: Array<{ pattern: string; meaningVi: string; usage: string; exKo: string; exVi: string }> = [],
+  ) => {
     const list: Array<{
       prompt: string
       highlight: string
@@ -808,12 +1064,12 @@ export function LearningPathView() {
       explanation: string
     }> = []
 
-    const jamos = jamoSection?.examples || []
     for (let i = 0; i < jamos.length; i++) {
       const target = jamos[i]
       const distractors = jamos
         .filter((_, idx) => idx !== i)
         .map((x) => x.roman || x.vi)
+        .filter((val, idx, arr) => val !== (target.roman || target.vi) && arr.indexOf(val) === idx)
         .slice(0, 3)
       while (distractors.length < 3) {
         const fallback = ['a', 'eo · ơ', 'o · ô', 'u', 'eu · ư', 'i'][distractors.length]
@@ -835,24 +1091,89 @@ export function LearningPathView() {
       })
     }
 
-    for (let i = 0; i < activeLessonData.vocabularies.length; i++) {
-      const v = activeLessonData.vocabularies[i]
-      const distractors = activeLessonData.vocabularies
+    const fallbackMeanings = [
+      'Thư viện / Trường học',
+      'Thời tiết hôm nay',
+      'Kế hoạch cuối tuần',
+      'Phương tiện giao thông',
+      'Kinh tế và xã hội',
+      'Văn hóa truyền thống',
+    ]
+
+    for (let i = 0; i < vocabularies.length; i++) {
+      const v = vocabularies[i]
+      const distractors = vocabularies
         .filter((_, idx) => idx !== i)
         .map((x) => x.vi)
+        .filter((val, idx, arr) => val !== v.vi && arr.indexOf(val) === idx)
         .slice(0, 3)
+      for (const fb of fallbackMeanings) {
+        if (distractors.length >= 3) break
+        if (fb !== v.vi && !distractors.includes(fb)) {
+          distractors.push(fb)
+        }
+      }
       const opts = [v.vi, ...distractors].sort((a, b) => a.localeCompare(b))
       list.push({
-        prompt: `Từ tiếng Hàn "${v.ko}" (${v.roman}) có nghĩa tiếng Việt là gì?`,
+        prompt: `Từ tiếng Hàn "${v.ko}"${v.roman ? ` (${v.roman})` : ''} có nghĩa tiếng Việt là gì?`,
         highlight: v.ko,
         correctText: v.vi,
         options: opts,
-        explanation: `${v.ko} [${v.roman}]: ${v.vi}. Ví dụ: ${v.exKo} (${v.exVi})`,
+        explanation: `${v.ko}${v.roman ? ` [${v.roman}]` : ''}: ${v.vi}.${v.exKo ? ` Ví dụ: ${v.exKo} (${v.exVi})` : ''}`,
+      })
+    }
+
+    const fallbackGrammarMeanings = [
+      'Diễn tả sự phủ định',
+      'Diễn tả hành động đã kết thúc trong quá khứ',
+      'Diễn tả sự so sánh hơn kém',
+      'Diễn tả lời khuyên hoặc mệnh lệnh nhẹ',
+    ]
+
+    for (let i = 0; i < grammars.length; i++) {
+      const g = grammars[i]
+      const distractors = grammars
+        .filter((_, idx) => idx !== i)
+        .map((x) => x.meaningVi)
+        .filter((val, idx, arr) => val !== g.meaningVi && arr.indexOf(val) === idx)
+        .slice(0, 3)
+      for (const fb of fallbackGrammarMeanings) {
+        if (distractors.length >= 3) break
+        if (fb !== g.meaningVi && !distractors.includes(fb)) {
+          distractors.push(fb)
+        }
+      }
+      const opts = [g.meaningVi, ...distractors].sort((a, b) => a.localeCompare(b))
+      list.push({
+        prompt: `Mẫu ngữ pháp "${g.pattern}" dùng để diễn tả ý nghĩa nào?`,
+        highlight: g.pattern,
+        correctText: g.meaningVi,
+        options: opts,
+        explanation: `${g.pattern}: ${g.usage} Ví dụ: ${g.exKo} (${g.exVi})`,
       })
     }
 
     return list
+  }
+
+  // Danh sách câu hỏi phản xạ nhanh cho bước "Trắc nghiệm" (kiến thức buổi hiện tại)
+  const interactivePracticeQuestions = useMemo(() => {
+    if (!activeLessonData) return []
+    return buildPracticeQuestions(
+      jamoSection?.examples || [],
+      activeLessonData.vocabularies,
+      activeLessonData.grammars,
+    )
   }, [activeLessonData, jamoSection])
+
+  // Danh sách câu hỏi cho bước "Kiểm tra đầu buổi" (kiến thức đã học từ các buổi trước)
+  const warmupPracticeQuestions = useMemo(() => {
+    if (!activeLessonData?.previousKnowledge) return []
+    return buildPracticeQuestions(
+      activeLessonData.previousKnowledge.jamos || [],
+      activeLessonData.previousKnowledge.vocabularies || [],
+    )
+  }, [activeLessonData])
 
   if (loading && levels.length === 0) {
     return (
@@ -891,10 +1212,12 @@ export function LearningPathView() {
             {/* 1.1 Header Lộ trình học tiếng Hàn */}
             <section className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)] md:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex items-start gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-[#2563EB] text-white shadow-sm">
-                    <Layers className="size-6" aria-hidden="true" />
-                  </span>
+                <div className="flex items-center gap-4">
+                  <img
+                    src="/images/mascot/hango-roadmap.png"
+                    alt="Linh vật HANGO Lộ trình"
+                    className="h-24 w-auto shrink-0 object-contain drop-shadow-sm"
+                  />
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">
                       <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
@@ -914,26 +1237,48 @@ export function LearningPathView() {
                   </div>
                 </div>
 
-                {isAdmin && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowAdminModal(true)}
-                      className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-800 bg-[#FEF08A] px-3.5 text-xs font-bold text-amber-950 shadow-sm transition hover:bg-amber-200"
-                    >
-                      <Settings2 className="size-4 text-amber-800" />
-                      <span>Quản lý Lộ trình (Admin)</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowStudentTrackingModal(true)}
-                      className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-800 bg-[#DCFCE7] px-3.5 text-xs font-bold text-emerald-950 shadow-sm transition hover:bg-emerald-200"
-                    >
-                      <Users className="size-4 text-emerald-800" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPlacementQuickQuiz(false)
+                      setPlacementIdx(0)
+                      setPlacementScore(0)
+                      setPlacementPicked(null)
+                      setPlacementDone(false)
+                      setShowPlacementModal(true)
+                    }}
+                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-800 bg-violet-100 px-3.5 text-xs font-bold text-violet-950 shadow-sm transition hover:bg-violet-200"
+                  >
+                    <img
+                      src="/images/stickers/exam-i.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="h-5 w-auto shrink-0 object-contain"
+                    />
+                    <span>Kiểm tra đầu vào</span>
+                  </button>
+                  {isAdmin && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setShowAdminModal(true)}
+                        className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-800 bg-[#FEF08A] px-3.5 text-xs font-bold text-amber-950 shadow-sm transition hover:bg-amber-200"
+                      >
+                        <Settings2 className="size-4 text-amber-800" />
+                        <span>Quản lý Lộ trình (Admin)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowStudentTrackingModal(true)}
+                        className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-800 bg-[#DCFCE7] px-3.5 text-xs font-bold text-emerald-950 shadow-sm transition hover:bg-emerald-200"
+                      >
+                        <Users className="size-4 text-emerald-800" />
                       <span>Theo dõi học viên</span>
                     </button>
-                  </div>
-                )}
+                    </>
+                  )}
+                </div>
               </div>
 
               {showSourcesPanel && (
@@ -1089,6 +1434,27 @@ export function LearningPathView() {
               </div>
             )}
 
+            {/* Banner thông báo vừa mở khóa lộ trình từ kết quả thi thử TOPIK */}
+            {unlockedBanner && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-emerald-600 bg-emerald-50 px-5 py-3.5 text-xs font-bold text-emerald-950 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/images/mascot/hango-cheer.png"
+                    alt="Linh vật HANGO chúc mừng"
+                    className="h-12 w-auto shrink-0 object-contain"
+                  />
+                  <span>{unlockedBanner}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setUnlockedBanner(null)}
+                  className="rounded-lg border border-emerald-400 bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100"
+                >
+                  Đã hiểu
+                </button>
+              </div>
+            )}
+
             {/* 1.3 Hành trình dọc 7 chặng (Vertical Timeline chuẩn Hình 1 & 2) */}
             <section aria-label="Danh sách 7 chặng lộ trình" className="relative flex flex-col gap-6">
               {levels.map((lv, idx) => {
@@ -1146,13 +1512,7 @@ export function LearningPathView() {
                                 </span>
                               )}
                               <span className="text-xs font-semibold text-slate-500">
-                                {lv.lessonsCount === 9
-                                  ? '9 buổi'
-                                  : lv.displayOrder === 2
-                                    ? '45 buổi'
-                                    : lv.displayOrder === 3
-                                      ? '35–80 buổi'
-                                      : '60–80 buổi'}
+                                {lv.lessonsCount} buổi
                               </span>
                             </div>
                             <p className="mt-1.5 text-sm font-normal leading-relaxed text-slate-600">{lv.description}</p>
@@ -1263,6 +1623,11 @@ export function LearningPathView() {
               >
                 {selectedLevel.badgeText}
               </div>
+              <img
+                src="/images/mascot/hango-goal.png"
+                alt="Mục tiêu TOPIK 6급"
+                className="h-20 w-auto shrink-0 object-contain drop-shadow-sm"
+              />
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h1 className="text-2xl font-black text-slate-900 md:text-3xl">
@@ -1687,10 +2052,14 @@ export function LearningPathView() {
                       <div className="flex flex-col gap-6">
                         {jamoSection && jamoSection.examples.length > 0 && (
                           <div>
-                            <p className="text-xs font-medium text-slate-600 md:text-sm leading-relaxed">
-                              {jamoSection.contentMd ||
-                                'Bấm vào từng chữ để nghe âm đọc. Học thuộc mặt chữ + cách đọc rồi thử Flashcard / Trắc nghiệm, hoặc mở File viết để in phiếu tập chữ.'}
-                            </p>
+                            <div className="text-xs font-medium text-slate-600 md:text-sm leading-relaxed">
+                              <TheoryMarkdownRenderer
+                                content={
+                                  jamoSection.contentMd ||
+                                  'Bấm vào từng chữ để nghe âm đọc. Học thuộc mặt chữ + cách đọc rồi thử Flashcard / Trắc nghiệm, hoặc mở File viết để in phiếu tập chữ.'
+                                }
+                              />
+                            </div>
 
                             <div className="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-5">
                               {jamoSection.examples.map((item, jIdx) => {
@@ -1758,8 +2127,8 @@ export function LearningPathView() {
                             className="rounded-xl border border-slate-300 bg-slate-50 p-5 text-slate-900"
                           >
                             <h3 className="text-sm font-extrabold text-slate-900">{sec.title}</h3>
-                            <div className="mt-2.5 whitespace-pre-line text-xs leading-relaxed text-slate-700 md:text-sm font-normal">
-                              {sec.contentMd}
+                            <div className="mt-3">
+                              <TheoryMarkdownRenderer content={sec.contentMd} />
                             </div>
                           </div>
                         ))}
@@ -1819,6 +2188,11 @@ export function LearningPathView() {
                                     <Volume2 className="size-4 text-[#2563EB]" />
                                   </div>
                                   <p className="mt-1 text-xs font-bold text-emerald-800">{v.vi}</p>
+                                  {v.hanja && (
+                                    <span className="mt-1 inline-flex w-fit items-center rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                                      漢 {v.hanja}
+                                    </span>
+                                  )}
                                   <p className="mt-0.5 text-[11px] text-slate-500">
                                     [{v.roman}] · {v.exKo}
                                   </p>
@@ -1916,32 +2290,65 @@ export function LearningPathView() {
                       </div>
                     )}
 
-                    {/* BƯỚC "KIỂM TRA ĐẦU BUỔI" (warmup_quiz) HOẶC "TRẮC NGHIỆM" (practice_quiz) */}
-                    {(stepType === 'warmup_quiz' || stepType === 'practice_quiz') && (
+                    {/* BƯỚC "KIỂM TRA ĐẦU BUỔI" (warmup_quiz - kiến thức buổi trước) HOẶC "TRẮC NGHIỆM" (practice_quiz - buổi hiện tại) */}
+                    {(stepType === 'warmup_quiz' || stepType === 'practice_quiz') && (() => {
+                      const activeQuestions =
+                        stepType === 'warmup_quiz'
+                          ? warmupPracticeQuestions
+                          : interactivePracticeQuestions
+                      return (
                       <div className="flex flex-col gap-5">
-                        {interactivePracticeQuestions.length === 0 ? (
+                        {activeQuestions.length === 0 ? (
                           <p className="text-sm text-slate-500">
                             Bạn đã sẵn sàng! Hãy bấm &ldquo;Bước tiếp theo&rdquo; để tiếp tục.
                           </p>
                         ) : (
                           (() => {
                             const safeQIdx =
-                              ((practiceIdx % interactivePracticeQuestions.length) +
-                                interactivePracticeQuestions.length) %
-                              interactivePracticeQuestions.length
-                            const q = interactivePracticeQuestions[safeQIdx]
+                              ((practiceIdx % activeQuestions.length) +
+                                activeQuestions.length) %
+                              activeQuestions.length
+                            const q = activeQuestions[safeQIdx]
                             return (
                               <div className="mx-auto w-full max-w-2xl">
-                                <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-semibold">
                                   <span className="font-bold text-[#2563EB]">
                                     {stepType === 'warmup_quiz'
-                                      ? '⚡ Khởi động kiểm tra đầu buổi'
+                                      ? '⚡ Khởi động kiểm tra đầu buổi (Ôn tập kiến thức từ các buổi trước)'
                                       : '⚡ Luyện phản xạ Trắc nghiệm mặt chữ & từ vựng'}
                                   </span>
                                   <span>
-                                    Câu {safeQIdx + 1}/{interactivePracticeQuestions.length} · Đúng:{' '}
+                                    Câu {safeQIdx + 1}/{activeQuestions.length} · Đúng:{' '}
                                     <strong className="text-emerald-700">{practiceScore}</strong>
                                   </span>
+                                </div>
+
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                  {[
+                                    { id: 'read' as const, label: '📖 Đọc & Chọn' },
+                                    { id: 'listen' as const, label: '🎧 Nghe & Chọn' },
+                                    { id: 'typing' as const, label: '⌨️ Gõ tiếng Hàn' },
+                                  ].map((m) => (
+                                    <button
+                                      key={m.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setPracticeMode(m.id)
+                                        setPracticePickedOption(null)
+                                        setTypingInput('')
+                                        setTypingResult(null)
+                                        if (m.id === 'listen') speakKorean(q.highlight)
+                                      }}
+                                      className={cn(
+                                        'rounded-lg border px-3 py-1.5 text-xs font-bold transition',
+                                        practiceMode === m.id
+                                          ? 'border-slate-900 bg-slate-900 text-white'
+                                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
+                                      )}
+                                    >
+                                      {m.label}
+                                    </button>
+                                  ))}
                                 </div>
 
                                 <div className="mt-3 rounded-2xl border border-slate-800 bg-white p-6 text-center shadow-sm">
@@ -1950,11 +2357,62 @@ export function LearningPathView() {
                                     onClick={() => speakKorean(q.highlight)}
                                     className="mx-auto inline-flex items-center gap-2 rounded-2xl border border-blue-400 bg-blue-50 px-6 py-4 text-4xl font-black text-slate-900 hover:bg-blue-100 transition shadow-sm"
                                   >
-                                    <span lang="ko">{q.highlight}</span>
+                                    {practiceMode === 'listen' && !practicePickedOption ? (
+                                      <span className="text-base font-bold text-[#2563EB]">
+                                        🔊 Bấm để nghe phát âm
+                                      </span>
+                                    ) : practiceMode === 'typing' && !typingResult ? (
+                                      <span className="text-lg font-bold text-slate-800">
+                                        {q.correctText}
+                                      </span>
+                                    ) : (
+                                      <span lang="ko">{q.highlight}</span>
+                                    )}
                                     <Volume2 className="size-5 text-[#2563EB]" />
                                   </button>
-                                  <p className="mt-4 text-sm font-bold text-slate-900">{q.prompt}</p>
+                                  <p className="mt-4 text-sm font-bold text-slate-900">
+                                    {practiceMode === 'typing'
+                                      ? `Hãy gõ chữ tiếng Hàn tương ứng với "${q.correctText}":`
+                                      : practiceMode === 'listen'
+                                        ? 'Nghe âm thanh và chọn đáp án đúng:'
+                                        : q.prompt}
+                                  </p>
 
+                                  {practiceMode === 'typing' ? (
+                                    <div className="mx-auto mt-4 flex max-w-md flex-col gap-3">
+                                      <div className="flex gap-2">
+                                        <input
+                                          type="text"
+                                          lang="ko"
+                                          value={typingInput}
+                                          onChange={(e) => setTypingInput(e.target.value)}
+                                          placeholder="Nhập chữ tiếng Hàn..."
+                                          disabled={typingResult !== null}
+                                          className="flex-1 rounded-xl border border-slate-800 px-4 py-2.5 text-center text-lg font-bold text-slate-900 outline-none focus:border-[#2563EB]"
+                                        />
+                                        <button
+                                          type="button"
+                                          disabled={!typingInput.trim() || typingResult !== null}
+                                          onClick={() => {
+                                            const ok = typingInput.trim() === q.highlight.trim()
+                                            setTypingResult(ok ? 'correct' : 'wrong')
+                                            setPracticePickedOption(ok ? q.correctText : '__wrong__')
+                                            if (ok) setPracticeScore((s) => s + 1)
+                                          }}
+                                          className="rounded-xl border border-slate-900 bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-600 disabled:opacity-40"
+                                        >
+                                          Kiểm tra
+                                        </button>
+                                      </div>
+                                      {typingResult && (
+                                        <p className={cn('text-xs font-bold', typingResult === 'correct' ? 'text-emerald-700' : 'text-red-600')}>
+                                          {typingResult === 'correct'
+                                            ? '✓ Chính xác!'
+                                            : `✗ Chưa đúng. Đáp án chuẩn là: ${q.highlight}`}
+                                        </p>
+                                      )}
+                                    </div>
+                                  ) : (
                                   <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                                     {q.options.map((opt) => {
                                       const picked = practicePickedOption === opt
@@ -1986,6 +2444,7 @@ export function LearningPathView() {
                                       )
                                     })}
                                   </div>
+                                  )}
 
                                   {practicePickedOption && (
                                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-left text-xs">
@@ -2001,6 +2460,8 @@ export function LearningPathView() {
                                         type="button"
                                         onClick={() => {
                                           setPracticePickedOption(null)
+                                          setTypingInput('')
+                                          setTypingResult(null)
                                           setPracticeIdx((i) => i + 1)
                                         }}
                                         className="rounded-lg border border-slate-900 bg-[#2563EB] px-4 py-2 font-bold text-white hover:bg-blue-600 shadow-sm"
@@ -2015,7 +2476,8 @@ export function LearningPathView() {
                           })()
                         )}
                       </div>
-                    )}
+                    )
+                    })()}
 
                     {/* BƯỚC "FILE VIẾT" (writing_sheet): Phiếu tô chữ ô ly Hangeul + Mẫu PE92 SQL Server */}
                     {stepType === 'writing_sheet' && (
@@ -2047,6 +2509,62 @@ export function LearningPathView() {
                             </Link>
                           </div>
                         </div>
+
+                        {/* Giấy ô vuông 원고지 & Luyện viết câu/đoạn văn cho Chặng 2-7 (TOPIK I & II) */}
+                        {(!jamoSection || jamoSection.examples.length === 0 || (activeLessonData.lesson.levelDisplayOrder ?? 1) >= 2) && (
+                          <div className="rounded-2xl border border-slate-800 bg-slate-50 p-5 shadow-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <div className="flex items-center gap-3">
+                                <img
+                                  src="/images/mascot/hango-ai-writing.png"
+                                  alt="AI 쓰기 - Luyện viết 원고지"
+                                  className="h-20 w-auto shrink-0 object-contain drop-shadow-sm"
+                                />
+                                <div>
+                                  <h4 className="text-sm font-extrabold text-slate-900">
+                                    📝 Luyện viết tiếng Hàn trên giấy ô vuông (원고지)
+                                  </h4>
+                                  <p className="mt-0.5 text-xs text-slate-600">
+                                    {(activeLessonData.lesson.levelDisplayOrder ?? 1) >= 4
+                                      ? 'Thực hành viết đoạn văn chuẩn TOPIK II (Câu 51–54: 200–700 ký tự). Áp dụng từ vựng & ngữ pháp vừa học.'
+                                      : 'Thực hành đặt 3–5 câu hoàn chỉnh sử dụng từ vựng và ngữ pháp của buổi học.'}
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="rounded-full border border-slate-300 bg-white px-3 py-1 font-mono text-xs font-bold text-slate-800">
+                                {wongojiText.length} ký tự
+                              </span>
+                            </div>
+
+                            <textarea
+                              lang="ko"
+                              rows={5}
+                              value={wongojiText}
+                              onChange={(e) => setWongojiText(e.target.value)}
+                              placeholder="Nhập câu hoặc đoạn văn tiếng Hàn của bạn tại đây..."
+                              className="mt-3 w-full rounded-xl border border-slate-800 bg-white p-3.5 text-sm leading-7 text-slate-900 outline-none focus:border-[#2563EB]"
+                            />
+
+                            {wongojiText.length > 0 && (
+                              <div className="mt-3 rounded-xl border border-slate-300 bg-white p-3">
+                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                  Xem trước trên ô giấy 원고지 ({Math.min(wongojiText.length, 60)} ô đầu)
+                                </p>
+                                <div className="grid grid-cols-10 gap-0.5 sm:grid-cols-15 md:grid-cols-20">
+                                  {Array.from(wongojiText.slice(0, 60)).map((ch, idx) => (
+                                    <span
+                                      key={idx}
+                                      lang="ko"
+                                      className="flex aspect-square items-center justify-center border border-rose-300 bg-rose-50/30 text-xs font-bold text-slate-900"
+                                    >
+                                      {ch === ' ' ? '' : ch}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         {/* Bảng Ô Ly Tô Chữ trực tiếp cho các chữ cái của buổi học */}
                         {jamoSection && jamoSection.examples.length > 0 && (
@@ -2374,6 +2892,216 @@ export function LearningPathView() {
           )}
         </div>
       )}
+
+      {/* Modal Kiểm tra trình độ đầu vào (Placement Test) */}
+      {showPlacementModal && (() => {
+        const placementQuestions = [
+          {
+            prompt: 'Chữ cái "ㅏ" trong bảng chữ cái Hangeul đọc là gì?',
+            options: ['a', 'o', 'u', 'i'],
+            correct: 0,
+            levelLabel: 'Chặng 1 (Nhập môn)',
+          },
+          {
+            prompt: 'Từ "안녕하세요" có nghĩa là gì?',
+            options: ['Cảm ơn', 'Xin chào', 'Xin lỗi', 'Tạm biệt'],
+            correct: 1,
+            levelLabel: 'Chặng 2 (TOPIK 1)',
+          },
+          {
+            prompt: 'Chọn cấu trúc đúng cho "Vì trời mưa nên tôi ở nhà":',
+            options: [
+              '비가 와서 집에 있어요.',
+              '비가 오고 집에 있어요.',
+              '비가 오면 집에 있어요.',
+              '비가 오지만 집에 있어요.',
+            ],
+            correct: 0,
+            levelLabel: 'Chặng 3 (TOPIK 2)',
+          },
+          {
+            prompt: 'Từ Hán-Hàn "경제 (經濟)" có nghĩa tiếng Việt là gì?',
+            options: ['Văn hóa', 'Môi trường', 'Kinh tế', 'Giáo dục'],
+            correct: 2,
+            levelLabel: 'Chặng 4 (TOPIK 3)',
+          },
+          {
+            prompt: 'Cấu trúc "-(으)므로" thường được dùng trong ngữ cảnh nào?',
+            options: [
+              'Hội thoại thân mật với bạn bè',
+              'Văn viết trang trọng / học thuật (câu 53–54)',
+              'Ra lệnh cho người dưới',
+              'Hỏi đường đi',
+            ],
+            correct: 1,
+            levelLabel: 'Chặng 5–6 (TOPIK 4–5)',
+          },
+        ]
+        const curQ = placementQuestions[placementIdx]
+        const recommendedStageOrder =
+          placementScore <= 1 ? 1 : placementScore === 2 ? 2 : placementScore === 3 ? 3 : placementScore === 4 ? 4 : 5
+        const targetLevel =
+          levels.find((lv) => lv.displayOrder === recommendedStageOrder) || levels[0]
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-lg rounded-2xl border-[1.5px] border-slate-800 bg-white p-6 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-black text-slate-900">
+                  🎯 Đánh giá năng lực & Mở khóa Lộ trình
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (profile?.uid && typeof window !== 'undefined') {
+                      sessionStorage.setItem(`hango_placement_dismissed_${profile.uid}`, '1')
+                    }
+                    setShowPlacementModal(false)
+                  }}
+                  className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                >
+                  Đóng
+                </button>
+              </div>
+
+              {!placementQuickQuiz ? (
+                <div className="mt-4 space-y-4">
+                  <div className="flex items-center gap-4 rounded-xl border border-violet-300 bg-violet-50 p-4 text-xs leading-relaxed text-slate-800">
+                    <img
+                      src="/images/mascot/hango-fighting.png"
+                      alt="Linh vật HANGO cổ vũ"
+                      className="h-20 w-auto shrink-0 object-contain"
+                    />
+                    <div>
+                      <p className="text-sm font-black text-violet-950">
+                        Thi thử TOPIK I ngẫu nhiên trước khi vào Lộ trình
+                      </p>
+                      <ul className="mt-2 space-y-1.5">
+                        <li>
+                          • <b>Bước 1:</b> Làm ngẫu nhiên <b>1 đề thi thử TOPIK I</b> để kiểm tra nền tảng Nghe &amp; Đọc.
+                        </li>
+                        <li>
+                          • <b>Đạt trên 70%:</b> Hệ thống phân tích điểm mạnh/yếu và mời bạn làm tiếp <b>1 đề TOPIK II ngẫu nhiên</b> để đánh giá sâu &amp; mở khóa đúng Chặng 4–7.
+                        </li>
+                        <li>
+                          • <b>Dưới hoặc bằng 70%:</b> Hệ thống chỉ rõ điểm mạnh/yếu, lỗi hay sai &amp; mở khóa ngay Chặng Sơ cấp (Chặng 2–3) phù hợp.
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2.5">
+                    <Link
+                      href="/topik?placement=topik1"
+                      onClick={() => setShowPlacementModal(false)}
+                      className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-900 bg-[#7C3AED] px-5 text-xs font-bold text-white shadow-sm hover:bg-[#6D28D9]"
+                    >
+                      Bắt đầu thi thử TOPIK I (Ngẫu nhiên) →
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setPlacementQuickQuiz(true)}
+                      className="inline-flex h-10 items-center justify-center rounded-xl border border-slate-800 bg-white px-4 text-xs font-bold text-slate-800 hover:bg-slate-50"
+                    >
+                      Hoặc làm nhanh 5 câu trắc nghiệm cơ bản
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (profile?.uid && typeof window !== 'undefined') {
+                          sessionStorage.setItem(`hango_placement_dismissed_${profile.uid}`, '1')
+                        }
+                        setShowPlacementModal(false)
+                      }}
+                      className="text-center text-xs font-semibold text-slate-500 hover:text-slate-800"
+                    >
+                      Bỏ qua, tự học từ Chặng 1
+                    </button>
+                  </div>
+                </div>
+              ) : !placementDone && curQ ? (
+                <div className="mt-4">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+                    <span>Câu {placementIdx + 1}/{placementQuestions.length}</span>
+                    <span className="text-[#7C3AED]">{curQ.levelLabel}</span>
+                  </div>
+                  <p className="mt-3 text-sm font-bold text-slate-900">{curQ.prompt}</p>
+                  <div className="mt-4 grid gap-2.5">
+                    {curQ.options.map((opt, idx) => {
+                      const isPicked = placementPicked === idx
+                      const isCorrect = idx === curQ.correct
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => {
+                            if (placementPicked !== null) return
+                            setPlacementPicked(idx)
+                            if (isCorrect) setPlacementScore((s) => s + 1)
+                          }}
+                          className={cn(
+                            'rounded-xl border p-3 text-left text-xs font-bold transition',
+                            placementPicked !== null
+                              ? isCorrect
+                                ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
+                                : isPicked
+                                  ? 'border-red-500 bg-red-50 text-red-900'
+                                  : 'border-slate-200 bg-slate-50 text-slate-400'
+                              : 'border-slate-800 bg-white text-slate-900 hover:border-[#7C3AED]',
+                          )}
+                        >
+                          {opt}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {placementPicked !== null && (
+                    <div className="mt-4 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (placementIdx + 1 < placementQuestions.length) {
+                            setPlacementIdx((i) => i + 1)
+                            setPlacementPicked(null)
+                          } else {
+                            setPlacementDone(true)
+                          }
+                        }}
+                        className="rounded-xl border border-slate-900 bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white hover:bg-[#6D28D9]"
+                      >
+                        {placementIdx + 1 < placementQuestions.length ? 'Câu tiếp theo →' : 'Xem kết quả'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="mt-4 text-center">
+                  <p className="text-sm font-bold text-slate-600">
+                    Bạn trả lời đúng <strong className="text-emerald-700">{placementScore}/{placementQuestions.length}</strong> câu
+                  </p>
+                  <p className="mt-2 text-base font-black text-slate-900">
+                    Gợi ý bắt đầu từ: {targetLevel?.title || `Chặng ${recommendedStageOrder}`}
+                  </p>
+                  <div className="mt-5 flex justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPlacementModal(false)
+                        if (targetLevel) {
+                          void handleOpenStage(targetLevel.levelId)
+                        }
+                      }}
+                      className="rounded-xl border border-slate-900 bg-[#2563EB] px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-600"
+                    >
+                      Đi tới {targetLevel?.badgeText || 'Chặng gợi ý'} →
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )
+      })()}
 
       {/* Modal Quản trị Nội dung Lộ trình dành cho Admin */}
       {isAdmin && (

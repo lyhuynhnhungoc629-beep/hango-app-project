@@ -83,8 +83,11 @@ function normalizeQuestion(q: Partial<ExtendedTopikQuestion>, index: number): Ex
     prompt: String(q.prompt || '다음을 읽고 물음에 답하십시오.').trim(),
     hint: q.hint ? String(q.hint).trim() : undefined,
     passage: q.passage ? String(q.passage).trim() : undefined,
+    imageUrl: q.imageUrl ? String(q.imageUrl).trim() : undefined,
+    optionImages: Array.isArray(q.optionImages) ? q.optionImages.map((u) => String(u).trim()) : undefined,
     audioUrl: q.audioUrl ? String(q.audioUrl).trim() : undefined,
     audioScript: q.audioScript ? String(q.audioScript).trim() : undefined,
+    skillTag: q.skillTag ? String(q.skillTag).trim() : undefined,
     options,
     correctIndex,
     explanation: q.explanation ? String(q.explanation).trim() : undefined,
@@ -129,6 +132,7 @@ export function upsertTopikExam(input: {
   level: 'TOPIK I' | 'TOPIK II'
   durationMinutes: number
   maxListenCount?: number
+  youtubeUrl?: string
   isActive?: boolean
   questions: Array<Partial<ExtendedTopikQuestion>>
 }): ManagedTopikExam {
@@ -157,6 +161,7 @@ export function upsertTopikExam(input: {
       level: input.level === 'TOPIK II' ? 'TOPIK II' : 'TOPIK I',
       durationMinutes: Math.max(5, Number(input.durationMinutes) || 60),
       maxListenCount: Math.max(1, Number(input.maxListenCount) || 2),
+      youtubeUrl: input.youtubeUrl ? String(input.youtubeUrl).trim() : existing.youtubeUrl,
       isActive: input.isActive !== undefined ? Boolean(input.isActive) : existing.isActive,
       updatedAt: now,
       questions: normalizedQuestions,
@@ -179,6 +184,7 @@ export function upsertTopikExam(input: {
     level: input.level === 'TOPIK II' ? 'TOPIK II' : 'TOPIK I',
     durationMinutes: Math.max(5, Number(input.durationMinutes) || 60),
     maxListenCount: Math.max(1, Number(input.maxListenCount) || 2),
+    youtubeUrl: input.youtubeUrl ? String(input.youtubeUrl).trim() : undefined,
     isActive: input.isActive !== undefined ? Boolean(input.isActive) : true,
     createdAt: now,
     updatedAt: now,
@@ -198,6 +204,7 @@ export function importTopikExamsBatch(
     level?: 'TOPIK I' | 'TOPIK II' | string
     durationMinutes?: number
     maxListenCount?: number
+    youtubeUrl?: string
     isActive?: boolean
     questions: Array<Partial<ExtendedTopikQuestion>>
   }>,
@@ -216,6 +223,7 @@ export function importTopikExamsBatch(
       level: lv,
       durationMinutes: Number(item.durationMinutes) || (lv === 'TOPIK II' ? 110 : 100),
       maxListenCount: Number(item.maxListenCount) || 2,
+      youtubeUrl: item.youtubeUrl ? String(item.youtubeUrl).trim() : undefined,
       isActive: item.isActive !== undefined ? Boolean(item.isActive) : true,
       questions: item.questions || [],
     })

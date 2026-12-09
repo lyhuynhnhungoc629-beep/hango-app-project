@@ -1,0 +1,1064 @@
+{
+  "examId": "topik-64-i-full",
+  "title": "Đề thi chính thức TOPIK I - Kỳ 64 (Cấp 1, 2 · 70 câu)",
+  "description": "Đề thi chính thức TOPIK I Kỳ 64 gồm đầy đủ 2 phần Nghe hiểu (30 câu, kèm kịch bản nghe chi tiết, hình ảnh Câu 15–16 & link audio YouTube) và Đọc hiểu (40 câu), có đáp án chuẩn, giải thích chi tiết bằng tiếng Việt và lộ trình ôn luyện hiệu quả.",
+  "level": "TOPIK I",
+  "durationMinutes": 100,
+  "maxListenCount": 2,
+  "youtubeUrl": "https://www.youtube.com/watch?v=7K6rd1kM6sU",
+  "isActive": true,
+  "questions": [
+    {
+      "number": 1,
+      "section": "listening",
+      "skillTag": "Phản xạ hội thoại",
+      "prompt": "다음을 듣고 <보기>와 같이 물음에 맞는 대답을 고르십시오.",
+      "audioScript": "남자: 책을 읽어요?",
+      "options": [
+        "네, 책이 없어요.",
+        "네, 책을 읽어요.",
+        "아니요, 책이 많아요.",
+        "아니요, 책을 좋아해요."
+      ],
+      "correctIndex": 1,
+      "explanation": "Người nam hỏi '책을 읽어요?' (Bạn đang đọc sách à?) → Câu trả lời đúng là '네, 책을 읽어요.' (Vâng, tôi đang đọc sách ạ)."
+    },
+    {
+      "number": 2,
+      "section": "listening",
+      "skillTag": "Phản xạ hội thoại",
+      "prompt": "다음을 듣고 <보기>와 같이 물음에 맞는 대답을 고르십시오.",
+      "audioScript": "여자: 구두가 커요?",
+      "options": [
+        "네, 구두예요.",
+        "네, 구두가 예뻐요.",
+        "아니요, 구두가 작아요.",
+        "아니요, 구두가 있어요."
+      ],
+      "correctIndex": 2,
+      "explanation": "Người nữ hỏi '구두가 커요?' (Giày có rộng/to không?) → Câu trả lời phủ định phù hợp là '아니요, 구두가 작아요.' (Không, giày chật/nhỏ ạ)."
+    },
+    {
+      "number": 3,
+      "section": "listening",
+      "skillTag": "Phản xạ hội thoại",
+      "prompt": "다음을 듣고 <보기>와 같이 물음에 맞는 대답을 고르십시오.",
+      "audioScript": "남자: 지금 뭐 먹어요?",
+      "options": [
+        "자주 먹어요.",
+        "집에서 먹어요.",
+        "김밥을 먹어요.",
+        "언니하고 먹어요."
+      ],
+      "correctIndex": 2,
+      "explanation": "Người nam hỏi '지금 뭐 먹어요?' (Bây giờ bạn đang ăn gì thế?) → Trả lời tên món ăn: '김밥을 먹어요.' (Tôi đang ăn kimbap)."
+    },
+    {
+      "number": 4,
+      "section": "listening",
+      "skillTag": "Phản xạ hội thoại",
+      "prompt": "다음을 듣고 <보기>와 같이 물음에 맞는 대답을 고르십시오.",
+      "audioScript": "여자: 친구를 몇 시에 만나요?",
+      "options": [
+        "세 명이에요.",
+        "같이 숙제해요.",
+        "친구 집에 가요.",
+        "두 시에 만나요."
+      ],
+      "correctIndex": 3,
+      "explanation": "Câu hỏi có từ để hỏi thời gian '몇 시에 만나요?' (Bạn gặp bạn lúc mấy giờ?) → Trả lời bằng giờ giấc: '두 시에 만나요.' (Tôi gặp lúc 2 giờ)."
+    },
+    {
+      "number": 5,
+      "section": "listening",
+      "skillTag": "Phản xạ hội thoại",
+      "prompt": "다음을 듣고 <보기>와 같이 이어지는 말을 고르십시오.",
+      "audioScript": "남자: 수미 씨, 연필 좀 주세요.",
+      "options": [
+        "괜찮아요.",
+        "반가워요.",
+        "여기 있어요.",
+        "잘 지냈어요."
+      ],
+      "correctIndex": 2,
+      "explanation": "Người nam nhờ đưa bút chì '수미 씨, 연필 좀 주세요.' (Sumi à, đưa cho tôi cây bút chì với) → Đáp lại khi đưa đồ: '여기 있어요.' (Đây ạ)."
+    },
+    {
+      "number": 6,
+      "section": "listening",
+      "skillTag": "Phản xạ hội thoại",
+      "prompt": "다음을 듣고 <보기>와 같이 이어지는 말을 고르십시오.",
+      "audioScript": "여자: 오늘 도와줘서 고마웠어요.",
+      "options": [
+        "미안해요.",
+        "아니에요.",
+        "부탁해요.",
+        "좋겠어요."
+      ],
+      "correctIndex": 1,
+      "explanation": "Người nữ cảm ơn '오늘 도와줘서 고마웠어요.' (Cảm ơn vì hôm nay đã giúp đỡ tôi) → Đáp lại lời cảm ơn một cách lịch sự: '아니에요.' (Không có gì đâu ạ)."
+    },
+    {
+      "number": 7,
+      "section": "listening",
+      "skillTag": "Nghe xác định địa điểm",
+      "prompt": "여기는 어디입니까? <보기>와 같이 알맞은 것을 고르십시오.",
+      "audioScript": "여자: 뭘 드릴까요?\n남자: 장미가 예쁘네요. 장미 주세요.",
+      "options": [
+        "꽃집",
+        "식당",
+        "교실",
+        "약국"
+      ],
+      "correctIndex": 0,
+      "explanation": "Người nam nói '장미가 예쁘네요. 장미 주세요.' (Hoa hồng đẹp quá. Cho tôi hoa hồng nhé) → Đây là tiệm hoa '꽃집'."
+    },
+    {
+      "number": 8,
+      "section": "listening",
+      "skillTag": "Nghe xác định địa điểm",
+      "prompt": "여기는 어디입니까? <보기>와 같이 알맞은 것을 고르십시오.",
+      "audioScript": "남자: 어서 오세요, 손님. 어디까지 가세요?\n여자: 한국대학교로 가 주세요.",
+      "options": [
+        "공항",
+        "택시",
+        "우체국",
+        "백화점"
+      ],
+      "correctIndex": 1,
+      "explanation": "Tài xế hỏi '어디까지 가세요?' (Quý khách đi đến đâu?) và hành khách nói '한국대학교로 가 주세요.' (Cho tôi đến Đại học Hanguk) → Đây là trên xe taxi '택시'."
+    },
+    {
+      "number": 9,
+      "section": "listening",
+      "skillTag": "Nghe xác định địa điểm",
+      "prompt": "여기는 어디입니까? <보기>와 같이 알맞은 것을 고르십시오.",
+      "audioScript": "여자: 방은 5층이고요, 501호입니다.\n남자: 네. 아침 식사 시간은 언제예요?",
+      "options": [
+        "호텔",
+        "회사",
+        "극장",
+        "빵집"
+      ],
+      "correctIndex": 0,
+      "explanation": "Nhân viên báo số phòng '방은 5층이고요, 501호입니다' và khách hỏi giờ ăn sáng '아침 식사 시간은 언제예요?' → Đây là khách sạn '호텔'."
+    },
+    {
+      "number": 10,
+      "section": "listening",
+      "skillTag": "Nghe xác định địa điểm",
+      "prompt": "여기는 어디입니까? <보기>와 같이 알맞은 것을 고르십시오.",
+      "audioScript": "남자: 저 여기 산책하러 자주 오는데 참 좋지요?\n여자: 네. 나무도 많고 넓어서 좋네요.",
+      "options": [
+        "서점",
+        "공원",
+        "사진관",
+        "미용실"
+      ],
+      "correctIndex": 1,
+      "explanation": "Hai người nói về việc đi dạo '산책하러 자주 오는데' và có nhiều cây xanh, rộng rãi '나무도 많고 넓어서 좋네요' → Đây là công viên '공원'."
+    },
+    {
+      "number": 11,
+      "section": "listening",
+      "skillTag": "Nghe chủ đề hội thoại",
+      "prompt": "다음은 무엇에 대해 말하고 있습니까? <보기>와 같이 알맞은 것을 고르십시오.",
+      "audioScript": "남자: 아주머니, 이 음식 매워요?\n여자: 네, 조금 매워요.",
+      "options": [
+        "일",
+        "맛",
+        "시간",
+        "이름"
+      ],
+      "correctIndex": 1,
+      "explanation": "Hội thoại hỏi và trả lời về độ cay của món ăn '이 음식 매워요? / 네, 조금 매워요.' → Chủ đề là hương vị '맛'."
+    },
+    {
+      "number": 12,
+      "section": "listening",
+      "skillTag": "Nghe chủ đề hội thoại",
+      "prompt": "다음은 무엇에 대해 말하고 있습니까? <보기>와 같이 알맞은 것을 고르십시오.",
+      "audioScript": "여자: 민수 씨, 야구를 좋아해요?\n남자: 아니요. 저는 축구가 좋아요.",
+      "options": [
+        "나라",
+        "장소",
+        "날짜",
+        "운동"
+      ],
+      "correctIndex": 3,
+      "explanation": "Hội thoại nhắc đến bóng chày '야구' và bóng đá '축구' → Chủ đề là thể thao '운동'."
+    },
+    {
+      "number": 13,
+      "section": "listening",
+      "skillTag": "Nghe chủ đề hội thoại",
+      "prompt": "다음은 무엇에 대해 말하고 있습니까? <보기>와 같이 알맞은 것을 고르십시오.",
+      "audioScript": "남자: 저는 방학 때 제주도에 갈 거예요. 수미 씨는요?\n여자: 저는 고향에 갈 거예요.",
+      "options": [
+        "계획",
+        "날씨",
+        "주말",
+        "취미"
+      ],
+      "correctIndex": 0,
+      "explanation": "Cả hai đang nói về dự định trong kỳ nghỉ '방학 때 제주도에 갈 거예요 / 고향에 갈 거예요' → Chủ đề là kế hoạch '계획'."
+    },
+    {
+      "number": 14,
+      "section": "listening",
+      "skillTag": "Nghe chủ đề hội thoại",
+      "prompt": "다음은 무엇에 대해 말하고 있습니까? <보기>와 같이 알맞은 것을 고르십시오.",
+      "audioScript": "여자: 저, 행복마트가 어디에 있어요?\n남자: 저기 은행 있지요? 은행 뒤로 가세요.",
+      "options": [
+        "약속",
+        "교통",
+        "위치",
+        "소개"
+      ],
+      "correctIndex": 2,
+      "explanation": "Người nữ hỏi đường/vị trí siêu thị '행복마트가 어디에 있어요?' và người nam chỉ '은행 뒤로 가세요' → Chủ đề là vị trí '위치'."
+    },
+    {
+      "number": 15,
+      "section": "listening",
+      "skillTag": "Nghe chọn tranh",
+      "prompt": "다음 대화를 듣고 알맞은 그림을 고르십시오.",
+      "imageUrl": "/images/topik/topik64-i-q15.png",
+      "audioScript": "여자: 어디가 아파서 오셨어요?\n남자: 어제부터 계속 배가 아파서요.",
+      "options": [
+        "Hình ①",
+        "Hình ②",
+        "Hình ③",
+        "Hình ④"
+      ],
+      "correctIndex": 2,
+      "explanation": "Bác sĩ nữ hỏi '어디가 아파서 오셨어요?' (Anh đau ở đâu mà đến khám?) và người nam ôm bụng trả lời '어제부터 계속 배가 아파서요' (Từ hôm qua tôi bị đau bụng liên tục) → Hình ③ vẽ cảnh người nam ngồi đối diện bác sĩ và ôm bụng."
+    },
+    {
+      "number": 16,
+      "section": "listening",
+      "skillTag": "Nghe chọn tranh",
+      "prompt": "다음 대화를 듣고 알맞은 그림을 고르십시오.",
+      "imageUrl": "/images/topik/topik64-i-q16.png",
+      "audioScript": "남자: 식탁이 무거운데 같이 좀 들어 줄래요?\n여자: 네. 제가 여기를 들게요.",
+      "options": [
+        "Hình ①",
+        "Hình ②",
+        "Hình ③",
+        "Hình ④"
+      ],
+      "correctIndex": 0,
+      "explanation": "Người nam nói '식탁이 무거운데 같이 좀 들어 줄래요?' (Bàn ăn nặng quá, bạn khiêng cùng tôi nhé?) và người nữ đáp '네. 제가 여기를 들게요' (Vâng, tôi sẽ nhấc bên này) → Hình ① vẽ hai người chuẩn bị cùng khiêng bàn ăn."
+    },
+    {
+      "number": 17,
+      "section": "listening",
+      "skillTag": "Nghe hiểu chi tiết",
+      "prompt": "다음을 듣고 <보기>와 같이 대화 내용과 같은 것을 고르십시오.",
+      "audioScript": "남자: 수미 씨, 내일 출장 가지요? 잘 다녀오세요.\n여자: 아침에는 회사에 올 거예요. 저녁에 출발해요.\n남자: 아, 그래요? 그럼 내일 봐요.",
+      "options": [
+        "남자는 출장을 갑니다.",
+        "여자는 아침에 출발합니다.",
+        "여자는 내일 회사에 안 갑니다.",
+        "남자는 내일 여자를 만날 겁니다."
+      ],
+      "correctIndex": 3,
+      "explanation": "Người nữ sáng mai vẫn đến công ty ('아침에는 회사에 올 거예요') rồi tối mới đi công tác, nên người nam nói '그럼 내일 봐요.' (Vậy mai gặp nhé) → Đáp án ④ đúng."
+    },
+    {
+      "number": 18,
+      "section": "listening",
+      "skillTag": "Nghe hiểu chi tiết",
+      "prompt": "다음을 듣고 <보기>와 같이 대화 내용과 같은 것을 고르십시오.",
+      "audioScript": "여자: 저, 식빵은 없어요?\n남자: 네. 다 팔려서 지금 다시 만들고 있습니다.\n여자: 그럼 언제쯤 오면 돼요?\n남자: 세 시쯤 오시면 됩니다.",
+      "options": [
+        "여자는 식빵을 못 샀습니다.",
+        "남자는 여자에게 빵을 줬습니다.",
+        "여자는 이 곳에 세 시에 왔습니다.",
+        "남자는 지금 빵집에 다녀올 겁니다."
+      ],
+      "correctIndex": 0,
+      "explanation": "Bánh mì lát đã bán hết ('다 팔려서 지금 다시 만들고 있습니다') và hẹn 3 giờ quay lại → Người nữ chưa mua được bánh mì lát (①)."
+    },
+    {
+      "number": 19,
+      "section": "listening",
+      "skillTag": "Nghe hiểu chi tiết",
+      "prompt": "다음을 듣고 <보기>와 같이 대화 내용과 같은 것을 고르십시오.",
+      "audioScript": "남자: 수미 씨, 미영 씨 결혼식이 일곱 시지요? 이제 가야겠어요.\n여자: 네. 그런데 우리 어떻게 갈까요? 차를 가지고 갈까요?\n남자: 거기 너무 복잡하니까 지하철로 가는 게 어때요?\n여자: 그래요. 길이 막힐 수도 있으니까 지하철로 가요.",
+      "options": [
+        "남자는 혼자 결혼식에 갈 겁니다.",
+        "여자는 일곱 시에 남자를 만날 겁니다.",
+        "여자는 지하철로 결혼식장에 갈 겁니다.",
+        "남자는 결혼식에 차를 가지고 갈 겁니다."
+      ],
+      "correctIndex": 2,
+      "explanation": "Hai người thống nhất đi tàu điện ngầm đến đám cưới vì sợ tắc đường ('지하철로 가요') → Đáp án ③ đúng."
+    },
+    {
+      "number": 20,
+      "section": "listening",
+      "skillTag": "Nghe hiểu chi tiết",
+      "prompt": "다음을 듣고 <보기>와 같이 대화 내용과 같은 것을 고르십시오.",
+      "audioScript": "여자: 손님, 식사 맛있게 하셨어요?\n남자: 네, 맛있었어요. 얼마예요?\n여자: 이만 원입니다. 인터넷으로 예약을 하셔서 오천 원 할인되었습니다.\n남자: 네, 이 카드로 계산해 주세요.",
+      "options": [
+        "남자는 지금 카드가 없습니다.",
+        "남자는 인터넷으로 예약했습니다.",
+        "여자는 이 식당에 처음 왔습니다.",
+        "여자는 남자와 같이 식사를 했습니다."
+      ],
+      "correctIndex": 1,
+      "explanation": "Nhân viên nữ nói '인터넷으로 예약을 하셔서 오천 원 할인되었습니다' (Vì anh đã đặt bàn qua mạng nên được giảm 5.000 won) → Người nam đã đặt chỗ qua mạng (②)."
+    },
+    {
+      "number": 21,
+      "section": "listening",
+      "skillTag": "Nghe hiểu chi tiết",
+      "prompt": "다음을 듣고 <보기>와 같이 대화 내용과 같은 것을 고르십시오.",
+      "audioScript": "여자: 민수 씨, 아르바이트할 곳을 찾았어요?\n남자: 아니요. 아직 못 찾았어요.\n여자: 제가 일하는 박물관에서 아르바이트할 사람을 찾고 있는데, 생각 있어요?\n남자: 박물관 아르바이트는 안 해 봤는데 한번 해 보고 싶네요.",
+      "options": [
+        "여자는 남자와 같은 일을 합니다.",
+        "여자는 박물관에서 일하고 있습니다.",
+        "남자는 박물관에서 일을 해 봤습니다.",
+        "남자는 아르바이트를 안 하려고 합니다."
+      ],
+      "correctIndex": 1,
+      "explanation": "Người nữ nói '제가 일하는 박물관에서 아르바이트할 사람을 찾고 있는데' (Bảo tàng nơi tôi đang làm việc đang tìm người làm thêm) → Người nữ đang làm việc ở bảo tàng (②)."
+    },
+    {
+      "number": 22,
+      "section": "listening",
+      "skillTag": "Nghe hiểu ý chính",
+      "prompt": "다음을 듣고 여자의 중심 생각을 고르십시오.",
+      "audioScript": "여자: 민수 씨, 이 영화 봤어요? 정말 재미있어요. 꼭 보세요.\n남자: 아, 이 영화요? 저는 나중에 집에서 보려고요.\n여자: 이 영화는 영화관에서 크게 봐야 돼요. 안 그러면 재미없어요.\n남자: 그래요? 그럼 저도 가서 봐야겠어요.",
+      "options": [
+        "재미있는 영화를 보고 싶습니다.",
+        "영화는 여러 번 봐도 재미있습니다.",
+        "이 영화는 많은 사람이 봐야 합니다.",
+        "이 영화는 영화관에서 보는 게 좋습니다."
+      ],
+      "correctIndex": 3,
+      "explanation": "Người nữ nhấn mạnh '이 영화는 영화관에서 크게 봐야 돼요. 안 그러면 재미없어요.' (Phim này phải xem màn hình lớn ở rạp mới hay) → Ý chính là ④."
+    },
+    {
+      "number": 23,
+      "section": "listening",
+      "skillTag": "Nghe hiểu ý chính",
+      "prompt": "다음을 듣고 여자의 중심 생각을 고르십시오.",
+      "audioScript": "남자: 무엇을 도와 드릴까요?\n여자: 제가 지금 영어 수업을 들었는데 혹시 다른 반은 없어요?\n남자: 왜 그러세요? 무슨 문제가 있으세요?\n여자: 네. 좀 어려워서요. 다른 수업을 들었으면 좋겠어요.",
+      "options": [
+        "반이 더 많아져야 합니다.",
+        "쉬운 수업을 듣고 싶습니다.",
+        "수업을 더 듣는 것이 좋습니다.",
+        "영어 수업이 많이 도움이 됩니다."
+      ],
+      "correctIndex": 1,
+      "explanation": "Người nữ nói lớp hiện tại hơi khó '좀 어려워서요. 다른 수업을 들었으면 좋겠어요' nên muốn đổi sang lớp khác dễ hơn → Đáp án ②."
+    },
+    {
+      "number": 24,
+      "section": "listening",
+      "skillTag": "Nghe hiểu ý chính",
+      "prompt": "다음을 듣고 여자의 중심 생각을 고르십시오.",
+      "audioScript": "남자: 수미 씨, 이거 주스 병 아니에요?\n여자: 네. 주스 병을 버리지 않고 꽃병으로 쓰고 있어요.\n남자: 전 이런 생각 못 했는데 이렇게 하면 쓰레기도 안 생기고 좋겠네요.\n여자: 맞아요. 생각해 보면 버리지 않고 다시 쓸 수 있는 게 많아요.",
+      "options": [
+        "쓰레기를 모아서 버려야 합니다.",
+        "물건을 많이 살 필요가 없습니다.",
+        "쓰레기를 버리는 곳이 많이 필요합니다.",
+        "물건을 안 버리고 다시 쓰는 게 좋습니다."
+      ],
+      "correctIndex": 3,
+      "explanation": "Người nữ kết luận '버리지 않고 다시 쓸 수 있는 게 많아요' (Có nhiều thứ không vứt đi mà có thể tái sử dụng) → Ý chính là nên tái sử dụng đồ vật thay vì vứt đi (④)."
+    },
+    {
+      "number": 25,
+      "section": "listening",
+      "skillTag": "Nghe đoạn thông báo / hội thoại dài",
+      "prompt": "여자가 왜 이 이야기를 하고 있는지 고르십시오.",
+      "audioScript": "여자: (딩동댕) 잠시 안내 말씀 드립니다. 다음 달에 열리는 '회사 사랑 걷기 대회'의 참가 신청이 이번 주 금요일까지입니다. 그런데 아직 신청을 하신 분이 많지 않습니다. 올해는 특히 많은 선물이 준비되어 있으니 많이 참가해 주시기 바랍니다. 자세한 내용은 홈페이지를 확인해 주세요. (댕동딩)",
+      "options": [
+        "신청을 더 받으려고",
+        "신청 방법이 바뀌어서",
+        "대회 내용을 설명하려고",
+        "대회 날짜를 알려 주려고"
+      ],
+      "correctIndex": 0,
+      "explanation": "Thông báo nêu rõ số người đăng ký chưa nhiều ('아직 신청을 하신 분이 많지 않습니다') và kêu gọi mọi người tham gia ('많이 참가해 주시기 바랍니다') → Mục đích là để nhận thêm đăng ký (①)."
+    },
+    {
+      "number": 26,
+      "section": "listening",
+      "skillTag": "Nghe đoạn thông báo / hội thoại dài",
+      "prompt": "들은 내용과 같은 것을 고르십시오.",
+      "audioScript": "여자: (딩동댕) 잠시 안내 말씀 드립니다. 다음 달에 열리는 '회사 사랑 걷기 대회'의 참가 신청이 이번 주 금요일까지입니다. 그런데 아직 신청을 하신 분이 많지 않습니다. 올해는 특히 많은 선물이 준비되어 있으니 많이 참가해 주시기 바랍니다. 자세한 내용은 홈페이지를 확인해 주세요. (댕동딩)",
+      "options": [
+        "이 대회는 이번 달에 합니다.",
+        "홈페이지에 대회 내용이 없습니다.",
+        "금요일까지 참가 신청을 할 수 있습니다.",
+        "이 대회에 참가 신청을 한 사람이 많습니다."
+      ],
+      "correctIndex": 2,
+      "explanation": "Thông báo nói '참가 신청이 이번 주 금요일까지입니다' (Hạn đăng ký tham gia đến thứ Sáu tuần này) → Đáp án ③ đúng."
+    },
+    {
+      "number": 27,
+      "section": "listening",
+      "skillTag": "Nghe đoạn hội thoại dài",
+      "prompt": "두 사람이 무엇에 대해 이야기를 하고 있는지 고르십시오.",
+      "audioScript": "여자: 민수 씨, 어제 드라마 '첫사랑' 봤어요? 거기에서 두 사람이 어떤 섬에 갔는데 정말 아름다웠어요.\n남자: 아, 저도 그거 봤어요. 거기 제가 작년 여름휴가 때 간 곳이에요.\n여자: 정말요? 그 섬이 어디예요?\n남자: 여수에 있는 섬인데, 경치가 아름다워서 드라마에 자주 나와요.\n여자: 아, 그래요? 저도 다음에 한번 가 보고 싶어요.\n남자: 가기 전에 궁금한 거 있으면 물어보세요.",
+      "options": [
+        "인기 있는 드라마",
+        "기억에 남는 여행",
+        "원하는 휴가 기간",
+        "드라마에 나온 장소"
+      ],
+      "correctIndex": 3,
+      "explanation": "Hai người trò chuyện về hòn đảo đẹp xuất hiện trong bộ phim truyền hình '첫사랑' ('드라마에 자주 나와요') → Đáp án ④ (địa điểm xuất hiện trong phim)."
+    },
+    {
+      "number": 28,
+      "section": "listening",
+      "skillTag": "Nghe đoạn hội thoại dài",
+      "prompt": "들은 내용과 같은 것을 고르십시오.",
+      "audioScript": "여자: 민수 씨, 어제 드라마 '첫사랑' 봤어요? 거기에서 두 사람이 어떤 섬에 갔는데 정말 아름다웠어요.\n남자: 아, 저도 그거 봤어요. 거기 제가 작년 여름휴가 때 간 곳이에요.\n여자: 정말요? 그 섬이 어디예요?\n남자: 여수에 있는 섬인데, 경치가 아름다워서 드라마에 자주 나와요.\n여자: 아, 그래요? 저도 다음에 한번 가 보고 싶어요.\n남자: 가기 전에 궁금한 거 있으면 물어보세요.",
+      "options": [
+        "남자는 작년 여름에 섬에 갔습니다.",
+        "여자는 어제 드라마를 못 봤습니다.",
+        "남자는 여수에 가 본 적이 없습니다.",
+        "여자는 여수에서 휴가를 보냈습니다."
+      ],
+      "correctIndex": 0,
+      "explanation": "Người nam nói '거기 제가 작년 여름휴가 때 간 곳이에요' (Đó là nơi tôi đã đến vào kỳ nghỉ hè năm ngoái) → Đáp án ① đúng."
+    },
+    {
+      "number": 29,
+      "section": "listening",
+      "skillTag": "Nghe phỏng vấn / hội thoại dài",
+      "prompt": "남자가 그림을 배우게 된 이유를 고르십시오.",
+      "audioScript": "여자: 영화배우 김민수 씨, 요즘은 그림도 그리고 계시는데요. 언제부터 그림을 그리셨어요?\n남자: 3년 전에 영화에서 화가 역할을 한 적이 있어요. 직접 그림을 그려야 해서 배우게 됐는데, 지금까지 취미로 그리고 있어요.\n여자: 그렇군요. 주로 어떤 그림을 그리세요?\n남자: 처음엔 산을 많이 그렸는데 요즘은 사람들의 얼굴을 그리고 있어요.\n여자: 곧 첫 번째 전시회를 하신다고요?\n남자: 네. 같이 그림 그리는 친구들과 전시회를 하기로 했어요.",
+      "options": [
+        "새로운 취미를 갖고 싶어서",
+        "그림을 보면 기분이 좋아져서",
+        "좋아하는 사람을 그리고 싶어서",
+        "영화에서 화가 역할을 하게 되어서"
+      ],
+      "correctIndex": 3,
+      "explanation": "Người nam giải thích '3년 전에 영화에서 화가 역할을 한 적이 있어요. 직접 그림을 그려야 해서 배우게 됐는데...' (3 năm trước đóng vai họa sĩ trong phim, phải tự vẽ nên đã học) → Đáp án ④."
+    },
+    {
+      "number": 30,
+      "section": "listening",
+      "skillTag": "Nghe phỏng vấn / hội thoại dài",
+      "prompt": "들은 내용과 같은 것을 고르십시오.",
+      "audioScript": "여자: 영화배우 김민수 씨, 요즘은 그림도 그리고 계시는데요. 언제부터 그림을 그리셨어요?\n남자: 3년 전에 영화에서 화가 역할을 한 적이 있어요. 직접 그림을 그려야 해서 배우게 됐는데, 지금까지 취미로 그리고 있어요.\n여자: 그렇군요. 주로 어떤 그림을 그리세요?\n남자: 처음엔 산을 많이 그렸는데 요즘은 사람들의 얼굴을 그리고 있어요.\n여자: 곧 첫 번째 전시회를 하신다고요?\n남자: 네. 같이 그림 그리는 친구들과 전시회를 하기로 했어요.",
+      "options": [
+        "남자는 요즘 주로 산을 그립니다.",
+        "남자는 어릴 때부터 그림을 배웠습니다.",
+        "남자는 그림 전시회를 한 적이 있습니다.",
+        "남자는 다른 사람과 함께 전시회를 합니다."
+      ],
+      "correctIndex": 3,
+      "explanation": "Người nam nói '같이 그림 그리는 친구들과 전시회를 하기로 했어요' (Tôi đã quyết định tổ chức triển lãm cùng những người bạn cùng vẽ tranh) → Đáp án ④ đúng."
+    },
+    {
+      "number": 31,
+      "section": "reading",
+      "skillTag": "Đọc hiểu chủ đề",
+      "prompt": "무엇에 대한 이야기입니까? <보기>와 같이 알맞은 것을 고르십시오.",
+      "passage": "지금은 아침입니다. 여덟 시입니다.",
+      "options": [
+        "사람",
+        "나이",
+        "계절",
+        "시간"
+      ],
+      "correctIndex": 3,
+      "explanation": "Câu văn nhắc đến buổi sáng '아침' và tám giờ '여덟 시' → Nói về thời gian '시간' (④)."
+    },
+    {
+      "number": 32,
+      "section": "reading",
+      "skillTag": "Đọc hiểu chủ đề",
+      "prompt": "무엇에 대한 이야기입니까? <보기>와 같이 알맞은 것을 고르십시오.",
+      "passage": "오늘은 집에 있습니다. 쉽니다.",
+      "options": [
+        "나라",
+        "휴일",
+        "쇼핑",
+        "직업"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ở nhà và nghỉ ngơi '집에 있습니다. 쉽니다' → Nói về ngày nghỉ '휴일' (②)."
+    },
+    {
+      "number": 33,
+      "section": "reading",
+      "skillTag": "Đọc hiểu chủ đề",
+      "prompt": "무엇에 대한 이야기입니까? <보기>와 같이 알맞은 것을 고르십시오.",
+      "passage": "저는 바지를 좋아합니다. 치마는 안 입습니다.",
+      "options": [
+        "옷",
+        "값",
+        "일",
+        "집"
+      ],
+      "correctIndex": 0,
+      "explanation": "Nhắc đến quần '바지', váy '치마' và mặc '입습니다' → Nói về trang phục/quần áo '옷' (①)."
+    },
+    {
+      "number": 34,
+      "section": "reading",
+      "skillTag": "Điền từ vựng",
+      "prompt": "<보기>와 같이 ( )에 들어갈 가장 알맞은 것을 고르십시오.",
+      "passage": "저는 (          )에 갑니다. 공부를 합니다.",
+      "options": [
+        "약국",
+        "학교",
+        "여행사",
+        "편의점"
+      ],
+      "correctIndex": 1,
+      "explanation": "Nơi đến để học tập '공부를 합니다' là trường học '학교' (②)."
+    },
+    {
+      "number": 35,
+      "section": "reading",
+      "skillTag": "Điền từ vựng",
+      "prompt": "<보기>와 같이 ( )에 들어갈 가장 알맞은 것을 고르십시오.",
+      "passage": "전화를 합니다. 친구와 (          ).",
+      "options": [
+        "씁니다",
+        "줍니다",
+        "읽습니다",
+        "이야기합니다"
+      ],
+      "correctIndex": 3,
+      "explanation": "Gọi điện thoại '전화를 합니다' thì sẽ nói chuyện với bạn bè '친구와 이야기합니다' (④)."
+    },
+    {
+      "number": 36,
+      "section": "reading",
+      "skillTag": "Điền từ vựng",
+      "prompt": "<보기>와 같이 ( )에 들어갈 가장 알맞은 것을 고르십시오.",
+      "passage": "집에서 은행이 (          ). 집 앞에 있습니다.",
+      "options": [
+        "넓습니다",
+        "가깝습니다",
+        "깨끗합니다",
+        "시원합니다"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ngân hàng ở ngay trước nhà '집 앞에 있습니다' nên từ nhà đến ngân hàng rất gần '가깝습니다' (②)."
+    },
+    {
+      "number": 37,
+      "section": "reading",
+      "skillTag": "Điền phó từ",
+      "prompt": "<보기>와 같이 ( )에 들어갈 가장 알맞은 것을 고르십시오.",
+      "passage": "저는 보통 버스를 탑니다. (          ) 지하철을 탑니다.",
+      "options": [
+        "가끔",
+        "빨리",
+        "아주",
+        "항상"
+      ],
+      "correctIndex": 0,
+      "explanation": "Thường xuyên đi xe buýt '보통 버스를 탑니다', còn tàu điện ngầm thì thỉnh thoảng mới đi '가끔' (①)."
+    },
+    {
+      "number": 38,
+      "section": "reading",
+      "skillTag": "Điền tiểu từ / ngữ pháp",
+      "prompt": "<보기>와 같이 ( )에 들어갈 가장 알맞은 것을 고르십시오.",
+      "passage": "오늘은 수미의 생일입니다. 저는 수미(          ) 선물을 했습니다.",
+      "options": [
+        "도",
+        "를",
+        "에서",
+        "에게"
+      ],
+      "correctIndex": 3,
+      "explanation": "Tặng quà cho ai đó dùng tiểu từ '에게' (cho/tới) → '수미에게 선물을 했습니다' (④)."
+    },
+    {
+      "number": 39,
+      "section": "reading",
+      "skillTag": "Điền từ vựng",
+      "prompt": "<보기>와 같이 ( )에 들어갈 가장 알맞은 것을 고르십시오.",
+      "passage": "형이 아직 안 왔습니다. 형을 (          ).",
+      "options": [
+        "압니다",
+        "보냅니다",
+        "기다립니다",
+        "가르칩니다"
+      ],
+      "correctIndex": 2,
+      "explanation": "Anh trai vẫn chưa đến '아직 안 왔습니다' nên đang đợi anh trai '기다립니다' (③)."
+    },
+    {
+      "number": 40,
+      "section": "reading",
+      "skillTag": "Đọc hiểu biển báo",
+      "prompt": "다음을 읽고 맞지 않는 것을 고르십시오.",
+      "passage": "축구 동아리 모임\n• 언 제 : 매주 금요일 저녁 6시\n• 어디서 : 학교 운동장",
+      "options": [
+        "금요일에 합니다.",
+        "같이 축구를 합니다.",
+        "모임은 오전에 있습니다.",
+        "학교 운동장에서 만납니다."
+      ],
+      "correctIndex": 2,
+      "explanation": "Thông báo ghi họp lúc 6 giờ tối thứ Sáu hàng tuần ('매주 금요일 저녁 6시'), nên câu ③ '모임은 오전에 있습니다' (Buổi họp vào buổi sáng) là SAI."
+    },
+    {
+      "number": 41,
+      "section": "reading",
+      "skillTag": "Đọc hiểu biển báo",
+      "prompt": "다음을 읽고 맞지 않는 것을 고르십시오.",
+      "passage": "행복\n김치 라면\n뜯는 곳 ◀\n3분\n계란이 들어 있어요!\n1,200원",
+      "options": [
+        "삼 분 후에 먹습니다.",
+        "가격은 이천 원입니다.",
+        "이 라면은 김치 맛입니다.",
+        "이 라면에 계란이 있습니다."
+      ],
+      "correctIndex": 1,
+      "explanation": "Giá ghi trên nắp mì là 1,200원 (1.200 won), nên câu ② '가격은 이천 원입니다' (Giá là 2.000 won) là SAI."
+    },
+    {
+      "number": 42,
+      "section": "reading",
+      "skillTag": "Đọc hiểu tin nhắn",
+      "prompt": "다음을 읽고 맞지 않는 것을 고르십시오.",
+      "passage": "보낸 사람: 김미영\n마이클 씨, 오늘 시간이 있어요? 친구들이 우리 집에 와요. 같이 집에서 영화를 볼 거예요. 마이클 씨도 오세요.",
+      "options": [
+        "마이클 씨가 문자 메시지를 받습니다.",
+        "마이클 씨는 지금 미영 씨와 있습니다.",
+        "미영 씨는 오늘 친구들을 만날 겁니다.",
+        "미영 씨는 오늘 집에서 영화를 볼 겁니다."
+      ],
+      "correctIndex": 1,
+      "explanation": "Miyoung nhắn tin mời Michael đến nhà chơi ('마이클 씨도 오세요'), chứng tỏ hiện tại hai người không ở cùng nhau → Câu ② '마이클 씨는 지금 미영 씨와 있습니다' là SAI."
+    },
+    {
+      "number": 43,
+      "section": "reading",
+      "skillTag": "Đọc hiểu nội dung",
+      "prompt": "다음의 내용과 같은 것을 고르십시오.",
+      "passage": "우리 집에서는 제가 요리를 합니다. 한국 음식도 잘하고 다른 나라의 음식도 잘 만듭니다. 매일 음식을 해서 가족들과 같이 먹습니다.",
+      "options": [
+        "가족들은 매일 요리를 합니다.",
+        "저는 한국 음식을 잘 만듭니다.",
+        "가족들은 한국 음식을 안 먹습니다.",
+        "저는 다른 나라 음식을 잘 못 만듭니다."
+      ],
+      "correctIndex": 1,
+      "explanation": "Đoạn văn viết '한국 음식도 잘하고' (Tôi nấu món Hàn cũng giỏi) → Đáp án ② đúng."
+    },
+    {
+      "number": 44,
+      "section": "reading",
+      "skillTag": "Đọc hiểu nội dung",
+      "prompt": "다음의 내용과 같은 것을 고르십시오.",
+      "passage": "오늘도 인주시에 비가 많이 오겠습니다. 오후부터 비가 오고 밤에는 비가 오지 않겠습니다. 내일은 날씨가 맑겠습니다.",
+      "options": [
+        "내일은 비가 내리지 않을 겁니다.",
+        "오늘 밤에 비가 많이 올 겁니다.",
+        "오늘 오후에 비가 오지 않을 겁니다.",
+        "인주시에 오랜만에 비가 내릴 겁니다."
+      ],
+      "correctIndex": 0,
+      "explanation": "Dự báo nói '내일은 날씨가 맑겠습니다' (Ngày mai trời sẽ quang đãng) → Ngày mai trời sẽ không mưa (①)."
+    },
+    {
+      "number": 45,
+      "section": "reading",
+      "skillTag": "Đọc hiểu nội dung",
+      "prompt": "다음의 내용과 같은 것을 고르십시오.",
+      "passage": "제 취미는 가구 만들기입니다. 주말에만 만들어서 하나를 만들 때 시간이 많이 걸립니다. 지금까지 책장 하나와 의자 두 개를 만들었습니다.",
+      "options": [
+        "저는 가구를 빨리 만듭니다.",
+        "저는 주말에 가구를 만듭니다.",
+        "저는 책장을 많이 만들었습니다.",
+        "저는 의자를 한 개 만들었습니다."
+      ],
+      "correctIndex": 1,
+      "explanation": "Đoạn văn viết '주말에만 만들어서' (Chỉ làm vào cuối tuần) → Đáp án ② đúng."
+    },
+    {
+      "number": 46,
+      "section": "reading",
+      "skillTag": "Đọc hiểu ý chính",
+      "prompt": "다음을 읽고 중심 생각을 고르십시오.",
+      "passage": "오늘 자동차 박물관에 갔습니다. 박물관이 작고 자동차도 많지 않았습니다. 재미가 없어서 일찍 나왔습니다.",
+      "options": [
+        "박물관에 다시 가겠습니다.",
+        "박물관이 더 컸으면 좋겠습니다.",
+        "박물관이 마음에 들지 않았습니다.",
+        "박물관에 자동차가 너무 적었습니다."
+      ],
+      "correctIndex": 2,
+      "explanation": "Bảo tàng nhỏ, ít xe, không thú vị nên ra về sớm ('재미가 없어서 일찍 나왔습니다') → Ý chính là không hài lòng/không thích bảo tàng đó (③)."
+    },
+    {
+      "number": 47,
+      "section": "reading",
+      "skillTag": "Đọc hiểu ý chính",
+      "prompt": "다음을 읽고 중심 생각을 고르십시오.",
+      "passage": "저는 한복을 한번 입어 보고 싶었습니다. 그래서 이번 방학에 한국에 가면 한복을 입어 볼 겁니다. 한복을 입고 사진도 찍을 겁니다.",
+      "options": [
+        "방학에 한국에 가고 싶습니다.",
+        "한복을 자주 입으면 좋겠습니다.",
+        "여러 한복 사진을 찍고 싶습니다.",
+        "한국에서 한복을 입어 보려고 합니다."
+      ],
+      "correctIndex": 3,
+      "explanation": "Đoạn văn nêu rõ dự định khi sang Hàn Quốc vào kỳ nghỉ sẽ mặc thử Hanbok ('이번 방학에 한국에 가면 한복을 입어 볼 겁니다') → Đáp án ④."
+    },
+    {
+      "number": 48,
+      "section": "reading",
+      "skillTag": "Đọc hiểu ý chính",
+      "prompt": "다음을 읽고 중심 생각을 고르십시오.",
+      "passage": "저는 게임 회사에 다니고 있습니다. 일도 재미있고 회사 사람들도 좋습니다. 저는 이 회사에 오래 다니고 싶습니다.",
+      "options": [
+        "게임을 하는 것이 좋습니다.",
+        "이 회사의 게임을 좋아합니다.",
+        "저는 이 회사에서 계속 일하면 좋겠습니다.",
+        "저는 회사에서 같이 일하는 사람들이 좋습니다."
+      ],
+      "correctIndex": 2,
+      "explanation": "Câu cuối thể hiện mong muốn gắn bó lâu dài '저는 이 회사에 오래 다니고 싶습니다' → Tương đương với ③ '저는 이 회사에서 계속 일하면 좋겠습니다'."
+    },
+    {
+      "number": 49,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "㉠에 들어갈 알맞은 말을 고르십시오.",
+      "passage": "저는 음악 공연 보는 것을 좋아합니다. 하지만 요즘에는 바빠서 공연을 거의 보지 못했습니다. 오늘은 일이 빨리 끝나서 오랜만에 친구와 같이 공연을 ( ㉠ ). 공연은 정말 신나고 좋았습니다. 공연을 보고 나올 때 행복했습니다.",
+      "options": [
+        "보러 갔습니다",
+        "봐야 했습니다",
+        "보지 않았습니다",
+        "볼 수 없었습니다"
+      ],
+      "correctIndex": 0,
+      "explanation": "Hôm nay xong việc sớm nên đã đi xem buổi biểu diễn cùng bạn ('공연을 보러 갔습니다'), câu sau kể buổi biểu diễn rất hay → Đáp án ①."
+    },
+    {
+      "number": 50,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "이 글의 내용과 같은 것을 고르십시오.",
+      "passage": "저는 음악 공연 보는 것을 좋아합니다. 하지만 요즘에는 바빠서 공연을 거의 보지 못했습니다. 오늘은 일이 빨리 끝나서 오랜만에 친구와 같이 공연을 ( ㉠ ). 공연은 정말 신나고 좋았습니다. 공연을 보고 나올 때 행복했습니다.",
+      "options": [
+        "저는 요즘 시간이 많습니다.",
+        "저는 오늘 일을 쉬었습니다.",
+        "저는 친구와 공연을 자주 봅니다.",
+        "저는 공연을 봐서 기분이 좋았습니다."
+      ],
+      "correctIndex": 3,
+      "explanation": "Câu cuối viết '공연을 보고 나올 때 행복했습니다' (Khi xem xong đi ra tôi cảm thấy hạnh phúc) → Tâm trạng rất vui vì đã xem buổi biểu diễn (④)."
+    },
+    {
+      "number": 51,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "㉠에 들어갈 알맞은 말을 고르십시오.",
+      "passage": "전에는 문을 열 때 항상 열쇠를 사용했습니다. 그런데 요즘은 꼭 열쇠가 필요한 것은 아닙니다. 자기만 아는 번호를 사용할 수도 있고 카드로 문을 열 수도 있습니다. ( ㉠ ) 사람마다 모두 다른 목소리나 얼굴 모양을 이용하는 방법도 있습니다. 요즘은 이렇게 다양한 방법을 씁니다.",
+      "options": [
+        "그리고",
+        "그래서",
+        "그러면",
+        "그렇지만"
+      ],
+      "correctIndex": 0,
+      "explanation": "Liệt kê thêm một cách mở cửa khác (giọng nói, khuôn mặt) sau mật mã và thẻ → Dùng liên từ nối '그리고' (Và/Ngoài ra) (①)."
+    },
+    {
+      "number": 52,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "무엇에 대한 이야기인지 맞는 것을 고르십시오.",
+      "passage": "전에는 문을 열 때 항상 열쇠를 사용했습니다. 그런데 요즘은 꼭 열쇠가 필요한 것은 아닙니다. 자기만 아는 번호를 사용할 수도 있고 카드로 문을 열 수도 있습니다. ( ㉠ ) 사람마다 모두 다른 목소리나 얼굴 모양을 이용하는 방법도 있습니다. 요즘은 이렇게 다양한 방법을 씁니다.",
+      "options": [
+        "열쇠가 사용되는 곳",
+        "열쇠로 할 수 있는 일",
+        "문을 여는 여러 가지 방법",
+        "문을 열 때 카드를 쓰는 이유"
+      ],
+      "correctIndex": 2,
+      "explanation": "Đoạn văn nói về các cách mở cửa khác nhau ngày nay (chìa khóa, mật mã, thẻ, giọng nói, khuôn mặt) → '문을 여는 여러 가지 방법' (③)."
+    },
+    {
+      "number": 53,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "㉠에 들어갈 알맞은 말을 고르십시오.",
+      "passage": "저는 초등학교 때 친하게 지낸 친구가 한 명 있었습니다. 항상 같이 다닌 좋은 친구였습니다. 그런데 초등학교를 ( ㉠ ) 그 친구는 부산으로 이사를 갔습니다. 서로 멀리 떨어져서 만나지 못했고 이제는 연락이 안 됩니다. 그 친구를 찾을 수 있으면 좋겠습니다.",
+      "options": [
+        "졸업해도",
+        "졸업하거나",
+        "졸업하고 나서",
+        "졸업하게 되면"
+      ],
+      "correctIndex": 2,
+      "explanation": "Sau khi tốt nghiệp tiểu học thì người bạn đó chuyển nhà đến Busan → Dùng '-고 나서' (sau khi): '졸업하고 나서' (③)."
+    },
+    {
+      "number": 54,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "이 글의 내용과 같은 것을 고르십시오.",
+      "passage": "저는 초등학교 때 친하게 지낸 친구가 한 명 있었습니다. 항상 같이 다닌 좋은 친구였습니다. 그런데 초등학교를 ( ㉠ ) 그 친구는 부산으로 이사를 갔습니다. 서로 멀리 떨어져서 만나지 못했고 이제는 연락이 안 됩니다. 그 친구를 찾을 수 있으면 좋겠습니다.",
+      "options": [
+        "저는 그 친구와 연락을 할 수 없습니다.",
+        "저는 초등학교 때부터 부산에 살았습니다.",
+        "저는 초등학교에 다닐 때 이사를 갔습니다.",
+        "저는 그 친구를 이제 만나고 싶지 않습니다."
+      ],
+      "correctIndex": 0,
+      "explanation": "Đoạn văn viết '이제는 연락이 안 됩니다' (Bây giờ không liên lạc được nữa) → Đáp án ① đúng."
+    },
+    {
+      "number": 55,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "㉠에 들어갈 알맞은 말을 고르십시오.",
+      "passage": "동문시장은 작고 조용한 시장이었습니다. 이곳에는 70년이 된 작은 국수 가게가 하나 있습니다. 얼마 전 이 국수 가게가 방송에 소개되었습니다. 그 후 동문시장의 분위기는 크게 달라졌습니다. 방송에 나온 후 이 국수 가게에 ( ㉠ ) 동문시장도 함께 유명해졌기 때문입니다.",
+      "options": [
+        "일할 자리가 나서",
+        "바뀐 것이 없어서",
+        "없는 물건이 없어서",
+        "오는 사람이 많아져서"
+      ],
+      "correctIndex": 3,
+      "explanation": "Sau khi lên truyền hình, quán mì có nhiều người đến hơn nên cả chợ Dongmun cũng nổi tiếng theo → '오는 사람이 많아져서' (④)."
+    },
+    {
+      "number": 56,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "이 글의 내용과 같은 것을 고르십시오.",
+      "passage": "동문시장은 작고 조용한 시장이었습니다. 이곳에는 70년이 된 작은 국수 가게가 하나 있습니다. 얼마 전 이 국수 가게가 방송에 소개되었습니다. 그 후 동문시장의 분위기는 크게 달라졌습니다. 방송에 나온 후 이 국수 가게에 ( ㉠ ) 동문시장도 함께 유명해졌기 때문입니다.",
+      "options": [
+        "이 시장은 전과 달라진 것이 없습니다.",
+        "이 시장은 요즘에 사람이 거의 없습니다.",
+        "이 가게는 생긴 지 칠십 년이 되었습니다.",
+        "이 가게는 방송에 소개된 후 문을 닫았습니다."
+      ],
+      "correctIndex": 2,
+      "explanation": "Đoạn văn viết '이곳에는 70년이 된 작은 국수 가게가 하나 있습니다' (Ở đây có một quán mì nhỏ đã được 70 năm) → Đáp án ③ đúng."
+    },
+    {
+      "number": 57,
+      "section": "reading",
+      "skillTag": "Sắp xếp câu",
+      "prompt": "다음을 순서대로 맞게 나열한 것을 고르십시오.",
+      "passage": "(가) 저는 종이컵을 많이 썼습니다.\n(나) 이제부터 그 컵을 쓰려고 합니다.\n(다) 그래서 가지고 다닐 컵을 샀습니다.\n(라) 그런데 종이컵은 바로 쓰레기가 됩니다.",
+      "options": [
+        "(가)-(다)-(나)-(라)",
+        "(가)-(라)-(다)-(나)",
+        "(나)-(다)-(라)-(가)",
+        "(나)-(라)-(가)-(다)"
+      ],
+      "correctIndex": 1,
+      "explanation": "Trình tự hợp lý: (가) Tôi đã dùng nhiều cốc giấy → (라) Nhưng cốc giấy nhanh chóng thành rác → (다) Vì vậy tôi đã mua cốc mang theo → (나) Từ nay tôi định dùng chiếc cốc đó. Đáp án ②."
+    },
+    {
+      "number": 58,
+      "section": "reading",
+      "skillTag": "Sắp xếp câu",
+      "prompt": "다음을 순서대로 맞게 나열한 것을 고르십시오.",
+      "passage": "(가) 회사원들의 이런 생활은 목에 좋지 않습니다.\n(나) 그래서 잠깐씩 일어나서 목 운동을 해야 합니다.\n(다) 또 목 주위를 따뜻하게 해 주는 것도 도움이 됩니다.\n(라) 회사원들은 오랜 시간 앉아서 컴퓨터를 보고 일합니다.",
+      "options": [
+        "(가)-(나)-(라)-(다)",
+        "(가)-(다)-(나)-(라)",
+        "(라)-(가)-(나)-(다)",
+        "(라)-(다)-(나)-(가)"
+      ],
+      "correctIndex": 2,
+      "explanation": "Trình tự hợp lý: (라) Nhân viên văn phòng ngồi lâu nhìn máy tính làm việc → (가) Cuộc sống như vậy không tốt cho cổ → (나) Vì vậy thỉnh thoảng phải đứng dậy tập thể dục cổ → (다) Ngoài ra giữ ấm vùng cổ cũng có ích. Đáp án ③."
+    },
+    {
+      "number": 59,
+      "section": "reading",
+      "skillTag": "Chèn câu vào đoạn văn",
+      "prompt": "다음 문장이 들어갈 곳을 고르십시오.\n\n[ 처음에는 피아노를 전혀 치지 못했습니다. ]",
+      "passage": "저는 피아노 학원에 다닌 지 3년이 되었습니다. ( ㉠ ) 그렇지만 지금은 여러 노래들을 잘 칠 수 있게 되었습니다. ( ㉡ ) 피아노를 치면서 좋아하는 가수의 노래를 부르면 정말 즐거워집니다. ( ㉢ ) 피아노를 배우는 것이 정말 좋습니다. ( ㉣ )",
+      "options": [
+        "㉠",
+        "㉡",
+        "㉢",
+        "㉣"
+      ],
+      "correctIndex": 0,
+      "explanation": "Câu '처음에는 피아노를 전혀 치지 못했습니다.' (Ban đầu tôi hoàn toàn không biết chơi piano) đứng ở ㉠ để đối lập với câu sau '그렇지만 지금은 여러 노래들을 잘 칠 수 있게 되었습니다.' (Nhưng bây giờ đã có thể chơi tốt nhiều bài hát). Đáp án ①."
+    },
+    {
+      "number": 60,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "이 글의 내용과 같은 것을 고르십시오.",
+      "passage": "저는 피아노 학원에 다닌 지 3년이 되었습니다. ( ㉠ ) 그렇지만 지금은 여러 노래들을 잘 칠 수 있게 되었습니다. ( ㉡ ) 피아노를 치면서 좋아하는 가수의 노래를 부르면 정말 즐거워집니다. ( ㉢ ) 피아노를 배우는 것이 정말 좋습니다. ( ㉣ )",
+      "options": [
+        "저는 피아노를 배우러 다닙니다.",
+        "저는 피아노 학원을 그만두고 싶습니다.",
+        "저는 가수가 되기 위해서 피아노를 배웁니다.",
+        "저는 삼 년 전부터 학원에서 일하고 있습니다."
+      ],
+      "correctIndex": 0,
+      "explanation": "Tác giả đi học ở trung tâm piano được 3 năm và rất thích học piano ('피아노 학원에 다닌 지 3년이 되었습니다 / 피아노를 배우는 것이 정말 좋습니다') → Đáp án ①."
+    },
+    {
+      "number": 61,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "㉠에 들어갈 알맞은 말을 고르십시오.",
+      "passage": "저는 조금 전에 텔레비전을 보고 깜짝 놀랐습니다. 텔레비전에 제 동생이 크게 나왔기 때문입니다. 동생은 테니스 경기장에서 경기를 보고 있었는데 박수를 치면서 웃고 있었습니다. 동생의 모습을 텔레비전에서 본 것은 처음이었습니다. 매일 보는 동생이지만 동생의 얼굴을 텔레비전에서 보니까 ( ㉠ ) 새로운 기분이 들었습니다.",
+      "options": [
+        "편하고",
+        "반갑고",
+        "복잡하고",
+        "비슷하고"
+      ],
+      "correctIndex": 1,
+      "explanation": "Thấy mặt em mình trên tivi dù ngày nào cũng gặp nhưng vẫn cảm thấy vui mừng và mới lạ → '반갑고' (vui mừng/hân hoan) (②)."
+    },
+    {
+      "number": 62,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "이 글의 내용과 같은 것을 고르십시오.",
+      "passage": "저는 조금 전에 텔레비전을 보고 깜짝 놀랐습니다. 텔레비전에 제 동생이 크게 나왔기 때문입니다. 동생은 테니스 경기장에서 경기를 보고 있었는데 박수를 치면서 웃고 있었습니다. 동생의 모습을 텔레비전에서 본 것은 처음이었습니다. 매일 보는 동생이지만 동생의 얼굴을 텔레비전에서 보니까 ( ㉠ ) 새로운 기분이 들었습니다.",
+      "options": [
+        "동생은 테니스를 보러 경기장에 갔습니다.",
+        "저는 박수를 치면서 동생의 모습을 보았습니다.",
+        "전에도 텔레비전에서 동생의 얼굴을 보았습니다.",
+        "저는 오늘 테니스 경기장에서 동생을 만났습니다."
+      ],
+      "correctIndex": 0,
+      "explanation": "Đoạn văn viết '동생은 테니스 경기장에서 경기를 보고 있었는데' (Em tôi đang xem trận đấu ở sân tennis) → Em đã đến sân vận động để xem tennis (①)."
+    },
+    {
+      "number": 63,
+      "section": "reading",
+      "skillTag": "Đọc hiểu thông báo",
+      "prompt": "왜 이 글을 썼는지 맞는 것을 고르십시오.",
+      "passage": "한국아파트 게시판 - [공지 사항] 지하 주차장 청소 안내\n\n우리 아파트 지하 주차장 물청소를 다음 주 월요일과 화요일에 할 예정입니다. 청소를 하는 날에는 주차를 할 수 없습니다. 아파트의 다른 주차장을 이용하시기 바랍니다.\n• 청소 일정\n  - 301동, 302동 : 7월 29일(월)\n  - 303동, 304동 : 7월 30일(화)\n• 청소 시간\n  - 09:00 ~ 18:00\n\n2019년 7월 22일(월)\n한국아파트 관리실",
+      "options": [
+        "청소 장소를 바꾸려고",
+        "청소 계획을 물어보려고",
+        "청소 이유를 설명하려고",
+        "청소 날짜와 시간을 알리려고"
+      ],
+      "correctIndex": 3,
+      "explanation": "Thông báo của ban quản lý chung cư nhằm thông báo lịch trình ('청소 일정') và thời gian ('청소 시간') dọn rửa bãi đỗ xe tầng hầm → Đáp án ④."
+    },
+    {
+      "number": 64,
+      "section": "reading",
+      "skillTag": "Đọc hiểu thông báo",
+      "prompt": "이 글의 내용과 같은 것을 고르십시오.",
+      "passage": "한국아파트 게시판 - [공지 사항] 지하 주차장 청소 안내\n\n우리 아파트 지하 주차장 물청소를 다음 주 월요일과 화요일에 할 예정입니다. 청소를 하는 날에는 주차를 할 수 없습니다. 아파트의 다른 주차장을 이용하시기 바랍니다.\n• 청소 일정\n  - 301동, 302동 : 7월 29일(월)\n  - 303동, 304동 : 7월 30일(화)\n• 청소 시간\n  - 09:00 ~ 18:00\n\n2019년 7월 22일(월)\n한국아파트 관리실",
+      "options": [
+        "이틀 동안 주차장 청소를 할 겁니다.",
+        "주차장 청소는 화요일에 시작할 겁니다.",
+        "지하 주차장 물청소는 아홉 시까지 합니다.",
+        "7월 22일까지 다른 주차장을 이용해야 합니다."
+      ],
+      "correctIndex": 0,
+      "explanation": "Việc dọn dẹp diễn ra vào thứ Hai (29/7) và thứ Ba (30/7), tức là trong 2 ngày ('이틀 동안 주차장 청소를 할 겁니다') → Đáp án ①."
+    },
+    {
+      "number": 65,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "㉠에 들어갈 알맞은 말을 고르십시오.",
+      "passage": "얼음 음료는 여름철 인기 메뉴입니다. 그런데 얼음이 녹아서 물이 되면 음료의 맛이 없어집니다. 그래서 얼음 음료를 만들 때는 천천히 녹는 얼음을 넣으면 좋습니다. 큰 얼음은 작은 얼음보다 천천히 녹고, 오래 얼린 얼음도 잠깐 얼린 얼음보다 천천히 녹습니다. 이런 얼음을 넣으면 ( ㉠ ) 처음 음료의 맛을 오래 즐길 수 있습니다.",
+      "options": [
+        "마시지만",
+        "마시려고",
+        "마시기 때문에",
+        "마시는 동안에"
+      ],
+      "correctIndex": 3,
+      "explanation": "Nếu cho loại đá lâu tan vào thì trong lúc uống ('마시는 동안에') có thể thưởng thức hương vị ban đầu của đồ uống được lâu hơn → Đáp án ④."
+    },
+    {
+      "number": 66,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "이 글의 내용과 같은 것을 고르십시오.",
+      "passage": "얼음 음료는 여름철 인기 메뉴입니다. 그런데 얼음이 녹아서 물이 되면 음료의 맛이 없어집니다. 그래서 얼음 음료를 만들 때는 천천히 녹는 얼음을 넣으면 좋습니다. 큰 얼음은 작은 얼음보다 천천히 녹고, 오래 얼린 얼음도 잠깐 얼린 얼음보다 천천히 녹습니다. 이런 얼음을 넣으면 ( ㉠ ) 처음 음료의 맛을 오래 즐길 수 있습니다.",
+      "options": [
+        "오래 얼린 얼음이 더 빨리 녹습니다.",
+        "작은 얼음은 큰 얼음보다 빨리 녹습니다.",
+        "큰 얼음을 음료에 넣으면 맛이 금방 달라집니다.",
+        "음료 맛은 작은 얼음을 넣을 때 천천히 변합니다."
+      ],
+      "correctIndex": 1,
+      "explanation": "Bài viết nói '큰 얼음은 작은 얼음보다 천천히 녹고' (Đá lớn tan chậm hơn đá nhỏ) → Nghĩa là đá nhỏ tan nhanh hơn đá lớn (②)."
+    },
+    {
+      "number": 67,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "㉠에 들어갈 알맞은 말을 고르십시오.",
+      "passage": "태풍은 보통 7월부터 9월까지 많이 생깁니다. 이런 태풍들도 이름이 있는데 그 중에는 한국어로 된 이름도 있습니다. 태풍의 이름은 태풍이 지나가는 곳에 있는 열네 개 나라에서 만들고 있습니다. 한국도 2000년부터 태풍의 이름을 ( ㉠ ). 한국어로 이름을 만들 때는 다른 나라 사람들도 발음하기 쉬운 단어를 고릅니다.",
+      "options": [
+        "부르려고 합니다",
+        "원하고 있습니다",
+        "바꾸기로 했습니다",
+        "만들기 시작했습니다"
+      ],
+      "correctIndex": 3,
+      "explanation": "Hàn Quốc cũng từ năm 2000 đã bắt đầu đặt tên cho bão ('만들기 시작했습니다') → Đáp án ④."
+    },
+    {
+      "number": 68,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "이 글의 내용과 같은 것을 고르십시오.",
+      "passage": "태풍은 보통 7월부터 9월까지 많이 생깁니다. 이런 태풍들도 이름이 있는데 그 중에는 한국어로 된 이름도 있습니다. 태풍의 이름은 태풍이 지나가는 곳에 있는 열네 개 나라에서 만들고 있습니다. 한국도 2000년부터 태풍의 이름을 ( ㉠ ). 한국어로 이름을 만들 때는 다른 나라 사람들도 발음하기 쉬운 단어를 고릅니다.",
+      "options": [
+        "태풍은 보통 겨울과 봄에 생깁니다.",
+        "한국에는 태풍이 거의 불지 않습니다.",
+        "태풍의 이름은 열네 개 나라에서 만듭니다.",
+        "태풍의 한국어 이름은 발음이 쉽지 않습니다."
+      ],
+      "correctIndex": 2,
+      "explanation": "Đoạn văn viết '태풍의 이름은 태풍이 지나가는 곳에 있는 열네 개 나라에서 만들고 있습니다' (Tên bão được 14 quốc gia nơi bão đi qua tạo ra) → Đáp án ③ đúng."
+    },
+    {
+      "number": 69,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "㉠에 들어갈 알맞은 말을 고르십시오.",
+      "passage": "몇 달 전, 우리 집 앞에서 떨고 있는 작고 마른 강아지를 보았습니다. 저는 그 강아지가 너무 불쌍해 보였습니다. 저는 강아지를 집으로 데려와 먹을 것을 주고 잠도 재워 주었습니다. 그때부터 주인을 찾고 있는데 아직도 주인이 나타나지 않습니다. 그 강아지는 이제 ( ㉠ ) 저의 좋은 친구가 되었습니다. 강아지와 헤어지기 싫습니다.",
+      "options": [
+        "잠이 많아져서",
+        "주인을 찾아서",
+        "크고 건강해져서",
+        "계속 떨고 있어서"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ban đầu chú cún nhỏ và gầy ('작고 마른 강아지'), được cho ăn ngủ nên bây giờ đã lớn và khỏe mạnh hơn ('크고 건강해져서'), trở thành bạn tốt của tác giả → Đáp án ③."
+    },
+    {
+      "number": 70,
+      "section": "reading",
+      "skillTag": "Đọc hiểu đoạn văn (2 câu)",
+      "prompt": "이 글의 내용으로 알 수 있는 것을 고르십시오.",
+      "passage": "몇 달 전, 우리 집 앞에서 떨고 있는 작고 마른 강아지를 보았습니다. 저는 그 강아지가 너무 불쌍해 보였습니다. 저는 강아지를 집으로 데려와 먹을 것을 주고 잠도 재워 주었습니다. 그때부터 주인을 찾고 있는데 아직도 주인이 나타나지 않습니다. 그 강아지는 이제 ( ㉠ ) 저의 좋은 친구가 되었습니다. 강아지와 헤어지기 싫습니다.",
+      "options": [
+        "저는 강아지의 주인을 만났습니다.",
+        "저는 이 강아지를 잃어버렸습니다.",
+        "저는 이 강아지를 키우는 것이 싫습니다.",
+        "저는 길에서 데려온 강아지를 키우고 있습니다."
+      ],
+      "correctIndex": 3,
+      "explanation": "Tác giả nhặt chú cún trước nhà, cho ăn ngủ và vẫn đang nuôi đến nay vì chưa thấy chủ cũ ('집으로 데려와... 저의 좋은 친구가 되었습니다') → Đáp án ④ đúng."
+    }
+  ]
+}

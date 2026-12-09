@@ -14,12 +14,18 @@ export interface TopikQuestion {
   /** Số thứ tự câu hiển thị (1..n) */
   number: number
   section: TopikSection
+  /** Nhóm kỹ năng để phân tích điểm mạnh / điểm yếu (tùy chọn) */
+  skillTag?: string
   /** Câu hỏi / yêu cầu bằng tiếng Hàn */
   prompt: string
   /** Gợi ý dịch tiếng Việt (tùy chọn) */
   hint?: string
   /** Đoạn văn cho phần Đọc (tùy chọn) */
   passage?: string
+  /** Đường dẫn ảnh minh họa câu hỏi / biểu đồ / poster / 4 tranh ①②③④ (tùy chọn) */
+  imageUrl?: string
+  /** Danh sách 4 đường dẫn ảnh cho từng đáp án A/B/C/D (tùy chọn) */
+  optionImages?: string[]
   /** File MP3 cho phần Nghe (tùy chọn) */
   audioUrl?: string
   /** Lời thoại dự phòng – đọc bằng giọng trình duyệt khi chưa có file MP3 */
@@ -34,6 +40,8 @@ export interface TopikExam {
   durationMinutes: number
   /** Số lần được nghe tối đa cho mỗi câu phần Nghe */
   maxListenCount: number
+  /** Link video/audio YouTube tổng của đề (tùy chọn) */
+  youtubeUrl?: string
   questions: TopikQuestion[]
 }
 

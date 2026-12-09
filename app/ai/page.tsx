@@ -19,10 +19,12 @@ export default async function AiPage({
       <div className="min-h-screen w-full px-3 py-6 text-slate-900 md:px-8">
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           <section className="rounded-2xl border-[1.5px] border-slate-800 bg-gradient-to-r from-white via-white to-violet-50/70 p-5 shadow-[0_3px_0_rgba(15,23,42,0.08)] md:p-6">
-            <div className="flex items-start gap-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-slate-800 bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-[0_2px_0_rgba(15,23,42,0.12)]">
-                <Sparkles className="size-6" aria-hidden="true" />
-              </span>
+            <div className="flex items-center gap-4">
+              <img
+                src="/images/mascot/hango-ai.png"
+                alt="AI 쌤 HANGO"
+                className="h-24 w-auto shrink-0 object-contain drop-shadow-sm"
+              />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">

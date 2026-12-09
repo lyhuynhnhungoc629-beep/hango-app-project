@@ -530,6 +530,9 @@ export function TopikAdminView({
               prompt: String(q.prompt || '다음을 읽고 물음에 답하십시오.'),
               hint: q.hint ? String(q.hint) : undefined,
               passage: q.passage ? String(q.passage) : undefined,
+              imageUrl: q.imageUrl ? String(q.imageUrl) : undefined,
+              optionImages: Array.isArray(q.optionImages) ? q.optionImages.map(String) : undefined,
+              skillTag: q.skillTag ? String(q.skillTag) : undefined,
               audioUrl: q.audioUrl ? String(q.audioUrl) : undefined,
               audioScript: q.audioScript ? String(q.audioScript) : undefined,
               options: Array.isArray(q.options) && q.options.length >= 4
@@ -553,6 +556,7 @@ export function TopikAdminView({
             | 'TOPIK II',
           durationMinutes: Number(item.durationMinutes) || 60,
           maxListenCount: Number(item.maxListenCount) || 2,
+          youtubeUrl: item.youtubeUrl ? String(item.youtubeUrl) : undefined,
           isActive: item.isActive !== undefined ? Boolean(item.isActive) : true,
           questions: qs,
         }
@@ -870,148 +874,145 @@ export function TopikAdminView({
               </div>
             )}
           </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filteredExams.map((exam) => {
-              const listeningCount = exam.questions.filter((q) => q.section === 'listening').length
-              const writingCount = exam.questions.filter((q) => q.section === 'writing').length
-              const readingCount = exam.questions.filter((q) => q.section === 'reading').length
+        ) : (() => {
+          const getPeriodNum = (t: string) => {
+            const m = t.match(/Kỳ\s*(\d+)/i)
+            return m ? Number(m[1]) : 999
+          }
+          const sorted = [...filteredExams].sort(
+            (a, b) => getPeriodNum(a.title) - getPeriodNum(b.title),
+          )
+          const renderAdminCard = (exam: ManagedTopikExam) => {
+            const isTopik2 = exam.level === 'TOPIK II'
+            const periodMatch = exam.title.match(/Kỳ\s*(\d+)/i)
+            const periodNum = periodMatch ? periodMatch[1] : null
+            const maxPoints = isTopik2 ? 300 : 200
 
-              return (
-                <article
-                  key={exam.examId}
-                  className={cn(
-                    'flex flex-col justify-between rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)] transition hover:shadow-md',
-                    !exam.isActive && 'opacity-80',
+            return (
+              <article
+                key={exam.examId}
+                className={cn(
+                  'rounded-2xl border-[1.5px] border-slate-800 p-4 shadow-[0_2px_0_rgba(15,23,42,0.06)] transition hover:shadow-md',
+                  isTopik2 ? 'bg-[#FFFBEB]' : 'bg-[#EFF6FF]',
+                  !exam.isActive && 'opacity-75',
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={cn(
+                      'rounded-md border border-slate-800 px-2.5 py-0.5 text-[11px] font-black',
+                      isTopik2 ? 'bg-[#FDE047] text-amber-950' : 'bg-[#2563EB] text-white',
+                    )}
+                  >
+                    {exam.level}
+                  </span>
+
+                  {exam.isActive ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400 bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
+                      <Eye className="size-3" />
+                      Đang mở
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+                      <EyeOff className="size-3" />
+                      Đang ẩn
+                    </span>
                   )}
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <span
-                        className={cn(
-                          'rounded-md border px-2.5 py-0.5 text-xs font-bold',
-                          exam.level === 'TOPIK II'
-                            ? 'border-violet-400 bg-violet-100 text-violet-950'
-                            : 'border-amber-400 bg-[#FEF08A] text-amber-950',
-                        )}
-                      >
-                        {exam.level}
-                      </span>
+                </div>
 
-                      {exam.isActive ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400 bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
-                          <Eye className="size-3" />
-                          Đang mở cho học viên
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
-                          <EyeOff className="size-3" />
-                          Đang tạm ẩn
-                        </span>
-                      )}
-                    </div>
-
-                    <h2 className="mt-3 text-lg font-extrabold text-slate-900">{exam.title}</h2>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                      {exam.description || 'Đề thi thử đánh giá năng lực tiếng Hàn TOPIK.'}
-                    </p>
-
-                    <div
+                <h2 className="mt-2.5 flex items-center gap-2 text-base font-black text-slate-900">
+                  <span className="truncate">
+                    {periodNum ? `Đề chính thức ${exam.level} · Kỳ` : exam.title}
+                  </span>
+                  {periodNum && (
+                    <span
                       className={cn(
-                        'mt-4 grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center',
-                        writingCount > 0 ? 'grid-cols-4' : 'grid-cols-3',
+                        'inline-flex shrink-0 items-center justify-center rounded-lg px-2 py-0.5 text-xs font-black text-white',
+                        isTopik2 ? 'bg-amber-600' : 'bg-[#2563EB]',
                       )}
                     >
-                      <div>
-                        <p className="text-[11px] font-medium text-slate-500">Thời gian</p>
-                        <p className="text-sm font-black text-slate-900">{exam.durationMinutes}p</p>
-                      </div>
-                      <div>
-                        <p className="text-[11px] font-medium text-slate-500">Nghe</p>
-                        <p className="text-sm font-bold text-[#2563EB]">{listeningCount} câu</p>
-                      </div>
-                      {writingCount > 0 && (
-                        <div>
-                          <p className="text-[11px] font-medium text-slate-500">Viết</p>
-                          <p className="text-sm font-bold text-emerald-700">{writingCount} câu</p>
-                        </div>
-                      )}
-                      <div>
-                        <p className="text-[11px] font-medium text-slate-500">Đọc</p>
-                        <p className="text-sm font-bold text-violet-700">{readingCount} câu</p>
-                      </div>
-                    </div>
+                      {periodNum}
+                    </span>
+                  )}
+                </h2>
+
+                <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-xl border border-slate-300 bg-white/95 px-2 py-1.5">
+                    <p className="text-[10px] font-bold uppercase text-slate-500">≡ Câu</p>
+                    <p className="text-sm font-black text-slate-900">{exam.questions.length}</p>
                   </div>
-
-                  {/* Hàng nút thao tác CRUD & Xem trước */}
-                  <div className="mt-5 flex flex-col gap-2 border-t border-slate-200 pt-3">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewExam(exam)}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-900 bg-[#2563EB] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-600"
-                      >
-                        <Eye className="size-3.5" />
-                        <span>Xem trước đề ({exam.questions.length} câu)</span>
-                      </button>
-                      {onTryExamAsStudent && (
-                        <button
-                          type="button"
-                          onClick={() => onTryExamAsStudent(exam)}
-                          title="Làm thử đề thi này trên giao diện phòng thi"
-                          className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-800 bg-[#FEF08A] px-3 py-2 text-xs font-bold text-amber-950 transition hover:bg-amber-200"
-                        >
-                          <Play className="size-3.5 fill-current" />
-                          <span>Thi thử</span>
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-between gap-1.5">
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => void handleToggleActive(exam)}
-                        className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      >
-                        {exam.isActive ? (
-                          <>
-                            <EyeOff className="size-3.5" />
-                            <span>Ẩn đề</span>
-                          </>
-                        ) : (
-                          <>
-                            <Eye className="size-3.5" />
-                            <span>Mở đề</span>
-                          </>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEditExam(exam)}
-                        className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]"
-                      >
-                        <Edit3 className="size-3.5" />
-                        <span>Sửa đề</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => void handleDeleteExam(exam)}
-                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
-                      >
-                        <Trash2 className="size-3.5" />
-                        <span>Xóa</span>
-                      </button>
-                    </div>
+                  <div className="rounded-xl border border-slate-300 bg-white/95 px-2 py-1.5">
+                    <p className="text-[10px] font-bold uppercase text-slate-500">🏅 Điểm</p>
+                    <p className="text-sm font-black text-slate-900">{maxPoints}</p>
                   </div>
-                </article>
-              )
-            })}
-          </div>
-        )}
+                  <div className="rounded-xl border border-slate-300 bg-white/95 px-2 py-1.5">
+                    <p className="text-[10px] font-bold uppercase text-slate-500">⏱ Phút</p>
+                    <p className="text-sm font-black text-slate-900">{exam.durationMinutes}</p>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-300/70 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewExam(exam)}
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-900 bg-[#2563EB] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-blue-600"
+                  >
+                    <Eye className="size-3.5" />
+                    <span>Xem</span>
+                  </button>
+                  {onTryExamAsStudent && (
+                    <button
+                      type="button"
+                      onClick={() => onTryExamAsStudent(exam)}
+                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-800 bg-[#FEF08A] px-2.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-200"
+                    >
+                      <Play className="size-3.5 fill-current" />
+                      <span>Thi thử</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => void handleToggleActive(exam)}
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    {exam.isActive ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                    <span>{exam.isActive ? 'Ẩn' : 'Mở'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEditExam(exam)}
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]"
+                  >
+                    <Edit3 className="size-3.5" />
+                    <span>Sửa</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => void handleDeleteExam(exam)}
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+              </article>
+            )
+          }
+
+          if (levelFilter === 'ALL') {
+            const topik2List = sorted.filter((e) => e.level === 'TOPIK II')
+            const topik1List = sorted.filter((e) => e.level === 'TOPIK I')
+            return (
+              <div className="grid items-start gap-4 md:grid-cols-2">
+                <div className="flex flex-col gap-3.5">{topik2List.map(renderAdminCard)}</div>
+                <div className="flex flex-col gap-3.5">{topik1List.map(renderAdminCard)}</div>
+              </div>
+            )
+          }
+
+          return <div className="grid gap-4 md:grid-cols-2">{sorted.map(renderAdminCard)}</div>
+        })()}
       </div>
 
       {/* =====================================================================

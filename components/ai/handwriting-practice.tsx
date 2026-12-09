@@ -463,13 +463,20 @@ export function HandwritingPractice({ initialWord }: { initialWord?: string }) {
       {/* Thanh chọn chữ cái tiếng Hàn */}
       <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div>
-            <h2 className="text-lg font-bold">
-              Chọn chữ cái tiếng Hàn bên dưới hoặc nhập từ bất kỳ để luyện viết
-            </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Tập viết đúng thứ tự nét và căn chỉnh tỷ lệ âm tiết trong khung ô vuông.
-            </p>
+          <div className="flex items-center gap-4">
+            <img
+              src="/images/mascot/hango-ai-writing.png"
+              alt="AI 쓰기 HANGO"
+              className="h-24 w-auto shrink-0 object-contain drop-shadow-sm"
+            />
+            <div>
+              <h2 className="text-lg font-bold">
+                Chọn chữ cái tiếng Hàn bên dưới hoặc nhập từ bất kỳ để luyện viết
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Tập viết đúng thứ tự nét và căn chỉnh tỷ lệ âm tiết trong khung ô vuông.
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

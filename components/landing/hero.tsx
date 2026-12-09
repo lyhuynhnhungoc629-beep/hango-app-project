@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 
 const stats = [
   { value: '5.600+', label: 'Từ vựng TOPIK' },
@@ -17,11 +17,7 @@ export function Hero() {
       />
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 md:px-6 md:py-24 lg:grid-cols-2">
         <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-violet-300">
-            <Sparkles className="size-3.5" aria-hidden="true" />
-            Nền tảng học tiếng Hàn có AI
-          </span>
-          <h1 className="mt-6 text-balance text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">
+          <h1 className="text-balance text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">
             Học tiếng Hàn thông minh -{' '}
             <span className="bg-gradient-to-r from-violet-400 to-primary bg-clip-text text-transparent">
               Hoàn toàn miễn phí
@@ -68,13 +64,16 @@ export function Hero() {
               className="object-cover"
             />
           </div>
-          <div className="animate-drift absolute -left-4 bottom-10 rounded-2xl border border-border bg-card/90 px-4 py-3 shadow-2xl backdrop-blur md:-left-10">
-            <p className="text-lg font-bold">사랑해요</p>
-            <p className="text-xs text-muted-foreground">Anh yêu em / Em yêu anh</p>
-          </div>
-          <div className="absolute -right-2 top-8 rounded-2xl border border-border bg-card/90 px-4 py-3 shadow-2xl backdrop-blur md:-right-6">
-            <p className="text-xs text-muted-foreground">Chuỗi ngày học</p>
-            <p className="font-bold text-amber-400">15 ngày liên tiếp</p>
+          <div className="animate-drift absolute -left-4 bottom-10 flex items-center gap-2.5 rounded-2xl border border-border bg-card/90 px-4 py-3 shadow-2xl backdrop-blur md:-left-10">
+            <img
+              src="/images/mascot/hango-cheer.png"
+              alt="Linh vật mèo HANGO"
+              className="h-12 w-auto object-contain"
+            />
+            <div>
+              <p className="text-lg font-bold">안녕하세요!</p>
+              <p className="text-xs text-muted-foreground">Học cùng mèo HANGO</p>
+            </div>
           </div>
         </div>
       </div>

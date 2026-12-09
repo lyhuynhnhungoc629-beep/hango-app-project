@@ -11,33 +11,33 @@
       "isRootAdmin": true,
       "locked": false,
       "level": 1,
-      "xp": 15,
+      "xp": 95,
       "streak": 1,
-      "lastStudyDate": "2026-11-13",
-      "totalStudyMinutes": 0,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 2,
       "learnedVocabCount": 1,
       "createdAt": "2026-11-12T15:05:22.987Z",
-      "lastLoginAt": "2026-11-12T20:56:31.736Z",
-      "updatedAt": "2026-11-13T07:55:38.335Z"
+      "lastLoginAt": "2026-12-03T14:24:28.283Z",
+      "updatedAt": "2026-12-06T16:58:55.486Z"
     },
     "MyaOaictDgSomIkD8YJL1uCiKA62": {
       "uid": "MyaOaictDgSomIkD8YJL1uCiKA62",
-      "displayName": "nhungoc lyhuynh",
+      "displayName": "Như Ngọc",
       "email": "lyhuynhnhungoc629@gmail.com",
       "photoURL": "https://lh3.googleusercontent.com/a/ACg8ocJkxmdIO2-lvS65Dtiosr1IwCtyTsgPCTIXzjFouyriOJ33iA=s96-c",
       "provider": "google.com",
       "role": "student",
       "isRootAdmin": false,
       "locked": false,
-      "level": 2,
-      "xp": 465,
-      "streak": 2,
-      "lastStudyDate": "2026-11-19",
+      "level": 3,
+      "xp": 505,
+      "streak": 1,
+      "lastStudyDate": "2026-11-30",
       "totalStudyMinutes": 87,
       "learnedVocabCount": 13,
       "createdAt": "2026-11-12T15:23:41.252Z",
-      "lastLoginAt": "2026-11-19T07:56:08.980Z",
-      "updatedAt": "2026-11-19T08:10:10.768Z"
+      "lastLoginAt": "2026-12-06T21:38:59.033Z",
+      "updatedAt": "2026-12-06T21:38:59.033Z"
     },
     "usr_52aad2d411ca6d09acb0": {
       "uid": "usr_52aad2d411ca6d09acb0",
@@ -58,6 +58,325 @@
       "createdAt": "2026-11-17T08:18:32.444Z",
       "lastLoginAt": "2026-11-25T10:25:07.916Z",
       "updatedAt": "2026-11-25T11:00:22.116Z"
+    },
+    "e1wLITECIDZ5GtCvvkfsRi9c1p22": {
+      "uid": "e1wLITECIDZ5GtCvvkfsRi9c1p22",
+      "displayName": "4840_Lý Huỳnh Như Ngọc",
+      "email": "trannguyenanhkhoa170@gmail.com",
+      "photoURL": "https://lh3.googleusercontent.com/a/ACg8ocLBk82g1GX2bHr9bY6r0HcF_sJqRh7AP_5m2ljXcMQsAlsIhyrEiw=s96-c",
+      "provider": "google.com",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 1,
+      "xp": 0,
+      "streak": 0,
+      "lastStudyDate": null,
+      "totalStudyMinutes": 0,
+      "learnedVocabCount": 0,
+      "createdAt": "2026-11-30T05:59:59.418Z",
+      "lastLoginAt": "2026-11-30T05:59:59.911Z",
+      "updatedAt": "2026-11-30T05:59:59.911Z"
+    },
+    "usr_e56ef55bed2f1f103667": {
+      "uid": "usr_e56ef55bed2f1f103667",
+      "displayName": "Nguyễn Thảo Vy",
+      "email": "thaovy.nguyen@gmail.com",
+      "passwordHash": "384fe0c0fcedce8967f2135296efbb44:100000:5946d0c6b953d5cf62b16a802243f9c4fefebb35075a2d1c67fa075da9b26b769434acbdb95f8385b528f53a4039f6e9f3f34f21ed6d2414d4abf89da3826a65",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 9,
+      "xp": 2145,
+      "streak": 19,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 465,
+      "learnedVocabCount": 142,
+      "createdAt": "2026-10-29T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T15:38:34.260Z",
+      "updatedAt": "2026-12-06T15:38:34.260Z"
+    },
+    "usr_7dc04da9a6911d90269c": {
+      "uid": "usr_7dc04da9a6911d90269c",
+      "displayName": "Trần Quốc Bảo",
+      "email": "quocbao.tran@gmail.com",
+      "passwordHash": "7a324405b7ef0bc0d4494800e6bc3c5b:100000:d7a2fdd7a320910bc786565439b7503912b2ceb2ec58b6c1115a3d618ffa8789a021e7d17e6cafe5fc2b2561703975fe517319e92eb14b73c422f6fb1adc5146",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 7,
+      "xp": 1680,
+      "streak": 12,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 370,
+      "learnedVocabCount": 118,
+      "createdAt": "2026-11-05T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T20:38:34.260Z",
+      "updatedAt": "2026-12-06T20:38:34.260Z"
+    },
+    "usr_b22daa8ba86f66601dfd": {
+      "uid": "usr_b22daa8ba86f66601dfd",
+      "displayName": "Lê Minh Anh",
+      "email": "minhanh.le@gmail.com",
+      "passwordHash": "ff1a400acb194bf30ff5d7080c147fac:100000:4f0e3c0f491af0b165fb318c11a8aaf339030ac65e6b097d5c2301daf3185c2c725c058b9c495da44b250f9c3991c070fdabd15c3d3413027a3b41fbe886ece8",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 6,
+      "xp": 1295,
+      "streak": 15,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 295,
+      "learnedVocabCount": 94,
+      "createdAt": "2026-11-09T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T13:38:34.260Z",
+      "updatedAt": "2026-12-06T13:38:34.260Z"
+    },
+    "usr_06d2288848e77031da7a": {
+      "uid": "usr_06d2288848e77031da7a",
+      "displayName": "Phạm Hoàng Nam",
+      "email": "hoangnam.pham@gmail.com",
+      "passwordHash": "3ba14c63d5c65cd8f361248dca808f3d:100000:c214dafbc967ba02281099466e262179e0aa320ade0040cba12a87a3f48e63efa6861d0361a8e505fd9310110970567e78062322c8ee09e280241217b463cfd4",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 4,
+      "xp": 875,
+      "streak": 7,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 210,
+      "learnedVocabCount": 68,
+      "createdAt": "2026-11-14T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T21:38:34.260Z",
+      "updatedAt": "2026-12-06T21:38:34.260Z"
+    },
+    "usr_fc39b06a3436826c49f1": {
+      "uid": "usr_fc39b06a3436826c49f1",
+      "displayName": "Võ Khánh Linh",
+      "email": "khanhlinh.vo@gmail.com",
+      "passwordHash": "e4ea991ccbe5eacf547a8179216412fd:100000:a3327e9947586ed1777b3cc975b715c0bb406fed5b6654b64a9bce23fea705b3ba0fd52fba5df6c99cec6578faab411deb993ef03c83d4a7f1e38a2b57b6ea8a",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 3,
+      "xp": 640,
+      "streak": 9,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 165,
+      "learnedVocabCount": 51,
+      "createdAt": "2026-11-18T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T12:38:34.260Z",
+      "updatedAt": "2026-12-06T12:38:34.260Z"
+    },
+    "usr_a445ab152af8b78b5bcc": {
+      "uid": "usr_a445ab152af8b78b5bcc",
+      "displayName": "Đỗ Tuấn Kiệt",
+      "email": "tuankiet.do@gmail.com",
+      "passwordHash": "b4c13af23cb79a4c28974988ad1b49d5:100000:7543dec92b04898c718084489dd005f649337f085ef24807f47aa116eff1c150257f3812cf1edd2da466b8920b3c4b4a6defe00f268d68b0bebec34d16b882f8",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 2,
+      "xp": 418,
+      "streak": 4,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 115,
+      "learnedVocabCount": 34,
+      "createdAt": "2026-11-22T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T14:38:34.260Z",
+      "updatedAt": "2026-12-06T14:38:34.260Z"
+    },
+    "usr_fb224d707f5361c22f2e": {
+      "uid": "usr_fb224d707f5361c22f2e",
+      "displayName": "Bùi Mỹ Duyên",
+      "email": "myduyen.bui@gmail.com",
+      "passwordHash": "1172633e8c17dd6c7f9a0f8455e1623a:100000:6e843380418d70e06055a03e2d398e0838001634101f639639d8d2156bbb1ce3cbcb58ac5e5c53ed540a1f101620b2d9f1773330f6521ef32d34ce3ce3ded329",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 1,
+      "xp": 235,
+      "streak": 5,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 68,
+      "learnedVocabCount": 19,
+      "createdAt": "2026-11-27T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T13:38:34.260Z",
+      "updatedAt": "2026-12-06T13:38:34.260Z"
+    },
+    "usr_dd3073bfa7f973bc3c8a": {
+      "uid": "usr_dd3073bfa7f973bc3c8a",
+      "displayName": "Hồ Đức Mạnh",
+      "email": "ducmanh.ho@gmail.com",
+      "passwordHash": "481ba23f951bbdf9cd1fffe13a251f2a:100000:43d76ed09a3240acb19548faf2e2254436368950b3782a83c39e1dd98c4b3eff75047692fb9e522c8c5a3f9726e5aff58db9c5f21f92f910fce41c0e850d5bf6",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 1,
+      "xp": 115,
+      "streak": 2,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 35,
+      "learnedVocabCount": 11,
+      "createdAt": "2026-12-01T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T21:38:34.260Z",
+      "updatedAt": "2026-12-06T21:38:34.260Z"
+    },
+    "usr_096e0a1decf8d36ad6b2": {
+      "uid": "usr_096e0a1decf8d36ad6b2",
+      "displayName": "Ngô Phương Nhi",
+      "email": "phuongnhi.ngo@gmail.com",
+      "passwordHash": "6bfd4b20ba06a42fb17e820bb6d6d445:100000:14d28772da477f9cfbca03b0c25ae62c1d096457613aa76505d955e5f9fe3bbfb21fe2e781ea52fed6c7f6ae820affb77dc11b7546878285223e605551a1d2fd",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 8,
+      "xp": 1920,
+      "streak": 16,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 410,
+      "learnedVocabCount": 129,
+      "createdAt": "2026-11-02T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T14:38:34.260Z",
+      "updatedAt": "2026-12-06T14:38:34.260Z"
+    },
+    "usr_08a326b791d62e271589": {
+      "uid": "usr_08a326b791d62e271589",
+      "displayName": "Đặng Quang Huy",
+      "email": "quanghuy.dang@gmail.com",
+      "passwordHash": "3b430e3dd9cbe35c1986d165aac25e85:100000:8a9cb17afd52fe103ebbabc7a459fbe16ea70dbb1a6ec339857a182b9150e8ff59d1d42b86c05827a24221fe5e8ab9c32d6ee2a521dba6c3d1445e9403c78673",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 6,
+      "xp": 1490,
+      "streak": 11,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 330,
+      "learnedVocabCount": 105,
+      "createdAt": "2026-11-07T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T13:38:34.260Z",
+      "updatedAt": "2026-12-06T13:38:34.260Z"
+    },
+    "usr_85de876dbd2feac11713": {
+      "uid": "usr_85de876dbd2feac11713",
+      "displayName": "Trịnh Ngọc Hân",
+      "email": "ngochan.trinh@gmail.com",
+      "passwordHash": "4ba4fbb96c2c39b5496745bdb950fa0f:100000:01aa1770c72f8269b9e1d1cbcade69ac70b5b003db877be26b81ce8dc0de3e97ad0d98f903ca85f95e33a324506c2d8bf6eeee9169d41da4214567713c01e388",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 5,
+      "xp": 1065,
+      "streak": 10,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 255,
+      "learnedVocabCount": 82,
+      "createdAt": "2026-11-12T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T17:38:34.260Z",
+      "updatedAt": "2026-12-06T17:38:34.260Z"
+    },
+    "usr_db97835340d6caa1e2b9": {
+      "uid": "usr_db97835340d6caa1e2b9",
+      "displayName": "Lý Gia Bảo",
+      "email": "giabao.ly@gmail.com",
+      "passwordHash": "02ba4a172988dfc4c18cbb057b3ba999:100000:ca07c8422615602e995da9c55a7d8acf00ac5c12fdee0999cc7fb7f742b2c1cb2890f4988b423920989069a556b8c77de0a82e2fb10e8c3c4bb795c687e1ef30",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 4,
+      "xp": 760,
+      "streak": 6,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 188,
+      "learnedVocabCount": 59,
+      "createdAt": "2026-11-17T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T17:38:34.260Z",
+      "updatedAt": "2026-12-06T17:38:34.260Z"
+    },
+    "usr_f7266e043a17b700a922": {
+      "uid": "usr_f7266e043a17b700a922",
+      "displayName": "Huỳnh Thanh Trúc",
+      "email": "thanhtruc.huynh@gmail.com",
+      "passwordHash": "4599ceac10753f6b05747abfa065dd8a:100000:1ba60484d47e430f1f2b8c3d4f28c157ffef76cc85e0e06931e749022f7073aa062f7d6b6db0fba154f6efa8c10192592802baa47476090a5ec174ba04f55b36",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 3,
+      "xp": 535,
+      "streak": 8,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 140,
+      "learnedVocabCount": 43,
+      "createdAt": "2026-11-21T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T15:38:34.260Z",
+      "updatedAt": "2026-12-06T15:38:34.260Z"
+    },
+    "usr_828a1f98d8f92cb7ba95": {
+      "uid": "usr_828a1f98d8f92cb7ba95",
+      "displayName": "Dương Minh Khôi",
+      "email": "minhkhoi.duong@gmail.com",
+      "passwordHash": "834de05f87a8bfd1e321fe94684ccd45:100000:8ab15bedd08bc302921124e566f3536a501b2c3ee8e43caea7b34fb90eab289c338271ff498182e2de57cce9aeafaf0d36bc0c145dc92ef5ceed3aeb36a168b8",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 2,
+      "xp": 310,
+      "streak": 3,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 85,
+      "learnedVocabCount": 25,
+      "createdAt": "2026-11-25T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T12:38:34.260Z",
+      "updatedAt": "2026-12-06T12:38:34.260Z"
+    },
+    "usr_d4fc417e323513aa2fe3": {
+      "uid": "usr_d4fc417e323513aa2fe3",
+      "displayName": "Mai Thảo Ngân",
+      "email": "thaongan.mai@gmail.com",
+      "passwordHash": "72b9cc7645e3ade627d0876811063d3a:100000:6a3b7432dd263878868b07501b6d9ad2bcc434fcf5acf39f316586cd25220dbeb73a2c60cbf3ca9bacd1c8c1f20c10b008e8ab64c1d4127d5b9a6263f542c9e4",
+      "photoURL": null,
+      "provider": "password",
+      "role": "student",
+      "isRootAdmin": false,
+      "locked": false,
+      "level": 1,
+      "xp": 175,
+      "streak": 4,
+      "lastStudyDate": "2026-12-06",
+      "totalStudyMinutes": 52,
+      "learnedVocabCount": 16,
+      "createdAt": "2026-11-29T21:38:34.260Z",
+      "lastLoginAt": "2026-12-06T16:38:34.260Z",
+      "updatedAt": "2026-12-06T16:38:34.260Z"
     }
   },
   "progress": {
@@ -79,9 +398,82 @@
         }
       },
       "pomodoroSessions": [],
-      "handwritingRecords": {},
-      "topikResults": [],
+      "handwritingRecords": {
+        "가": {
+          "char": "가",
+          "unicode": "U+AC00",
+          "datasetClassId": "KANG_01_GA",
+          "lastScore": 68,
+          "bestScore": 68,
+          "attempts": 3,
+          "updatedAt": "2026-12-06T16:58:55.486Z"
+        }
+      },
+      "topikResults": [
+        {
+          "examId": "topik-2-mxbxv5vx",
+          "examTitle": "Đề thi TOPIK II - Kỳ 35 (Cấp 3, 4, 5, 6 · Nghe + Viết + Đọc)",
+          "score": 0,
+          "maxScore": 200,
+          "correctCount": 0,
+          "totalQuestions": 70,
+          "levelAchieved": "Chưa đạt cấp",
+          "durationSeconds": 60,
+          "submittedAt": "2026-12-06T14:32:30.933Z"
+        },
+        {
+          "examId": "topik-1-mxbwdkpu",
+          "examTitle": "Đề thi chính thức TOPIK I - Kỳ 35 (Cấp 1 & 2 · 70 câu)",
+          "score": 14,
+          "maxScore": 200,
+          "correctCount": 5,
+          "totalQuestions": 70,
+          "levelAchieved": "Chưa đạt cấp",
+          "durationSeconds": 72,
+          "submittedAt": "2026-12-06T13:50:34.680Z"
+        }
+      ],
       "studyHistory": [
+        {
+          "id": "hw_1796576335486_가",
+          "type": "handwriting",
+          "title": "Luyện viết chữ Hàn \"가\" (U+AC00)",
+          "detail": "Điểm đạt được: 68/100 (Cao nhất: 68/100 · Lần thử #3)",
+          "xpEarned": 10,
+          "timestamp": "2026-12-06T16:58:55.486Z"
+        },
+        {
+          "id": "hw_1796576322213_가",
+          "type": "handwriting",
+          "title": "Luyện viết chữ Hàn \"가\" (U+AC00)",
+          "detail": "Điểm đạt được: 48/100 (Cao nhất: 48/100 · Lần thử #2)",
+          "xpEarned": 10,
+          "timestamp": "2026-12-06T16:58:42.213Z"
+        },
+        {
+          "id": "hw_1796576307596_가",
+          "type": "handwriting",
+          "title": "Luyện viết chữ Hàn \"가\" (U+AC00)",
+          "detail": "Điểm đạt được: 43/100 (Cao nhất: 43/100 · Lần thử #1)",
+          "xpEarned": 10,
+          "timestamp": "2026-12-06T16:58:27.595Z"
+        },
+        {
+          "id": "topik_1796567550933",
+          "type": "topik",
+          "title": "Nộp bài thi: Đề thi TOPIK II - Kỳ 35 (Cấp 3, 4, 5, 6 · Nghe + Viết + Đọc)",
+          "detail": "Điểm: 0/200 (0/70 câu đúng · Chưa đạt cấp)",
+          "xpEarned": 25,
+          "timestamp": "2026-12-06T14:32:30.933Z"
+        },
+        {
+          "id": "topik_1796565034680",
+          "type": "topik",
+          "title": "Nộp bài thi: Đề thi chính thức TOPIK I - Kỳ 35 (Cấp 1 & 2 · 70 câu)",
+          "detail": "Điểm: 14/200 (5/70 câu đúng · Chưa đạt cấp)",
+          "xpEarned": 25,
+          "timestamp": "2026-12-06T13:50:34.680Z"
+        },
         {
           "id": "srs_1794556538336_vocab-01",
           "type": "srs",
@@ -293,6 +685,24 @@
           "bestScore": 61,
           "attempts": 2,
           "updatedAt": "2026-11-18T14:43:48.924Z"
+        },
+        "김": {
+          "char": "김",
+          "unicode": "U+AE40",
+          "datasetClassId": "KANG_05_GIM",
+          "lastScore": 61,
+          "bestScore": 61,
+          "attempts": 3,
+          "updatedAt": "2026-11-30T06:14:49.845Z"
+        },
+        "그": {
+          "char": "그",
+          "unicode": "U+ADF8",
+          "datasetClassId": "KANG_03_GEU",
+          "lastScore": 51,
+          "bestScore": 51,
+          "attempts": 1,
+          "updatedAt": "2026-11-30T06:15:11.134Z"
         }
       },
       "topikResults": [
@@ -331,6 +741,38 @@
         }
       ],
       "studyHistory": [
+        {
+          "id": "hw_1796019311135_그",
+          "type": "handwriting",
+          "title": "Luyện viết chữ Hàn \"그\" (U+ADF8)",
+          "detail": "Điểm đạt được: 51/100 (Cao nhất: 51/100 · Lần thử #1)",
+          "xpEarned": 10,
+          "timestamp": "2026-11-30T06:15:11.134Z"
+        },
+        {
+          "id": "hw_1796019289846_김",
+          "type": "handwriting",
+          "title": "Luyện viết chữ Hàn \"김\" (U+AE40)",
+          "detail": "Điểm đạt được: 61/100 (Cao nhất: 61/100 · Lần thử #3)",
+          "xpEarned": 10,
+          "timestamp": "2026-11-30T06:14:49.845Z"
+        },
+        {
+          "id": "hw_1796019263674_김",
+          "type": "handwriting",
+          "title": "Luyện viết chữ Hàn \"김\" (U+AE40)",
+          "detail": "Điểm đạt được: 54/100 (Cao nhất: 54/100 · Lần thử #2)",
+          "xpEarned": 10,
+          "timestamp": "2026-11-30T06:14:23.674Z"
+        },
+        {
+          "id": "hw_1796019236774_김",
+          "type": "handwriting",
+          "title": "Luyện viết chữ Hàn \"김\" (U+AE40)",
+          "detail": "Điểm đạt được: 45/100 (Cao nhất: 45/100 · Lần thử #1)",
+          "xpEarned": 10,
+          "timestamp": "2026-11-30T06:13:56.773Z"
+        },
         {
           "id": "srs_1795075810768_4",
           "type": "srs",
@@ -595,7 +1037,118 @@
           "xpEarned": 0,
           "timestamp": "2026-11-12T15:23:41.252Z"
         }
-      ]
+      ],
+      "placementResult": {
+        "testId": "PL-08",
+        "testTitle": "Đề đánh giá năng lực số 08",
+        "mode": "test",
+        "totalCorrect": 1,
+        "totalQuestions": 12,
+        "weightedScorePercent": 4,
+        "recommendedDisplayOrder": 1,
+        "recommendedLevelTitle": "Bảng chữ cái Hangeul",
+        "recommendedTopikLabel": "Nhập môn (Hangeul)",
+        "strengths": [
+          "Có tinh thần tiếp cận tổng thể, nên củng cố lại từ nền tảng Hangeul & Từ vựng cơ bản."
+        ],
+        "weaknesses": [
+          "Bảng chữ cái & Phát âm (1/2 câu đúng · 50%)",
+          "Từ vựng (Sơ – Cao cấp) (0/4 câu đúng · 0%)",
+          "Ngữ pháp & Cấu trúc (0/3 câu đúng · 0%)",
+          "Đọc hiểu & Suy luận (0/3 câu đúng · 0%)"
+        ],
+        "skillBreakdown": [
+          {
+            "skill": "hangeul",
+            "label": "Bảng chữ cái & Phát âm",
+            "correct": 1,
+            "total": 2,
+            "percent": 50
+          },
+          {
+            "skill": "vocabulary",
+            "label": "Từ vựng (Sơ – Cao cấp)",
+            "correct": 0,
+            "total": 4,
+            "percent": 0
+          },
+          {
+            "skill": "grammar",
+            "label": "Ngữ pháp & Cấu trúc",
+            "correct": 0,
+            "total": 3,
+            "percent": 0
+          },
+          {
+            "skill": "reading",
+            "label": "Đọc hiểu & Suy luận",
+            "correct": 0,
+            "total": 3,
+            "percent": 0
+          }
+        ],
+        "frequentErrors": [
+          {
+            "errorTag": "hangeul_nasalization",
+            "errorLabel": "Chưa nắm quy tắc mũi hóa: ㄱ + ㅁ → [ㅇ + ㅁ]",
+            "count": 1,
+            "advice": "Luyện phát âm cụm ㄱ gặp ㅁ/ㄴ biến thành [ㅇ] ở Chặng 0.",
+            "relatedTopicId": 3,
+            "questionIds": [
+              "PL08-Q02"
+            ]
+          },
+          {
+            "errorTag": "vocab_honorific",
+            "errorLabel": "Nhầm các động từ kính ngữ đặc biệt (드시다 ăn, 주무시다 ngủ, 계시다 ở)",
+            "count": 1,
+            "advice": "Ôn bảng động từ kính ngữ trong Flashcard chủ đề Gia đình & Giao tiếp.",
+            "relatedTopicId": 1,
+            "questionIds": [
+              "PL08-Q03"
+            ]
+          },
+          {
+            "errorTag": "grammar_honorific",
+            "errorLabel": "Chưa nhớ tiểu từ kính ngữ \"께\" (thay cho 에게/한테 khi đối tượng là người lớn)",
+            "count": 1,
+            "advice": "Ghi nhớ: 에게/한테 (cho bạn/em) → 께 (cho người lớn tuổi/cấp trên).",
+            "relatedTopicId": 1,
+            "questionIds": [
+              "PL08-Q04"
+            ]
+          },
+          {
+            "errorTag": "reading_basic",
+            "errorLabel": "Chưa biết nghĩa động từ \"미루다\" (dời/hoãn) và phỏng đoán -(으)ㄹ 것 같다",
+            "count": 1,
+            "advice": "Ôn tập các từ vựng lịch trình & dự định ở Chặng 2.",
+            "relatedTopicId": 9,
+            "questionIds": [
+              "PL08-Q05"
+            ]
+          },
+          {
+            "errorTag": "vocab_tech",
+            "errorLabel": "Thiếu từ vựng chủ đề Công nghệ & Thiết bị thông minh",
+            "count": 1,
+            "advice": "Ôn tập Flashcard chủ đề Công nghệ (Topic 12).",
+            "relatedTopicId": 12,
+            "questionIds": [
+              "PL08-Q06"
+            ]
+          }
+        ],
+        "summaryAdvice": "Bạn nên bắt đầu từ Chặng 0 (Hangeul) để nắm chắc cách đọc nguyên/phụ âm, patchim và quy tắc nối âm trước khi học từ vựng và ngữ pháp.",
+        "recommendedFlashcardTopicIds": [
+          8,
+          9,
+          3,
+          1,
+          12
+        ],
+        "assessedAt": "2026-11-27T13:18:56.311Z"
+      }
     },
     "usr_52aad2d411ca6d09acb0": {
       "uid": "usr_52aad2d411ca6d09acb0",
@@ -710,6 +1263,458 @@
           "detail": "Tài khoản học viên (khanhnnk12345@gmail.com) được khởi tạo.",
           "xpEarned": 0,
           "timestamp": "2026-11-17T08:18:32.444Z"
+        }
+      ]
+    },
+    "e1wLITECIDZ5GtCvvkfsRi9c1p22": {
+      "uid": "e1wLITECIDZ5GtCvvkfsRi9c1p22",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [],
+      "studyHistory": [
+        {
+          "id": "act_1796018399418",
+          "type": "account",
+          "title": "Đăng ký tài khoản HANGO",
+          "detail": "Tài khoản học viên (trannguyenanhkhoa170@gmail.com) được khởi tạo.",
+          "xpEarned": 0,
+          "timestamp": "2026-11-30T05:59:59.418Z"
+        }
+      ]
+    },
+    "usr_e56ef55bed2f1f103667": {
+      "uid": "usr_e56ef55bed2f1f103667",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [
+        {
+          "examId": "topik-1-35",
+          "examTitle": "Đề thi thử TOPIK I - Kỳ 35",
+          "score": 176,
+          "maxScore": 200,
+          "correctCount": 62,
+          "totalQuestions": 70,
+          "durationSeconds": 3240,
+          "levelAchieved": "Cấp 2 (2급)",
+          "submittedAt": "2026-12-04T21:38:34.260Z"
+        }
+      ],
+      "studyHistory": [
+        {
+          "id": "act_usr_e56ef55bed2f1f103667_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 142 từ vựng theo lộ trình.",
+          "xpEarned": 45,
+          "timestamp": "2026-12-06T15:38:34.260Z"
+        },
+        {
+          "id": "act_usr_e56ef55bed2f1f103667_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 465 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_7dc04da9a6911d90269c": {
+      "uid": "usr_7dc04da9a6911d90269c",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [
+        {
+          "examId": "topik-1-35",
+          "examTitle": "Đề thi thử TOPIK I - Kỳ 36",
+          "score": 158,
+          "maxScore": 200,
+          "correctCount": 55,
+          "totalQuestions": 70,
+          "durationSeconds": 3240,
+          "levelAchieved": "Cấp 2 (2급)",
+          "submittedAt": "2026-12-04T21:38:34.260Z"
+        }
+      ],
+      "studyHistory": [
+        {
+          "id": "act_usr_7dc04da9a6911d90269c_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 118 từ vựng theo lộ trình.",
+          "xpEarned": 45,
+          "timestamp": "2026-12-06T20:38:34.260Z"
+        },
+        {
+          "id": "act_usr_7dc04da9a6911d90269c_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 370 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_b22daa8ba86f66601dfd": {
+      "uid": "usr_b22daa8ba86f66601dfd",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [
+        {
+          "examId": "topik-1-35",
+          "examTitle": "Đề thi thử TOPIK I - Kỳ 35",
+          "score": 142,
+          "maxScore": 200,
+          "correctCount": 50,
+          "totalQuestions": 70,
+          "durationSeconds": 3240,
+          "levelAchieved": "Cấp 2 (2급)",
+          "submittedAt": "2026-12-04T21:38:34.260Z"
+        }
+      ],
+      "studyHistory": [
+        {
+          "id": "act_usr_b22daa8ba86f66601dfd_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 94 từ vựng theo lộ trình.",
+          "xpEarned": 45,
+          "timestamp": "2026-12-06T13:38:34.260Z"
+        },
+        {
+          "id": "act_usr_b22daa8ba86f66601dfd_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 295 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_06d2288848e77031da7a": {
+      "uid": "usr_06d2288848e77031da7a",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [],
+      "studyHistory": [
+        {
+          "id": "act_usr_06d2288848e77031da7a_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 68 từ vựng theo lộ trình.",
+          "xpEarned": 45,
+          "timestamp": "2026-12-06T21:38:34.260Z"
+        },
+        {
+          "id": "act_usr_06d2288848e77031da7a_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 210 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_fc39b06a3436826c49f1": {
+      "uid": "usr_fc39b06a3436826c49f1",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [],
+      "studyHistory": [
+        {
+          "id": "act_usr_fc39b06a3436826c49f1_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 51 từ vựng theo lộ trình.",
+          "xpEarned": 45,
+          "timestamp": "2026-12-06T12:38:34.260Z"
+        },
+        {
+          "id": "act_usr_fc39b06a3436826c49f1_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 165 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_a445ab152af8b78b5bcc": {
+      "uid": "usr_a445ab152af8b78b5bcc",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [],
+      "studyHistory": [
+        {
+          "id": "act_usr_a445ab152af8b78b5bcc_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 34 từ vựng theo lộ trình.",
+          "xpEarned": 42,
+          "timestamp": "2026-12-06T14:38:34.260Z"
+        },
+        {
+          "id": "act_usr_a445ab152af8b78b5bcc_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 115 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_fb224d707f5361c22f2e": {
+      "uid": "usr_fb224d707f5361c22f2e",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [],
+      "studyHistory": [
+        {
+          "id": "act_usr_fb224d707f5361c22f2e_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 19 từ vựng theo lộ trình.",
+          "xpEarned": 24,
+          "timestamp": "2026-12-06T13:38:34.260Z"
+        },
+        {
+          "id": "act_usr_fb224d707f5361c22f2e_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 68 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_dd3073bfa7f973bc3c8a": {
+      "uid": "usr_dd3073bfa7f973bc3c8a",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [],
+      "studyHistory": [
+        {
+          "id": "act_usr_dd3073bfa7f973bc3c8a_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 11 từ vựng theo lộ trình.",
+          "xpEarned": 12,
+          "timestamp": "2026-12-06T21:38:34.260Z"
+        },
+        {
+          "id": "act_usr_dd3073bfa7f973bc3c8a_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 35 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_096e0a1decf8d36ad6b2": {
+      "uid": "usr_096e0a1decf8d36ad6b2",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [
+        {
+          "examId": "topik-1-35",
+          "examTitle": "Đề thi thử TOPIK I - Kỳ 35",
+          "score": 164,
+          "maxScore": 200,
+          "correctCount": 57,
+          "totalQuestions": 70,
+          "durationSeconds": 3240,
+          "levelAchieved": "Cấp 2 (2급)",
+          "submittedAt": "2026-12-04T21:38:34.260Z"
+        }
+      ],
+      "studyHistory": [
+        {
+          "id": "act_usr_096e0a1decf8d36ad6b2_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 129 từ vựng theo lộ trình.",
+          "xpEarned": 45,
+          "timestamp": "2026-12-06T14:38:34.260Z"
+        },
+        {
+          "id": "act_usr_096e0a1decf8d36ad6b2_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 410 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_08a326b791d62e271589": {
+      "uid": "usr_08a326b791d62e271589",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [
+        {
+          "examId": "topik-1-35",
+          "examTitle": "Đề thi thử TOPIK I - Kỳ 36",
+          "score": 150,
+          "maxScore": 200,
+          "correctCount": 53,
+          "totalQuestions": 70,
+          "durationSeconds": 3240,
+          "levelAchieved": "Cấp 2 (2급)",
+          "submittedAt": "2026-12-04T21:38:34.260Z"
+        }
+      ],
+      "studyHistory": [
+        {
+          "id": "act_usr_08a326b791d62e271589_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 105 từ vựng theo lộ trình.",
+          "xpEarned": 45,
+          "timestamp": "2026-12-06T13:38:34.260Z"
+        },
+        {
+          "id": "act_usr_08a326b791d62e271589_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 330 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_85de876dbd2feac11713": {
+      "uid": "usr_85de876dbd2feac11713",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [],
+      "studyHistory": [
+        {
+          "id": "act_usr_85de876dbd2feac11713_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 82 từ vựng theo lộ trình.",
+          "xpEarned": 45,
+          "timestamp": "2026-12-06T17:38:34.260Z"
+        },
+        {
+          "id": "act_usr_85de876dbd2feac11713_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 255 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_db97835340d6caa1e2b9": {
+      "uid": "usr_db97835340d6caa1e2b9",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [],
+      "studyHistory": [
+        {
+          "id": "act_usr_db97835340d6caa1e2b9_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 59 từ vựng theo lộ trình.",
+          "xpEarned": 45,
+          "timestamp": "2026-12-06T17:38:34.260Z"
+        },
+        {
+          "id": "act_usr_db97835340d6caa1e2b9_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 188 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_f7266e043a17b700a922": {
+      "uid": "usr_f7266e043a17b700a922",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [],
+      "studyHistory": [
+        {
+          "id": "act_usr_f7266e043a17b700a922_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 43 từ vựng theo lộ trình.",
+          "xpEarned": 45,
+          "timestamp": "2026-12-06T15:38:34.260Z"
+        },
+        {
+          "id": "act_usr_f7266e043a17b700a922_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 140 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_828a1f98d8f92cb7ba95": {
+      "uid": "usr_828a1f98d8f92cb7ba95",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [],
+      "studyHistory": [
+        {
+          "id": "act_usr_828a1f98d8f92cb7ba95_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 25 từ vựng theo lộ trình.",
+          "xpEarned": 31,
+          "timestamp": "2026-12-06T12:38:34.260Z"
+        },
+        {
+          "id": "act_usr_828a1f98d8f92cb7ba95_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 85 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
+        }
+      ]
+    },
+    "usr_d4fc417e323513aa2fe3": {
+      "uid": "usr_d4fc417e323513aa2fe3",
+      "srsProgress": {},
+      "pomodoroSessions": [],
+      "handwritingRecords": {},
+      "topikResults": [],
+      "studyHistory": [
+        {
+          "id": "act_usr_d4fc417e323513aa2fe3_1",
+          "type": "srs",
+          "title": "Ôn tập từ vựng Flashcard SRS",
+          "detail": "Đã ghi nhớ 16 từ vựng theo lộ trình.",
+          "xpEarned": 18,
+          "timestamp": "2026-12-06T16:38:34.260Z"
+        },
+        {
+          "id": "act_usr_d4fc417e323513aa2fe3_2",
+          "type": "pomodoro",
+          "title": "Hoàn thành phiên học Pomodoro",
+          "detail": "Tổng thời gian tích lũy 52 phút học tập trung.",
+          "xpEarned": 25,
+          "timestamp": "2026-12-05T21:38:34.260Z"
         }
       ]
     }

@@ -604,13 +604,11 @@ export function RoleplayChat() {
         {/* HEADER KHUNG CHAT */}
         <header className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 bg-slate-50/80">
           <div className="flex items-center gap-3">
-            <span className="relative flex size-10 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-300">
-              <svg viewBox="0 0 36 24" className="h-4.5 w-6" aria-hidden="true">
-                <circle cx="18" cy="12" r="5" fill="#cd2e3a" />
-                <path d="M13 12a5 5 0 0 0 10 0 2.5 2.5 0 0 0-5 0 2.5 2.5 0 0 1-5 0Z" fill="#0047a0" />
-              </svg>
-              <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-white bg-emerald-500" />
-            </span>
+            <img
+              src="/images/mascot/hango-ai-chat.png"
+              alt="AI 채팅 HANGO"
+              className="h-20 w-auto shrink-0 object-contain drop-shadow-sm"
+            />
             <div>
               <p className="text-sm font-black text-slate-900">Trợ lý AI HANGO · {currentScenario.short}</p>
               <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">

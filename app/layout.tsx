@@ -1,10 +1,14 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Nunito } from 'next/font/google'
 import { AuthProvider } from '@/lib/auth-context'
 import './globals.css'
 
-const inter = Inter({ subsets: ['latin', 'vietnamese'], variable: '--font-inter' })
+const nunito = Nunito({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '700', '800', '900'],
+  variable: '--font-nunito',
+})
 
 export const metadata: Metadata = {
   title: 'HANGO - Học tiếng Hàn thông minh, hoàn toàn miễn phí',
@@ -32,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="vi" className={`${inter.variable} bg-background`}>
+    <html lang="vi" className={`${nunito.variable} bg-background`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

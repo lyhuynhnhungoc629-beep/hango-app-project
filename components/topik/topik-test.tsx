@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -14,6 +15,7 @@ import {
   FileText,
   Flag,
   Headphones,
+  History,
   Loader2,
   Pause,
   Play,
@@ -32,11 +34,28 @@ const WARNING_SECONDS = 5 * 60
 
 interface SavedState {
   answers: Record<number, number>
+  writingAnswers?: Record<number, string>
   flags: number[]
   endAt: number
   startedAt: number
   current: number
   listenCounts: Record<number, number>
+}
+
+interface TopikHistoryEntry {
+  id: string
+  examId: string
+  examTitle: string
+  level?: string
+  score: number
+  maxScore: number
+  correctCount: number
+  totalQuestions: number
+  levelAchieved: string
+  durationSeconds: number
+  submittedAt: string
+  answers?: Record<number, number>
+  writingAnswers?: Record<number, string>
 }
 
 interface SubmittedInfo {
@@ -139,6 +158,7 @@ function ListeningPlayer({
     }, 100)
   }
 
+
   useEffect(() => {
     setPlaying(false)
     setPosition(0)
@@ -153,9 +173,11 @@ function ListeningPlayer({
     }
   }, [question.number])
 
+
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = rate
   }, [rate])
+
 
   useEffect(() => {
     return () => {
@@ -392,6 +414,7 @@ export function TopikTest() {
   const [started, setStarted] = useState(false)
   const [current, setCurrent] = useState(1)
   const [answers, setAnswers] = useState<Record<number, number>>({})
+  const [writingAnswers, setWritingAnswers] = useState<Record<number, string>>({})
   const [flags, setFlags] = useState<number[]>([])
   const [listenCounts, setListenCounts] = useState<Record<number, number>>({})
   const [endAt, setEndAt] = useState<number>(0)
@@ -402,6 +425,19 @@ export function TopikTest() {
   const [submitted, setSubmitted] = useState<SubmittedInfo | null>(null)
   const [hasSaved, setHasSaved] = useState(false)
   const submittedRef = useRef(false)
+
+  // Chế độ Đánh giá năng lực liên kết Lộ trình (Random TOPIK I -> >70% làm tiếp Random TOPIK II -> Mở khóa chặng)
+  const [placementMode, setPlacementMode] = useState<'topik1' | 'topik2' | null>(null)
+  const [placementUnlocked, setPlacementUnlocked] = useState<{
+    unlockedLevelId: number
+    unlockedDisplayOrder: number
+    levelTitle: string
+    levelBadge: string
+  } | null>(null)
+  const placementAutoPickedRef = useRef(false)
+  const [showHistoryModal, setShowHistoryModal] = useState(false)
+  const [historyLoading, setHistoryLoading] = useState(false)
+  const [historyList, setHistoryList] = useState<TopikHistoryEntry[]>([])
 
   // Nạp danh sách các đề thi đang mở cho Student
   const fetchStudentExams = useCallback(async () => {
@@ -421,6 +457,7 @@ export function TopikTest() {
       setLoadingList(false)
     }
   }, [])
+
 
   useEffect(() => {
     if (!isAdmin) {
@@ -448,30 +485,137 @@ export function TopikTest() {
     : (exam?.durationMinutes ?? 0) * 60
   const urgent = started && secondsLeft <= WARNING_SECONDS
   const question = exam?.questions.find((q) => q.number === current) ?? exam?.questions[0]
-  const answeredCount = Object.keys(answers).length
+  const answeredCount = exam
+    ? exam.questions.filter((q) =>
+        q.section === 'writing'
+          ? Boolean(writingAnswers[q.number]?.trim())
+          : answers[q.number] !== undefined,
+      ).length
+    : Object.keys(answers).length
   const unanswered = useMemo(
     () =>
       exam
-        ? exam.questions.filter((q) => answers[q.number] === undefined).map((q) => q.number)
+        ? exam.questions
+            .filter((q) =>
+              q.section === 'writing'
+                ? !writingAnswers[q.number]?.trim()
+                : answers[q.number] === undefined,
+            )
+            .map((q) => q.number)
         : [],
-    [exam, answers],
+    [exam, answers, writingAnswers],
   )
   const listeningQs = exam?.questions.filter((q) => q.section === 'listening') ?? []
   const writingQs = exam?.questions.filter((q) => q.section === 'writing') ?? []
   const readingQs = exam?.questions.filter((q) => q.section === 'reading') ?? []
 
   // Chọn 1 đề thi từ danh sách
-  const handleSelectExam = (targetExam: ManagedTopikExam) => {
+  const handleSelectExam = useCallback((targetExam: ManagedTopikExam) => {
     submittedRef.current = false
     setSelectedExam(targetExam)
     setStarted(false)
     setSubmitted(null)
+    setPlacementUnlocked(null)
     setAnswers({})
+    setWritingAnswers({})
     setFlags([])
     setListenCounts({})
     setCurrent(targetExam.questions[0]?.number ?? 1)
     setHasSaved(Boolean(loadSaved(targetExam.examId)))
+  }, [])
+
+  // Chọn ngẫu nhiên 1 đề TOPIK I hoặc TOPIK II cho luồng đánh giá năng lực -> mở khóa lộ trình
+  const pickRandomExamByLevel = useCallback(
+    (targetLevel: 'TOPIK I' | 'TOPIK II', nextMode: 'topik1' | 'topik2') => {
+      const pool = examsList.filter((e) => e.level === targetLevel && e.isActive !== false)
+      if (pool.length === 0) return
+      const chosen = pool[Math.floor(Math.random() * pool.length)]
+      setPlacementMode(nextMode)
+      handleSelectExam(chosen)
+    },
+    [examsList, handleSelectExam],
+  )
+
+  const openHistoryModal = useCallback(async () => {
+    setShowHistoryModal(true)
+    setHistoryLoading(true)
+    const activeUid = profile?.uid || user?.uid || 'guest'
+    let localItems: TopikHistoryEntry[] = []
+    try {
+      const raw = localStorage.getItem(`hango_topik_history_${activeUid}`)
+      if (raw) localItems = JSON.parse(raw) as TopikHistoryEntry[]
+    } catch {
+      localItems = []
+    }
+
+    let remoteItems: TopikHistoryEntry[] = []
+    if (token) {
+      try {
+        const res = await fetch('/api/topik/history', {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        const json = await res.json()
+        if (res.ok && json.success && Array.isArray(json.history)) {
+          remoteItems = json.history.map((h: TopikHistoryEntry, i: number) => ({
+            ...h,
+            id: h.id || `remote_${h.examId}_${h.submittedAt}_${i}`,
+          }))
+        }
+      } catch {
+        // ignore network error
+      }
+    }
+
+    // Gộp lịch sử từ server và bản lưu chi tiết tại trình duyệt (ưu tiên bản có answers)
+    const merged: TopikHistoryEntry[] = [...localItems]
+    for (const r of remoteItems) {
+      const exists = merged.some(
+        (m) =>
+          m.examId === r.examId &&
+          Math.abs(new Date(m.submittedAt).getTime() - new Date(r.submittedAt).getTime()) < 60000,
+      )
+      if (!exists) merged.push(r)
+    }
+    merged.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime())
+    setHistoryList(merged)
+    setHistoryLoading(false)
+  }, [profile?.uid, user?.uid, token])
+
+  const reviewHistoryAttempt = (entry: TopikHistoryEntry) => {
+    const target = examsList.find((e) => e.examId === entry.examId)
+    if (!target) return
+    submittedRef.current = true
+    setShowHistoryModal(false)
+    setSelectedExam(target)
+    setStarted(false)
+    setAnswers(entry.answers || {})
+    setWritingAnswers(entry.writingAnswers || {})
+    setPlacementUnlocked(null)
+    setSubmitted({
+      answeredCount: entry.answers ? Object.keys(entry.answers).length : entry.totalQuestions,
+      correctCount: entry.correctCount,
+      totalQuestions: entry.totalQuestions,
+      score: entry.score,
+      maxScore: entry.maxScore,
+      levelAchieved: entry.levelAchieved,
+      durationSeconds: entry.durationSeconds,
+      autoSubmitted: false,
+    })
   }
+
+  useEffect(() => {
+    if (isAdmin || loadingList || examsList.length === 0 || placementAutoPickedRef.current || selectedExam) return
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const p = params.get('placement')
+    if (p === 'topik1') {
+      placementAutoPickedRef.current = true
+      pickRandomExamByLevel('TOPIK I', 'topik1')
+    } else if (p === 'topik2') {
+      placementAutoPickedRef.current = true
+      pickRandomExamByLevel('TOPIK II', 'topik2')
+    }
+  }, [isAdmin, loadingList, examsList, selectedExam, pickRandomExamByLevel])
 
   // Bắt đầu / tiếp tục làm bài
   const startExam = (resume: boolean) => {
@@ -500,6 +644,7 @@ export function TopikTest() {
   }
 
   // Đồng hồ đếm ngược
+
   useEffect(() => {
     if (!started || submitted) return
     const id = setInterval(() => setNow(Date.now()), 500)
@@ -507,6 +652,7 @@ export function TopikTest() {
   }, [started, submitted])
 
   // Tự lưu bài làm
+
   useEffect(() => {
     if (!exam || !started || submitted) return
     const state: SavedState = { answers, flags, endAt, startedAt, current, listenCounts }
@@ -531,9 +677,16 @@ export function TopikTest() {
       const answeredTotal = Object.keys(answers).length
       const totalQs = exam.questions.length
 
-      // Chấm điểm thực tế dựa trên correctIndex của từng câu hỏi trong đề
+      // Chấm điểm thực tế dựa trên correctIndex (Listening/Reading) và độ hoàn thiện (Writing)
       let correctCount = 0
       for (const q of exam.questions) {
+        if (q.section === 'writing') {
+          const txt = (writingAnswers[q.number] || '').trim()
+          if (txt.length >= 15) {
+            correctCount++
+          }
+          continue
+        }
         const userAns = answers[q.number]
         const rightIdx = typeof q.correctIndex === 'number' ? q.correctIndex : 0
         if (userAns !== undefined && userAns === rightIdx) {
@@ -591,6 +744,78 @@ export function TopikTest() {
         }
       }
 
+      // Tự động mở khóa chặng lộ trình phù hợp dựa trên kết quả bài thi
+      const correctPct = totalQs > 0 ? Math.round((correctCount / totalQs) * 100) : 0
+      const targetOrder =
+        exam.level === 'TOPIK I'
+          ? correctPct > 70
+            ? 3
+            : correctPct >= 40
+              ? 3
+              : 2
+          : correctPct >= 75
+            ? 7
+            : correctPct >= 55
+              ? 6
+              : correctPct >= 35
+                ? 5
+                : 4
+
+      if (activeUid) {
+        try {
+          if (exam.level === 'TOPIK II' || correctPct <= 70) {
+            localStorage.setItem(`hango_placement_done_${activeUid}`, '1')
+          }
+          if (token) {
+            const unlockRes = await fetch('/api/learning-progress/placement-unlock', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ targetDisplayOrder: targetOrder }),
+            })
+            if (unlockRes.ok) {
+              const unlockJson = await unlockRes.json()
+              if (unlockJson.success) {
+                setPlacementUnlocked({
+                  unlockedLevelId: unlockJson.unlockedLevelId,
+                  unlockedDisplayOrder: unlockJson.unlockedDisplayOrder,
+                  levelTitle: unlockJson.levelTitle,
+                  levelBadge: unlockJson.levelBadge,
+                })
+              }
+            }
+          }
+        } catch {
+          // ignore unlock error
+        }
+      }
+
+      try {
+        const histKey = `hango_topik_history_${activeUid || 'guest'}`
+        const prevRaw = localStorage.getItem(histKey)
+        const prevList: TopikHistoryEntry[] = prevRaw ? JSON.parse(prevRaw) : []
+        const newEntry: TopikHistoryEntry = {
+          id: `topik_${Date.now()}`,
+          examId: exam.examId,
+          examTitle: exam.title,
+          level: exam.level,
+          score,
+          maxScore,
+          correctCount,
+          totalQuestions: totalQs,
+          levelAchieved,
+          durationSeconds,
+          submittedAt: new Date().toISOString(),
+          answers,
+          writingAnswers,
+        }
+        localStorage.setItem(histKey, JSON.stringify([newEntry, ...prevList].slice(0, 30)))
+      } catch {
+        // ignore storage quota
+      }
+
       localStorage.removeItem(storageKey(exam.examId))
       setSubmitted({
         answeredCount: answeredTotal,
@@ -608,11 +833,13 @@ export function TopikTest() {
   )
 
   // Hết giờ → tự nộp bài
+
   useEffect(() => {
     if (started && !submitted && secondsLeft === 0) void doSubmit(true)
   }, [started, submitted, secondsLeft, doSubmit])
 
   // Phím tắt: ← → chuyển câu, 1-4 chọn đáp án, F đánh dấu
+
   useEffect(() => {
     if (!started || submitted || !exam) return
     const onKey = (e: KeyboardEvent) => {
@@ -655,11 +882,13 @@ export function TopikTest() {
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           {/* Header Danh sách Đề thi thử TOPIK */}
           <section className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)] md:p-6">
-            <div className="flex items-start gap-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-[#2563EB] text-white shadow-sm">
-                <Headphones className="size-6" aria-hidden="true" />
-              </span>
-              <div>
+            <div className="flex flex-wrap items-center gap-4">
+              <img
+                src="/images/mascot/hango-writing.png"
+                alt="Linh vật HANGO luyện thi TOPIK - 쓰기"
+                className="h-24 w-auto shrink-0 object-contain drop-shadow-sm"
+              />
+              <div className="flex-1">
                 <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
                   Thi thử TOPIK I & II
                 </h1>
@@ -667,27 +896,66 @@ export function TopikTest() {
                   Chọn một đề thi thử bên dưới để bắt đầu làm bài Nghe hiểu & Đọc hiểu có bấm giờ đếm ngược và chấm điểm tự động.
                 </p>
               </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void openHistoryModal()}
+                  className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-800 bg-white px-4 text-xs font-bold text-slate-900 shadow-sm transition hover:bg-slate-50"
+                >
+                  <History className="size-4 text-[#2563EB]" />
+                  <span>Lịch sử làm bài</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => pickRandomExamByLevel('TOPIK I', 'topik1')}
+                  disabled={loadingList || examsList.filter((e) => e.level === 'TOPIK I').length === 0}
+                  className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-900 bg-[#7C3AED] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#6D28D9] disabled:opacity-50"
+                >
+                  <span>🎯 Thi thử đánh giá năng lực (Random TOPIK I)</span>
+                </button>
+              </div>
             </div>
           </section>
 
           {/* Thanh lọc cấp độ & tìm kiếm đề thi */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-[1.5px] border-slate-800 bg-white p-2.5 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(['ALL', 'TOPIK I', 'TOPIK II'] as const).map((lv) => (
-                <button
-                  key={lv}
-                  type="button"
-                  onClick={() => setExamLevelFilter(lv)}
-                  className={cn(
-                    'rounded-xl px-4 py-2 text-xs font-bold transition-all',
-                    examLevelFilter === lv
-                      ? 'border border-slate-900 bg-[#2563EB] text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-                  )}
-                >
-                  {lv === 'ALL' ? `Tất cả đề thi (${examsList.length})` : lv}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              {(['ALL', 'TOPIK I', 'TOPIK II'] as const).map((lv) => {
+                const count =
+                  lv === 'ALL'
+                    ? examsList.length
+                    : examsList.filter((e) => e.level === lv).length
+                const active = examLevelFilter === lv
+                return (
+                  <button
+                    key={lv}
+                    type="button"
+                    onClick={() => setExamLevelFilter(lv)}
+                    className={cn(
+                      'inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-all',
+                      active
+                        ? lv === 'TOPIK II'
+                          ? 'border-slate-900 bg-[#FEF08A] text-amber-950 shadow-sm'
+                          : 'border-slate-900 bg-[#2563EB] text-white shadow-sm'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-400 hover:bg-white',
+                    )}
+                  >
+                    <span>{lv === 'ALL' ? 'Tất cả' : lv}</span>
+                    <span
+                      className={cn(
+                        'rounded-md px-1.5 py-0.5 text-[11px] font-black',
+                        active
+                          ? lv === 'TOPIK II'
+                            ? 'bg-amber-950/10 text-amber-950'
+                            : 'bg-white/20 text-white'
+                          : 'bg-slate-200 text-slate-700',
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
 
             <div className="relative w-full sm:w-72">
@@ -696,24 +964,24 @@ export function TopikTest() {
                 type="search"
                 value={examSearchQuery}
                 onChange={(e) => setExamSearchQuery(e.target.value)}
-                placeholder="Tìm kiếm đề thi thử..."
+                placeholder="Tìm kiếm kỳ thi (vd: 36, 83, 102)..."
                 aria-label="Tìm kiếm đề thi thử"
                 className="h-9 w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
-          {/* Danh sách đề thi dạng Card Grid */}
+          {/* Danh sách đề thi dạng 2 cột gọn gàng (TOPIK II trái · TOPIK I phải) */}
           {loadError ? (
             <div className="rounded-2xl border-[1.5px] border-red-600 bg-red-50 p-8 text-center text-sm font-semibold text-red-900">
               {loadError}
             </div>
           ) : loadingList ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, idx) => (
+            <div className="grid gap-4 md:grid-cols-2">
+              {Array.from({ length: 4 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="h-64 animate-pulse rounded-2xl border-[1.5px] border-slate-800 bg-white p-5"
+                  className="h-40 animate-pulse rounded-2xl border-[1.5px] border-slate-800 bg-white p-5"
                 />
               ))}
             </div>
@@ -728,108 +996,210 @@ export function TopikTest() {
               <p className="mt-1 text-xs text-slate-600">
                 {examsList.length === 0
                   ? 'Quản trị viên đang cập nhật bộ đề thi thử TOPIK mới. Bạn vui lòng quay lại sau nhé!'
-                  : 'Hãy thử chọn lại cấp độ "Tất cả đề thi" hoặc xóa từ khóa tìm kiếm.'}
+                  : 'Hãy thử chọn lại cấp độ "Tất cả" hoặc xóa từ khóa tìm kiếm.'}
               </p>
             </div>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {filteredStudentExams.map((item) => {
-                const listenCount = item.questions.filter((q) => q.section === 'listening').length
-                const writeCount = item.questions.filter((q) => q.section === 'writing').length
-                const readCount = item.questions.filter((q) => q.section === 'reading').length
-                const savedInProgress = loadSaved(item.examId)
-                const isResumable = Boolean(savedInProgress && savedInProgress.endAt > Date.now())
+          ) : (() => {
+            const getPeriodNum = (t: string) => {
+              const m = t.match(/Kỳ\s*(\d+)/i)
+              return m ? Number(m[1]) : 999
+            }
+            const sorted = [...filteredStudentExams].sort(
+              (a, b) => getPeriodNum(a.title) - getPeriodNum(b.title),
+            )
+            const renderCard = (item: ManagedTopikExam) => {
+              const isTopik2 = item.level === 'TOPIK II'
+              const periodMatch = item.title.match(/Kỳ\s*(\d+)/i)
+              const periodNum = periodMatch ? periodMatch[1] : null
+              const maxPoints = isTopik2 ? 300 : 200
+              const savedInProgress = loadSaved(item.examId)
+              const isResumable = Boolean(savedInProgress && savedInProgress.endAt > Date.now())
 
-                return (
-                  <article
-                    key={item.examId}
-                    onClick={() => handleSelectExam(item)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        handleSelectExam(item)
-                      }
-                    }}
-                    role="button"
-                    tabIndex={0}
-                    className="group flex cursor-pointer flex-col justify-between rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)] transition-all hover:-translate-y-0.5 hover:shadow-md"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={cn(
-                            'rounded-md border px-2.5 py-0.5 text-xs font-bold',
-                            item.level === 'TOPIK II'
-                              ? 'border-violet-400 bg-violet-100 text-violet-950'
-                              : 'border-amber-400 bg-[#FEF08A] text-amber-950',
-                          )}
-                        >
-                          {item.level}
-                        </span>
-
-                        {isResumable ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-blue-400 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-900">
-                            <Clock className="size-3" />
-                            Đang làm dở
-                          </span>
-                        ) : (
-                          <span className="rounded-full border border-emerald-400 bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
-                            {item.questions.length} câu hỏi
-                          </span>
-                        )}
-                      </div>
-
-                      <h2 className="mt-3 text-lg font-extrabold text-slate-900 group-hover:text-[#2563EB]">
-                        {item.title}
-                      </h2>
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                        {item.description || 'Đề thi thử chuẩn cấu trúc TOPIK.'}
-                      </p>
-
-                      <div
+              return (
+                <article
+                  key={item.examId}
+                  onClick={() => handleSelectExam(item)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      handleSelectExam(item)
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  className={cn(
+                    'group cursor-pointer rounded-2xl border-[1.5px] border-slate-800 p-4 shadow-[0_2px_0_rgba(15,23,42,0.06)] transition-all hover:-translate-y-0.5 hover:shadow-md',
+                    isTopik2 ? 'bg-[#FFFBEB]' : 'bg-[#EFF6FF]',
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
                         className={cn(
-                          'mt-4 grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center',
-                          writeCount > 0 ? 'grid-cols-4' : 'grid-cols-3',
+                          'rounded-md border border-slate-800 px-2.5 py-0.5 text-[11px] font-black',
+                          isTopik2
+                            ? 'bg-[#FDE047] text-amber-950'
+                            : 'bg-[#2563EB] text-white',
                         )}
                       >
-                        <div>
-                          <p className="text-[11px] font-medium text-slate-500">Thời gian</p>
-                          <p className="text-sm font-black text-slate-900">
-                            {item.durationMinutes}p
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[11px] font-medium text-slate-500">Nghe</p>
-                          <p className="text-sm font-bold text-[#2563EB]">{listenCount} câu</p>
-                        </div>
-                        {writeCount > 0 && (
-                          <div>
-                            <p className="text-[11px] font-medium text-slate-500">Viết</p>
-                            <p className="text-sm font-bold text-emerald-700">{writeCount} câu</p>
-                          </div>
-                        )}
-                        <div>
-                          <p className="text-[11px] font-medium text-slate-500">Đọc</p>
-                          <p className="text-sm font-bold text-violet-700">{readCount} câu</p>
-                        </div>
-                      </div>
+                        {item.level}
+                      </span>
+                      {isResumable && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-blue-400 bg-white px-2 py-0.5 text-[11px] font-bold text-blue-900">
+                          <Clock className="size-3" />
+                          Đang làm dở
+                        </span>
+                      )}
                     </div>
+                    <ChevronRight className="size-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900" />
+                  </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-3">
-                      <span className="text-xs font-semibold text-slate-600">
-                        Nghe tối đa {item.maxListenCount} lần/câu
+                  <h2 className="mt-2.5 flex items-center gap-2 text-base font-black text-slate-900 group-hover:text-[#2563EB]">
+                    <span className="truncate">
+                      {periodNum ? `Đề thi thử ${item.level} · Kỳ` : item.title}
+                    </span>
+                    {periodNum && (
+                      <span
+                        className={cn(
+                          'inline-flex shrink-0 items-center justify-center rounded-lg px-2 py-0.5 text-xs font-black text-white',
+                          isTopik2 ? 'bg-amber-600' : 'bg-[#2563EB]',
+                        )}
+                      >
+                        {periodNum}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-900 bg-[#2563EB] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition group-hover:bg-blue-600">
-                        <Play className="size-3.5 fill-current" />
-                        <span>{isResumable ? 'Tiếp tục làm' : 'Chọn đề thi'}</span>
-                      </span>
+                    )}
+                  </h2>
+
+                  <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-xl border border-slate-300 bg-white/95 px-2 py-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                        ≡ Câu
+                      </p>
+                      <p className="mt-0.5 text-sm font-black text-slate-900">
+                        {item.questions.length}
+                      </p>
                     </div>
-                  </article>
-                )
-              })}
-            </div>
-          )}
+                    <div className="rounded-xl border border-slate-300 bg-white/95 px-2 py-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                        🏅 Điểm
+                      </p>
+                      <p className="mt-0.5 text-sm font-black text-slate-900">{maxPoints}</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-300 bg-white/95 px-2 py-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                        ⏱ Phút
+                      </p>
+                      <p className="mt-0.5 text-sm font-black text-slate-900">
+                        {item.durationMinutes}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              )
+            }
+
+            if (examLevelFilter === 'ALL') {
+              const topik2List = sorted.filter((e) => e.level === 'TOPIK II')
+              const topik1List = sorted.filter((e) => e.level === 'TOPIK I')
+              return (
+                <div className="grid items-start gap-4 md:grid-cols-2">
+                  <div className="flex flex-col gap-3.5">{topik2List.map(renderCard)}</div>
+                  <div className="flex flex-col gap-3.5">{topik1List.map(renderCard)}</div>
+                </div>
+              )
+            }
+
+            return <div className="grid gap-4 md:grid-cols-2">{sorted.map(renderCard)}</div>
+          })()}
         </main>
+
+        {/* Modal Lịch sử làm bài thi thử TOPIK */}
+        {showHistoryModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+            <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border-[1.5px] border-slate-800 bg-white shadow-2xl">
+              <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+                <div className="flex items-center gap-2">
+                  <History className="size-5 text-[#2563EB]" />
+                  <h3 className="text-lg font-black text-slate-900">Lịch sử làm bài TOPIK</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowHistoryModal(false)}
+                  className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                >
+                  Đóng
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-6">
+                {historyLoading ? (
+                  <div className="flex items-center justify-center py-10 text-xs font-semibold text-slate-500">
+                    <Loader2 className="mr-2 size-4 animate-spin" />
+                    Đang tải lịch sử làm bài...
+                  </div>
+                ) : historyList.length === 0 ? (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
+                    <p className="text-sm font-bold text-slate-800">Bạn chưa có bài thi nào được lưu</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Hãy chọn một đề thi thử TOPIK I hoặc II và nộp bài để xem lại kết quả, điểm mạnh/yếu và lời giải chi tiết tại đây.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {historyList.map((h) => {
+                      const pct =
+                        h.totalQuestions > 0 ? Math.round((h.correctCount / h.totalQuestions) * 100) : 0
+                      const canReview = Boolean(
+                        h.answers && examsList.some((e) => e.examId === h.examId),
+                      )
+                      return (
+                        <div
+                          key={h.id}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-300 bg-slate-50/70 p-4"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-800">
+                                {h.levelAchieved}
+                              </span>
+                              <span className="text-[11px] text-slate-500">
+                                {new Date(h.submittedAt).toLocaleString('vi-VN')}
+                              </span>
+                            </div>
+                            <p className="mt-1 truncate text-sm font-extrabold text-slate-900">
+                              {h.examTitle}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-600">
+                              Điểm: <b className="text-[#2563EB]">{h.score}/{h.maxScore}</b> · Đúng{' '}
+                              <b className="text-emerald-700">
+                                {h.correctCount}/{h.totalQuestions} ({pct}%)
+                              </b>{' '}
+                              · Thời gian: {formatTime(h.durationSeconds)}
+                            </p>
+                          </div>
+
+                          {canReview ? (
+                            <button
+                              type="button"
+                              onClick={() => reviewHistoryAttempt(h)}
+                              className="inline-flex h-9 shrink-0 items-center rounded-xl border border-slate-900 bg-[#2563EB] px-3.5 text-xs font-bold text-white hover:bg-blue-600"
+                            >
+                              Xem lại bài làm →
+                            </button>
+                          ) : (
+                            <span className="text-[11px] font-semibold text-slate-400">
+                              Chỉ lưu điểm tổng
+                            </span>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     )
   }
@@ -867,13 +1237,22 @@ export function TopikTest() {
           </section>
 
           <div className="mx-auto w-full max-w-2xl rounded-2xl border-[1.5px] border-slate-800 bg-white p-6 shadow-[0_2px_0_rgba(15,23,42,0.06)] md:p-8">
-            <span className="rounded-md border border-amber-400 bg-[#FEF08A] px-2.5 py-1 text-xs font-bold text-amber-950">
-              {exam.level}
-            </span>
-            <h2 className="mt-3 text-2xl font-black text-slate-900">{exam.title}</h2>
-            {exam.description && (
-              <p className="mt-1.5 text-sm text-slate-600">{exam.description}</p>
-            )}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <span className="rounded-md border border-amber-400 bg-[#FEF08A] px-2.5 py-1 text-xs font-bold text-amber-950">
+                  {exam.level}
+                </span>
+                <h2 className="mt-3 text-2xl font-black text-slate-900">{exam.title}</h2>
+                {exam.description && (
+                  <p className="mt-1.5 text-sm text-slate-600">{exam.description}</p>
+                )}
+              </div>
+              <img
+                src="/images/mascot/hango-topik-fire.png"
+                alt="Quyết tâm thi TOPIK - 할 수 있다!"
+                className="h-24 w-auto shrink-0 object-contain drop-shadow-sm"
+              />
+            </div>
             <dl
               className={cn(
                 'mt-6 grid gap-3 text-center',
@@ -940,6 +1319,124 @@ export function TopikTest() {
 
   /* ---------- Màn hình kết quả & đối chiếu đáp án sau khi nộp bài ---------- */
   if (submitted && exam) {
+    // Phân tích Điểm mạnh & Điểm yếu theo kỹ năng / dạng câu hỏi
+    const sectionTotals: Record<'listening' | 'writing' | 'reading', { correct: number; total: number }> = {
+      listening: { correct: 0, total: 0 },
+      writing: { correct: 0, total: 0 },
+      reading: { correct: 0, total: 0 },
+    }
+    const skillMap = new Map<string, { correct: number; total: number; section: string }>()
+
+    for (const q of exam.questions) {
+      const rightIdx = typeof q.correctIndex === 'number' ? q.correctIndex : 0
+      const isRight =
+        q.section === 'writing'
+          ? (writingAnswers[q.number] || '').trim().length >= 15
+          : answers[q.number] === rightIdx
+      sectionTotals[q.section].total += 1
+      if (isRight) sectionTotals[q.section].correct += 1
+
+      const defaultTag =
+        q.section === 'listening'
+          ? 'Nghe hiểu chung'
+          : q.section === 'writing'
+            ? 'Kỹ năng Viết'
+            : 'Đọc hiểu chung'
+      const tag = (q as ExtendedTopikQuestion & { skillTag?: string }).skillTag || defaultTag
+      const prev = skillMap.get(tag) || { correct: 0, total: 0, section: q.section }
+      prev.total += 1
+      if (isRight) prev.correct += 1
+      skillMap.set(tag, prev)
+    }
+
+    const skillBreakdown = Array.from(skillMap.entries()).map(([tag, st]) => ({
+      tag,
+      correct: st.correct,
+      total: st.total,
+      percent: st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0,
+      section: st.section,
+    }))
+
+    const strengths = skillBreakdown.filter((s) => s.percent >= 70).sort((a, b) => b.percent - a.percent)
+    const weaknesses = skillBreakdown.filter((s) => s.percent < 70).sort((a, b) => a.percent - b.percent)
+    const correctPct = submitted.totalQuestions > 0 ? Math.round((submitted.correctCount / submitted.totalQuestions) * 100) : 0
+    const passedTopik1ToTopik2 = exam.level === 'TOPIK I' && correctPct > 70
+
+    // Tổng hợp các lỗi hay mắc phải & kiến thức cần ôn tập lại từ các câu làm sai
+    const wrongQuestions = exam.questions.filter((q) => {
+      if (q.section === 'writing') {
+        return (writingAnswers[q.number] || '').trim().length < 15
+      }
+      const rightIdx = typeof q.correctIndex === 'number' ? q.correctIndex : 0
+      return answers[q.number] !== rightIdx
+    })
+    const mistakeMap = new Map<string, { tag: string; wrongNums: number[]; sampleTip: string }>()
+    for (const wq of wrongQuestions) {
+      const defaultTag =
+        wq.section === 'listening'
+          ? 'Nghe hiểu chung'
+          : wq.section === 'writing'
+            ? 'Kỹ năng Viết'
+            : 'Đọc hiểu chung'
+      const tag = (wq as ExtendedTopikQuestion & { skillTag?: string }).skillTag || defaultTag
+      const prev = mistakeMap.get(tag) || {
+        tag,
+        wrongNums: [],
+        sampleTip: wq.explanation || 'Cần xem lại cấu trúc và từ vựng trọng tâm của dạng bài này.',
+      }
+      prev.wrongNums.push(wq.number)
+      mistakeMap.set(tag, prev)
+    }
+    const commonMistakes = Array.from(mistakeMap.values())
+      .sort((a, b) => b.wrongNums.length - a.wrongNums.length)
+      .slice(0, 4)
+
+    // Gợi ý lộ trình học tập cá nhân hóa trên HANGO
+    const scoreRatio = submitted.maxScore > 0 ? submitted.score / submitted.maxScore : 0
+    const isTopik1 = exam.level === 'TOPIK I'
+    const listenPct = sectionTotals.listening.total > 0 ? Math.round((sectionTotals.listening.correct / sectionTotals.listening.total) * 100) : 100
+    const readPct = sectionTotals.reading.total > 0 ? Math.round((sectionTotals.reading.correct / sectionTotals.reading.total) * 100) : 100
+
+    let roadmapStage = ''
+    let roadmapReason = ''
+    if (isTopik1) {
+      if (scoreRatio < 0.4) {
+        roadmapStage = 'Chặng 2: Sơ cấp 1 (1급) & Ôn lại Chặng 1 (Hangeul)'
+        roadmapReason = 'Điểm hiện tại dưới ngưỡng Cấp 1 (80/200). Bạn nên củng cố lại từ vựng nền tảng, ngữ pháp sơ cấp (-아/어서, tiểu từ 에/에서) và luyện nghe hội thoại ngắn.'
+      } else if (scoreRatio < 0.7) {
+        roadmapStage = 'Chặng 3: Sơ cấp 2 (2급 - TOPIK I)'
+        roadmapReason = 'Bạn đã đạt nền tảng Cấp 1! Hãy học tiếp Chặng 3 (Sơ cấp 2) để mở rộng vốn từ 1.500+ từ, kính ngữ và đạt mục tiêu Cấp 2 (≥ 140/200 điểm).'
+      } else {
+        roadmapStage = 'Chặng 4: Trung cấp 1 (3급 - Khởi động TOPIK II)'
+        roadmapReason = 'Xuất sắc! Bạn đã đủ năng lực vượt qua TOPIK I Cấp 2. Bước tiếp theo là chinh phục Chặng 4 (Trung cấp 1) với từ vựng Hán-Hàn và đọc hiểu đoạn văn dài.'
+      }
+    } else {
+      if (scoreRatio < 0.4) {
+        roadmapStage = 'Chặng 3–4: Củng cố Sơ cấp 2 & Trung cấp 1 (3급)'
+        roadmapReason = 'Hãy ôn lại ngữ pháp trung cấp và từ vựng Hán-Hàn ở Chặng 4 trước khi giải đề TOPIK II chuyên sâu.'
+      } else if (scoreRatio < 0.65) {
+        roadmapStage = 'Chặng 5: Trung cấp 2 (4급 - Luyện câu 51–53)'
+        roadmapReason = 'Bạn đã có nền tảng TOPIK 3. Tập trung vào đọc hiểu tin tức, ngữ pháp văn viết và phân tích biểu đồ câu 53 ở Chặng 5.'
+      } else {
+        roadmapStage = 'Chặng 6–7: Cao cấp 1 & 2 (5급–6급 · Nghị luận câu 54)'
+        roadmapReason = 'Kết quả rất ấn tượng! Hãy tiếp tục Chặng 6–7 để rèn từ vựng học thuật, thành ngữ Hán-Hàn và viết luận 600–700 chữ.'
+      }
+    }
+
+    const focusTips: string[] = []
+    if (sectionTotals.listening.total > 0 && listenPct < 70) {
+      focusTips.push(`Ưu tiên luyện nghe hằng ngày (Nghe hiểu hiện đạt ${listenPct}%): nghe lại kịch bản từng câu và dùng chế độ "Nghe & Chọn" trong Lộ trình.`)
+    }
+    if (sectionTotals.reading.total > 0 && readPct < 70) {
+      focusTips.push(`Tăng cường đọc hiểu & từ vựng (Đọc hiểu hiện đạt ${readPct}%): ôn Flashcard SRS mỗi ngày 15–20 phút để tăng tốc độ đọc.`)
+    }
+    if (weaknesses.length > 0) {
+      focusTips.push(`Nhóm câu cần khắc phục trước: ${weaknesses.slice(0, 3).map((w) => w.tag).join(', ')}.`)
+    }
+    if (focusTips.length === 0) {
+      focusTips.push('Phong độ các kỹ năng đều rất đồng đều! Bạn có thể chuyển sang chặng tiếp theo hoặc thử sức với đề thi cấp cao hơn.')
+    }
+
     return (
       <div className="min-h-screen w-full px-3 py-6 text-slate-900 md:px-8">
         <main className="mx-auto flex w-full max-w-5xl flex-col gap-6">
@@ -947,7 +1444,17 @@ export function TopikTest() {
             role="status"
             className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-6 text-center shadow-[0_2px_0_rgba(15,23,42,0.06)] md:p-8"
           >
-            <CheckCircle2 className="mx-auto size-14 text-emerald-600" />
+            <img
+              src={
+                correctPct >= 70
+                  ? '/images/mascot/hango-cheer.png'
+                  : correctPct >= 45
+                    ? '/images/mascot/hango-cool.png'
+                    : '/images/mascot/hango-fighting.png'
+              }
+              alt="Linh vật HANGO"
+              className="mx-auto h-28 w-auto object-contain drop-shadow-sm"
+            />
             <h2 className="mt-3 text-2xl font-black text-slate-900">
               {submitted.autoSubmitted ? 'Hết giờ – Đã tự động nộp bài' : 'Đã nộp bài thành công'}
             </h2>
@@ -1011,6 +1518,154 @@ export function TopikTest() {
             </div>
           </div>
 
+          {/* Phân tích Điểm mạnh, Điểm yếu & Gợi ý Lộ trình học */}
+          <section className="grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-6 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
+              <h3 className="text-base font-black text-slate-900">
+                📊 Phân tích Điểm mạnh & Điểm yếu
+              </h3>
+              <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                {sectionTotals.listening.total > 0 && (
+                  <span className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 font-bold text-blue-900">
+                    🎧 Nghe hiểu: {sectionTotals.listening.correct}/{sectionTotals.listening.total} ({listenPct}%)
+                  </span>
+                )}
+                {sectionTotals.reading.total > 0 && (
+                  <span className="rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1 font-bold text-violet-900">
+                    📖 Đọc hiểu: {sectionTotals.reading.correct}/{sectionTotals.reading.total} ({readPct}%)
+                  </span>
+                )}
+                {sectionTotals.writing.total > 0 && (
+                  <span className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-bold text-amber-900">
+                    ✏️ Viết: {sectionTotals.writing.correct}/{sectionTotals.writing.total}
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-4 space-y-3 text-xs">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+                  <p className="font-extrabold text-emerald-900">✅ Điểm mạnh của bạn:</p>
+                  {strengths.length > 0 ? (
+                    <ul className="mt-1.5 space-y-1 text-emerald-900">
+                      {strengths.map((s) => (
+                        <li key={s.tag}>
+                          • <b>{s.tag}</b>: đúng {s.correct}/{s.total} câu ({s.percent}%)
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-emerald-800">
+                      Chưa có nhóm kỹ năng đạt ≥ 70%. Hãy luyện thêm các câu nền tảng bên dưới nhé!
+                    </p>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                  <p className="font-extrabold text-amber-950">⚠️ Điểm yếu cần cải thiện:</p>
+                  {weaknesses.length > 0 ? (
+                    <ul className="mt-1.5 space-y-1 text-amber-950">
+                      {weaknesses.map((w) => (
+                        <li key={w.tag}>
+                          • <b>{w.tag}</b>: đúng {w.correct}/{w.total} câu ({w.percent}%)
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-amber-900">
+                      Tuyệt vời! Tất cả các nhóm kỹ năng đều đạt từ 70% trở lên.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border-[1.5px] border-slate-800 bg-white p-6 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
+              <div>
+                <h3 className="text-base font-black text-slate-900">
+                  🧭 Gợi ý Lộ trình học tiếp theo trên HANGO
+                </h3>
+                <div className="mt-3 rounded-xl border border-violet-300 bg-violet-50 p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-violet-700">
+                    Chặng đề xuất dành cho bạn
+                  </p>
+                  <p className="mt-1 text-sm font-black text-slate-900">{roadmapStage}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-700">{roadmapReason}</p>
+                </div>
+                <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
+                  {focusTips.map((tip, idx) => (
+                    <li key={idx}>• {tip}</li>
+                  ))}
+                </ul>
+
+                {commonMistakes.length > 0 && (
+                  <div className="mt-4 rounded-xl border border-red-200 bg-red-50/70 p-3 text-xs">
+                    <p className="font-extrabold text-red-900">
+                      ❌ Lỗi hay mắc phải & Kiến thức cần ôn tập lại:
+                    </p>
+                    <ul className="mt-1.5 space-y-1.5 text-red-950">
+                      {commonMistakes.map((m) => (
+                        <li key={m.tag}>
+                          • <b>{m.tag}</b> (sai {m.wrongNums.length} câu: {m.wrongNums.slice(0, 5).map((n) => `Câu ${n}`).join(', ')}
+                          {m.wrongNums.length > 5 ? '…' : ''}) — <span className="text-red-900/90">{m.sampleTip}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {passedTopik1ToTopik2 ? (
+                  <div className="mt-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 p-3.5 text-xs text-emerald-950">
+                    <p className="font-black text-emerald-900">
+                      🎉 Xuất sắc! Bạn đạt {correctPct}% (&gt; 70%) ở bài thi TOPIK I!
+                    </p>
+                    <p className="mt-1 leading-relaxed">
+                      Theo lộ trình đánh giá năng lực, bạn đủ điều kiện làm tiếp <b>1 đề thi thử ngẫu nhiên TOPIK II</b> để xác định điểm mạnh/yếu ở bậc Trung – Cao cấp và mở khóa đúng Chặng 4–7.
+                    </p>
+                  </div>
+                ) : (
+                  placementUnlocked && (
+                    <div className="mt-4 rounded-xl border border-emerald-300 bg-emerald-50 p-3.5 text-xs text-emerald-950">
+                      <p className="font-black text-emerald-900">
+                        🔓 Đã mở khóa Lộ trình: {placementUnlocked.levelTitle} ({placementUnlocked.levelBadge})
+                      </p>
+                      <p className="mt-1">
+                        Hệ thống đã tự động mở khóa đến Chặng {placementUnlocked.unlockedDisplayOrder} trong tài khoản của bạn dựa trên kết quả {correctPct}% này.
+                      </p>
+                    </div>
+                  )
+                )}
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                {passedTopik1ToTopik2 ? (
+                  <button
+                    type="button"
+                    onClick={() => pickRandomExamByLevel('TOPIK II', 'topik2')}
+                    className="inline-flex h-10 items-center justify-center rounded-xl border border-slate-900 bg-emerald-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+                  >
+                    Làm tiếp Test TOPIK II (Ngẫu nhiên) →
+                  </button>
+                ) : null}
+                <Link
+                  href={
+                    placementUnlocked
+                      ? `/learning-path?unlockedLevel=${placementUnlocked.unlockedLevelId}`
+                      : '/learning-path'
+                  }
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-slate-900 bg-[#7C3AED] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#6D28D9]"
+                >
+                  {placementUnlocked ? `Vào học ${placementUnlocked.levelBadge} ngay →` : 'Đi tới Lộ trình học →'}
+                </Link>
+                <Link
+                  href="/flashcard"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-slate-800 bg-white px-4 text-xs font-bold text-slate-900 hover:bg-slate-50"
+                >
+                  Ôn Flashcard từ vựng
+                </Link>
+              </div>
+            </div>
+          </section>
+
           {/* Bảng xem lại đáp án & lời giải chi tiết */}
           <section className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-6 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
             <div className="flex items-center gap-2">
@@ -1019,9 +1674,11 @@ export function TopikTest() {
             </div>
             <div className="mt-4 space-y-4">
               {exam.questions.map((q) => {
+                const isWritingQ = q.section === 'writing'
+                const userWriting = (writingAnswers[q.number] || '').trim()
                 const userAns = answers[q.number]
                 const rightIdx = typeof q.correctIndex === 'number' ? q.correctIndex : 0
-                const isRight = userAns === rightIdx
+                const isRight = isWritingQ ? userWriting.length >= 15 : userAns === rightIdx
                 return (
                   <div
                     key={q.number}
@@ -1037,7 +1694,7 @@ export function TopikTest() {
                         Câu {q.number} (
                         {q.section === 'listening'
                           ? 'Phần Nghe'
-                          : q.section === 'writing'
+                          : isWritingQ
                             ? 'Phần Viết'
                             : 'Phần Đọc'}
                         )
@@ -1050,12 +1707,28 @@ export function TopikTest() {
                             : 'bg-red-100 text-red-900',
                         )}
                       >
-                        {isRight ? '✓ Chính xác' : userAns === undefined ? 'Chưa chọn' : '✗ Chưa đúng'}
+                        {isWritingQ
+                          ? isRight
+                            ? '✓ Đã hoàn thành bài viết'
+                            : 'Chưa nhập đủ bài viết'
+                          : isRight
+                            ? '✓ Chính xác'
+                            : userAns === undefined
+                              ? 'Chưa chọn'
+                              : '✗ Chưa đúng'}
                       </span>
                     </div>
                     <p lang="ko" className="mt-2 text-sm font-bold text-slate-900">
                       {q.prompt}
                     </p>
+                    {isWritingQ ? (
+                      <div className="mt-2.5 rounded-xl border border-slate-300 bg-white p-3 text-xs">
+                        <span className="font-bold text-slate-700">Bài viết của bạn:</span>
+                        <p lang="ko" className="mt-1 whitespace-pre-wrap text-slate-900">
+                          {userWriting || '(Chưa nhập bài)'}
+                        </p>
+                      </div>
+                    ) : (
                     <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
                       {q.options.map((opt, idx) => {
                         const letter = 'ABCD'[idx]
@@ -1086,6 +1759,7 @@ export function TopikTest() {
                         )
                       })}
                     </div>
+                    )}
                     {q.explanation && (
                       <p className="mt-2.5 rounded-lg bg-white/80 p-2.5 text-xs text-slate-700">
                         <strong>Lời giải:</strong> {q.explanation}
@@ -1292,15 +1966,32 @@ export function TopikTest() {
             </div>
 
             {isListening && (
-              <ListeningPlayer
-                question={question}
-                listenCount={listenCounts[current] ?? 0}
-                maxListenCount={exam.maxListenCount}
-                onListen={() =>
-                  setListenCounts((c) => ({ ...c, [current]: (c[current] ?? 0) + 1 }))
-                }
-                disabled={submitting}
-              />
+              <>
+                <ListeningPlayer
+                  question={question}
+                  listenCount={listenCounts[current] ?? 0}
+                  maxListenCount={exam.maxListenCount}
+                  onListen={() =>
+                    setListenCounts((c) => ({ ...c, [current]: (c[current] ?? 0) + 1 }))
+                  }
+                  disabled={submitting}
+                />
+                {exam.youtubeUrl && (
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 py-2 text-xs">
+                    <span className="font-semibold text-rose-950">
+                      🎬 Bạn cũng có thể mở file audio đề thi gốc trên YouTube:
+                    </span>
+                    <a
+                      href={exam.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg border border-rose-300 bg-white px-3 py-1 font-bold text-rose-700 hover:bg-rose-100"
+                    >
+                      Mở Audio YouTube ↗
+                    </a>
+                  </div>
+                )}
+              </>
             )}
 
             <div className="mt-6">
@@ -1319,12 +2010,55 @@ export function TopikTest() {
               </div>
             )}
 
+            {question.imageUrl && (
+              <div className="mt-5 overflow-hidden rounded-xl border border-slate-300 bg-white p-2 text-center">
+                <img
+                  src={question.imageUrl}
+                  alt={`Hình minh họa câu ${question.number}`}
+                  className="mx-auto max-h-96 w-auto rounded-lg object-contain"
+                />
+              </div>
+            )}
+
             <fieldset className="mt-6">
-              <legend className="sr-only">Chọn đáp án</legend>
-              <div className="flex flex-col gap-3">
+              <legend className="sr-only">
+                {question.section === 'writing' ? 'Nhập bài viết tiếng Hàn' : 'Chọn đáp án'}
+              </legend>
+              {question.section === 'writing' ? (
+                <div className="rounded-2xl border-[1.5px] border-slate-800 bg-slate-50 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor={`writing-q-${question.number}`}
+                      className="text-xs font-extrabold text-slate-900"
+                    >
+                      ✏️ Nhập bài làm tiếng Hàn của bạn (Câu {question.number}):
+                    </label>
+                    <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-slate-800">
+                      {(writingAnswers[current] || '').length} ký tự
+                    </span>
+                  </div>
+                  <textarea
+                    id={`writing-q-${question.number}`}
+                    lang="ko"
+                    rows={question.number === 54 ? 10 : question.number === 53 ? 7 : 4}
+                    value={writingAnswers[current] || ''}
+                    onChange={(e) =>
+                      setWritingAnswers((w) => ({ ...w, [current]: e.target.value }))
+                    }
+                    placeholder={
+                      question.number === 51 || question.number === 52
+                        ? 'Ví dụ: ㉠ ... / ㉡ ... (Nhập câu tiếng Hàn hoàn chỉnh vào đây)'
+                        : 'Nhập bài viết tiếng Hàn của bạn tại đây...'
+                    }
+                    className="mt-3 w-full rounded-xl border border-slate-800 bg-white p-3.5 text-sm leading-7 text-slate-900 outline-none focus:border-[#2563EB]"
+                  />
+                </div>
+              ) : (
+              <div className={cn(question.optionImages?.length ? 'grid gap-3 sm:grid-cols-2' : 'flex flex-col gap-3')}>
                 {question.options.map((opt, i) => {
                   const letter = 'ABCD'[i]
                   const isSelected = selected === i
+                  const optImg = question.optionImages?.[i]
                   return (
                     <label
                       key={letter}
@@ -1350,14 +2084,24 @@ export function TopikTest() {
                       >
                         {letter}
                       </span>
-                      <span lang="ko" className="flex-1 font-medium">
-                        {opt}
-                      </span>
-                      {isSelected && <Check className="size-5" aria-hidden="true" />}
+                      <div className="flex flex-1 flex-col gap-2">
+                        {optImg && (
+                          <img
+                            src={optImg}
+                            alt={`Hình đáp án ${letter}`}
+                            className="max-h-40 w-full rounded-lg border border-slate-200 bg-white object-contain"
+                          />
+                        )}
+                        <span lang="ko" className="font-medium">
+                          {opt}
+                        </span>
+                      </div>
+                      {isSelected && <Check className="size-5 shrink-0" aria-hidden="true" />}
                     </label>
                   )
                 })}
               </div>
+              )}
             </fieldset>
 
             <div className="mt-8 flex justify-between">

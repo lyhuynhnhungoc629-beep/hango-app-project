@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
   AlertCircle,
   BookOpen,
+  Eye,
   FileText,
   Home,
   Layers,
@@ -16,8 +17,12 @@ import {
   MessageSquare,
   Mic,
   PenTool,
+  Settings,
   ShieldCheck,
+  Sparkles,
   Timer,
+  Trophy,
+  Users,
 } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
 import { BackButton } from '@/components/hango/back-button'
@@ -76,17 +81,28 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-const baseNav = [
-  { href: '/', label: 'Trang chủ', icon: Home, adminOnly: false },
-  { href: '/learning-path', label: 'Lộ trình', icon: Layers, adminOnly: false },
-  { href: '/flashcard', label: 'Flashcard', icon: BookOpen, adminOnly: false },
-  { href: '/topik', label: 'Thi thử TOPIK', icon: FileText, adminOnly: false },
-  { href: '/ai', label: 'AI Chat', icon: MessageSquare, adminOnly: false },
-  { href: '/ai?tab=pronounce', label: 'Phát âm', icon: Mic, adminOnly: false },
-  { href: '/ai?tab=handwriting', label: 'Luyện viết', icon: PenTool, adminOnly: false },
-  { href: '/study-room', label: 'Phòng học', icon: Timer, adminOnly: false },
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, adminOnly: false },
-  { href: '/admin', label: 'Quản trị', icon: ShieldCheck, adminOnly: true },
+const studentNav = [
+  { href: '/', label: 'Trang chủ', icon: Home },
+  { href: '/learning-path', label: 'Lộ trình', icon: Layers },
+  { href: '/flashcard', label: 'Flashcard', icon: BookOpen },
+  { href: '/topik', label: 'Thi thử TOPIK', icon: FileText },
+  { href: '/ai', label: 'AI Chat', icon: MessageSquare },
+  { href: '/ai?tab=pronounce', label: 'Phát âm', icon: Mic },
+  { href: '/ai?tab=handwriting', label: 'Luyện viết', icon: PenTool },
+  { href: '/study-room', label: 'Phòng học', icon: Timer },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/leaderboard', label: 'Bảng xếp hạng', icon: Trophy },
+  { href: '/settings', label: 'Cài đặt', icon: Settings },
+]
+
+const adminNav = [
+  { href: '/admin?tab=overview', label: 'Tổng quan', icon: LayoutDashboard },
+  { href: '/admin?tab=users', label: 'Người dùng', icon: Users },
+  { href: '/admin?tab=learning-path', label: 'Lộ trình', icon: Layers },
+  { href: '/admin?tab=flashcard', label: 'Từ vựng & Flashcard', icon: BookOpen },
+  { href: '/admin?tab=topik', label: 'Đề thi thử TOPIK', icon: FileText },
+  { href: '/admin?tab=ai', label: 'AI & Luyện tập', icon: Sparkles },
+  { href: '/admin?tab=settings', label: 'Cài đặt hệ thống', icon: Settings },
 ]
 
 function getInitials(name: string) {
@@ -102,16 +118,65 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const { user, profile, lockedMessage, logout } = useAuth()
   const [currentSearch, setCurrentSearch] = useState('')
+  const [adminViewMode, setAdminViewMode] = useState<'admin' | 'student'>('admin')
+  const [showProfileMenu, setShowProfileMenu] = useState(false)
+  const profileMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    setShowProfileMenu(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!showProfileMenu) return
+    const handleOutside = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setShowProfileMenu(false)
+      }
+    }
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowProfileMenu(false)
+    }
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('keydown', handleEsc)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('keydown', handleEsc)
+    }
+  }, [showProfileMenu])
+
+  useEffect(() => {
+    const syncUrlAndMode = () => {
+      if (typeof window === 'undefined') return
       setCurrentSearch(window.location.search || '')
+      const stored = localStorage.getItem('hango_admin_view_mode')
+      setAdminViewMode(stored === 'student' ? 'student' : 'admin')
+    }
+    syncUrlAndMode()
+    window.addEventListener('hango-admin-mode-change', syncUrlAndMode)
+    window.addEventListener('popstate', syncUrlAndMode)
+    return () => {
+      window.removeEventListener('hango-admin-mode-change', syncUrlAndMode)
+      window.removeEventListener('popstate', syncUrlAndMode)
     }
   }, [pathname])
 
   const isAuthenticated = Boolean(user || profile)
   const isAdmin = Boolean(profile?.role === 'admin' || profile?.isRootAdmin)
-  const nav = baseNav.filter((item) => !item.adminOnly || isAdmin)
+  const showAdminSidebar = isAdmin && (pathname.startsWith('/admin') || adminViewMode === 'admin')
+  const nav = showAdminSidebar ? adminNav : studentNav
+
+  const switchAdminViewMode = (mode: 'admin' | 'student') => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('hango_admin_view_mode', mode)
+      window.dispatchEvent(new Event('hango-admin-mode-change'))
+    }
+    setAdminViewMode(mode)
+    if (mode === 'student') {
+      router.push(pathname.startsWith('/admin') ? '/' : pathname)
+    } else {
+      router.push('/admin?tab=overview')
+    }
+  }
 
   const displayName = profile?.displayName || user?.displayName || 'Khách'
   const level = profile?.level ?? 1
@@ -129,6 +194,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isNavActive = (href: string) => {
     if (href === '/') return pathname === '/'
+    if (href.startsWith('/admin')) {
+      if (!pathname.startsWith('/admin')) return false
+      const params = new URLSearchParams(currentSearch)
+      const activeTab = params.get('tab') || 'overview'
+      const targetParams = new URLSearchParams(href.includes('?') ? href.slice(href.indexOf('?')) : '')
+      const targetTab = targetParams.get('tab') || 'overview'
+      return activeTab === targetTab
+    }
     if (href.startsWith('/ai')) {
       if (pathname !== '/ai') return false
       const params = new URLSearchParams(currentSearch)
@@ -143,9 +216,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const renderSidebar = () => (
     <aside className="sticky top-0 hidden h-screen w-20 shrink-0 flex-col items-center border-r-[1.5px] border-slate-800 bg-white py-5 text-slate-800 shadow-[2px_0_0_rgba(15,23,42,0.04)] md:flex lg:w-60 lg:items-stretch lg:px-4">
       <Link
-        href="/"
+        href={showAdminSidebar ? '/admin?tab=overview' : '/'}
         className="flex items-center justify-center gap-2.5 rounded-xl px-1.5 py-1 transition-transform hover:scale-[1.02] active:scale-[0.98] lg:justify-start"
-        aria-label="HANGO trang chủ"
+        aria-label={showAdminSidebar ? 'HANGO Quản trị' : 'HANGO trang chủ'}
       >
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-slate-800 bg-gradient-to-br from-violet-600 to-indigo-600 text-base font-black text-white shadow-[0_2px_0_rgba(15,23,42,0.1)]">
           H
@@ -155,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             HAN<span className="text-[#7C3AED]">GO</span>
           </span>
           <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mt-1">
-            Học tiếng Hàn
+            {showAdminSidebar ? 'Quản trị hệ thống' : 'Học tiếng Hàn'}
           </span>
         </span>
       </Link>
@@ -168,7 +241,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={href}
               onClick={() => {
                 const qIndex = href.indexOf('?')
-                setCurrentSearch(qIndex >= 0 ? href.slice(qIndex) : '')
+                const nextSearch = qIndex >= 0 ? href.slice(qIndex) : ''
+                setCurrentSearch(nextSearch)
+                if (href.startsWith('/admin') && typeof window !== 'undefined') {
+                  const tab = new URLSearchParams(nextSearch).get('tab') || 'overview'
+                  window.dispatchEvent(new CustomEvent('hango-admin-tab-change', { detail: tab }))
+                }
               }}
               aria-current={active ? 'page' : undefined}
               title={label}
@@ -180,6 +258,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
             >
               <Icon
+                strokeWidth={1.75}
                 className={cn(
                   'size-5 shrink-0 transition-transform duration-150 group-hover:scale-105',
                   active ? 'text-white' : 'text-slate-500 group-hover:text-slate-900',
@@ -191,44 +270,150 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )
         })}
       </nav>
-      <div className="mt-auto flex items-center justify-center gap-2 rounded-2xl border-[1.5px] border-slate-800 bg-slate-50 p-2 shadow-[0_2px_0_rgba(15,23,42,0.06)] lg:justify-between lg:p-2.5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-slate-800 bg-gradient-to-br from-violet-500 to-[#7C3AED] text-xs font-black text-white shadow-sm overflow-hidden">
-            {profile?.photoURL ? (
-              <img src={profile.photoURL} alt={finalDisplayName} className="size-full object-cover" />
-            ) : (
-              finalInitials
-            )}
-          </span>
-          <span className="hidden min-w-0 lg:block">
-            <span className="block truncate text-sm font-bold text-slate-900 leading-tight">
-              {finalDisplayName}
-            </span>
-            <span className="block truncate text-[11px] font-semibold text-slate-500 mt-0.5">
-              {finalSubtitle}
-            </span>
-          </span>
+      {isAdmin && (
+        <div className="mb-2.5 mt-3">
+          {showAdminSidebar ? (
+            <button
+              type="button"
+              onClick={() => switchAdminViewMode('student')}
+              title="Xem như học viên"
+              className="flex h-10 w-12 items-center justify-center gap-2 rounded-xl border border-amber-300 bg-[#FEF08A]/85 px-2 text-xs font-bold text-amber-950 shadow-sm transition hover:bg-[#FEF08A] lg:w-full lg:px-3"
+            >
+              <Eye className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="hidden lg:inline">Xem như học viên</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => switchAdminViewMode('admin')}
+              title="Quay lại Quản trị"
+              className="flex h-10 w-12 items-center justify-center gap-2 rounded-xl border border-[#7C3AED] bg-[#7C3AED] px-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#6D28D9] lg:w-full lg:px-3"
+            >
+              <ShieldCheck className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="hidden lg:inline">Quay lại Quản trị</span>
+            </button>
+          )}
         </div>
-        {isAuthenticated ? (
-          <button
-            type="button"
-            onClick={handleLogout}
-            title="Đăng xuất"
-            aria-label="Đăng xuất"
-            className="hidden size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-600 lg:flex"
+      )}
+      <div ref={profileMenuRef} className="relative mt-auto">
+        {isAuthenticated && showProfileMenu && (
+          <div
+            role="menu"
+            aria-label="Menu tài khoản"
+            className="absolute bottom-full left-0 z-50 mb-2 w-64 overflow-hidden rounded-2xl border-[1.5px] border-slate-800 bg-white shadow-[0_6px_0_rgba(15,23,42,0.12)] lg:bottom-0 lg:left-full lg:mb-0 lg:ml-3"
           >
-            <LogOut className="size-4" aria-hidden="true" />
-          </button>
-        ) : (
-          <Link
-            href="/auth"
-            title="Đăng nhập"
-            aria-label="Đăng nhập"
-            className="hidden size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:border-violet-400 hover:bg-violet-50 hover:text-[#7C3AED] lg:flex"
-          >
-            <LogIn className="size-4" aria-hidden="true" />
-          </Link>
+            <div className="flex items-center gap-3 border-b border-slate-200 bg-slate-50/70 px-4 py-3">
+              <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-slate-800 bg-gradient-to-br from-violet-500 to-[#7C3AED] text-xs font-black text-white">
+                {profile?.photoURL ? (
+                  <img src={profile.photoURL} alt={finalDisplayName} className="size-full object-cover" />
+                ) : (
+                  finalInitials
+                )}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-slate-900">{finalDisplayName}</p>
+                <p className="truncate text-xs text-slate-500">
+                  {profile?.email || user?.email || finalSubtitle}
+                </p>
+              </div>
+            </div>
+
+            <div className="border-b border-slate-200 py-1.5">
+              <Link
+                href="/settings"
+                role="menuitem"
+                onClick={() => setShowProfileMenu(false)}
+                className="flex items-center gap-2.5 px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:bg-violet-50 hover:text-[#6D28D9]"
+              >
+                <Settings className="size-4 text-slate-500" strokeWidth={1.75} aria-hidden="true" />
+                <span>Cài đặt</span>
+              </Link>
+            </div>
+
+            <div className="px-4 py-2.5 text-[11px] text-slate-500">
+              <p>HANGO · Học tiếng Hàn &amp; TOPIK</p>
+            </div>
+
+            <div className="border-t border-slate-200 py-1.5">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setShowProfileMenu(false)
+                  void handleLogout()
+                }}
+                className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-50"
+              >
+                <LogOut className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          </div>
         )}
+
+        <div className="flex items-center justify-center gap-2 rounded-2xl border-[1.5px] border-slate-800 bg-slate-50 p-2 shadow-[0_2px_0_rgba(15,23,42,0.06)] lg:justify-between lg:p-2.5">
+          {isAuthenticated ? (
+            <button
+              type="button"
+              onClick={() => setShowProfileMenu((v) => !v)}
+              aria-expanded={showProfileMenu}
+              aria-haspopup="menu"
+              title="Mở menu tài khoản"
+              className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border-[1.5px] border-slate-800 bg-gradient-to-br from-violet-500 to-[#7C3AED] text-xs font-black text-white shadow-sm">
+                {profile?.photoURL ? (
+                  <img src={profile.photoURL} alt={finalDisplayName} className="size-full object-cover" />
+                ) : (
+                  finalInitials
+                )}
+              </span>
+              <span className="hidden min-w-0 lg:block">
+                <span className="block truncate text-sm font-bold leading-tight text-slate-900">
+                  {finalDisplayName}
+                </span>
+                <span className="mt-0.5 block truncate text-[11px] font-semibold text-slate-500">
+                  {profile?.email || user?.email || finalSubtitle}
+                </span>
+              </span>
+            </button>
+          ) : (
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border-[1.5px] border-slate-800 bg-gradient-to-br from-violet-500 to-[#7C3AED] text-xs font-black text-white shadow-sm">
+                {finalInitials}
+              </span>
+              <span className="hidden min-w-0 lg:block">
+                <span className="block truncate text-sm font-bold leading-tight text-slate-900">
+                  {finalDisplayName}
+                </span>
+                <span className="mt-0.5 block truncate text-[11px] font-semibold text-slate-500">
+                  {finalSubtitle}
+                </span>
+              </span>
+            </div>
+          )}
+
+          {isAuthenticated ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Đăng xuất"
+              aria-label="Đăng xuất"
+              className="hidden size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-600 lg:flex"
+            >
+              <LogOut className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          ) : (
+            <Link
+              href="/auth"
+              title="Đăng nhập"
+              aria-label="Đăng nhập"
+              className="hidden size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:border-violet-400 hover:bg-violet-50 hover:text-[#7C3AED] lg:flex"
+            >
+              <LogIn className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
       </div>
     </aside>
   )
@@ -237,6 +422,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-[#EEF5FB]">
       {renderSidebar()}
       <div className="hango-grid-theme flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
+        {isAdmin && !showAdminSidebar && (
+          <div className="mx-3 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400 bg-[#FEF9C3] px-4 py-2 text-xs font-bold text-amber-950 shadow-xs md:mx-8">
+            <span className="flex items-center gap-2">
+              <Eye className="size-4 text-amber-800" />
+              Bạn đang xem giao diện với tư cách Học viên (Chế độ kiểm tra trải nghiệm).
+            </span>
+            <button
+              type="button"
+              onClick={() => switchAdminViewMode('admin')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-900 bg-[#2563EB] px-3 py-1 text-[11px] font-bold text-white hover:bg-blue-600"
+            >
+              <ShieldCheck className="size-3.5" />
+              Quay lại Quản trị →
+            </button>
+          </div>
+        )}
         {lockedMessage && (
           <div
             role="alert"
@@ -257,7 +458,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={href}
               onClick={() => {
                 const qIndex = href.indexOf('?')
-                setCurrentSearch(qIndex >= 0 ? href.slice(qIndex) : '')
+                const nextSearch = qIndex >= 0 ? href.slice(qIndex) : ''
+                setCurrentSearch(nextSearch)
+                if (href.startsWith('/admin') && typeof window !== 'undefined') {
+                  const tab = new URLSearchParams(nextSearch).get('tab') || 'overview'
+                  window.dispatchEvent(new CustomEvent('hango-admin-tab-change', { detail: tab }))
+                }
               }}
               aria-label={label}
               className={cn(

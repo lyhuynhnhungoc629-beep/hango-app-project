@@ -518,9 +518,16 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
       {/* THANH CHỌN CHỦ ĐỀ & CÂU LUYỆN NÓI */}
       <section className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
-          <div className="flex items-center gap-2">
-            <BookOpen className="size-4 text-[#7C3AED]" />
-            <span className="text-sm font-black text-slate-900">Danh sách câu luyện phát âm</span>
+          <div className="flex items-center gap-3">
+            <img
+              src="/images/mascot/hango-speaking.png"
+              alt="AI 회화 HANGO"
+              className="h-20 w-auto shrink-0 object-contain drop-shadow-sm"
+            />
+            <div>
+              <span className="text-base font-black text-slate-900">Danh sách câu luyện phát âm</span>
+              <p className="text-xs text-slate-500">Bấm micro để thu âm và nhận chấm điểm phát âm từng âm tiết.</p>
+            </div>
           </div>
 
           {/* Phân loại theo chủ đề */}

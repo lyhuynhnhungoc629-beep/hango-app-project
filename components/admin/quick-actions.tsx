@@ -81,39 +81,41 @@ export function QuickActions({ topLearners, recentActivities }: QuickActionsProp
   }
 
   return (
-    <div className="grid content-start gap-6 md:grid-cols-2 2xl:grid-cols-1">
+    <div className="grid content-start gap-5 md:grid-cols-2 2xl:grid-cols-1">
       {/* Bảng xếp hạng Học viên có tiến độ nổi bật thực tế */}
-      <section aria-labelledby="top-learners-title" className="rounded-2xl border border-border bg-card p-5">
-        <h2 id="top-learners-title" className="flex items-center gap-2 font-semibold">
-          <Trophy className="size-4 text-amber-400" aria-hidden="true" />
+      <section aria-labelledby="top-learners-title" className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
+        <h2 id="top-learners-title" className="flex items-center gap-2 text-base font-bold text-slate-900">
+          <span className="flex size-7 items-center justify-center rounded-lg border-[1.5px] border-slate-800 bg-slate-100 text-slate-800">
+            <Trophy className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          </span>
           Học viên có tiến độ nổi bật
         </h2>
         {topLearners.length === 0 ? (
-          <p className="mt-3 text-xs text-muted-foreground">
+          <p className="mt-3 text-xs leading-relaxed text-slate-500">
             Chưa có học viên nào tích lũy XP. Khi học viên ôn từ vựng SRS, học Pomodoro, luyện viết hoặc làm đề TOPIK, bảng xếp hạng sẽ tự động cập nhật.
           </p>
         ) : (
-          <ol className="mt-4 flex flex-col gap-3">
+          <ol className="mt-4 flex flex-col gap-2.5">
             {topLearners.map((learner, index) => (
               <li
                 key={learner.uid}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs"
+                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs transition-colors hover:bg-slate-50"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/20 font-bold text-violet-300">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-violet-200 bg-violet-50 font-bold text-[#6D28D9]">
                     #{index + 1}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-foreground">{learner.displayName}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">
+                    <p className="truncate font-semibold text-slate-900">{learner.displayName}</p>
+                    <p className="truncate text-[11px] text-slate-500">
                       {learner.totalStudyMinutes} phút · {learner.learnedVocabCount} từ vựng
                     </p>
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="font-bold text-emerald-400">{learner.xp.toLocaleString('vi-VN')} XP</p>
-                  <p className="flex items-center justify-end gap-0.5 text-[11px] text-orange-300">
-                    <Flame className="size-3" /> {learner.streak} ngày
+                  <p className="font-bold text-emerald-700">{learner.xp.toLocaleString('vi-VN')} XP</p>
+                  <p className="flex items-center justify-end gap-1 text-[11px] text-slate-500">
+                    <Flame className="size-3 text-amber-600" strokeWidth={1.75} /> {learner.streak} ngày
                   </p>
                 </div>
               </li>
@@ -122,9 +124,11 @@ export function QuickActions({ topLearners, recentActivities }: QuickActionsProp
         )}
       </section>
 
-      <section aria-labelledby="import-title" className="rounded-2xl border border-border bg-card p-5">
-        <h2 id="import-title" className="flex items-center gap-2 font-semibold">
-          <Upload className="size-4 text-violet-400" aria-hidden="true" />
+      <section aria-labelledby="import-title" className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
+        <h2 id="import-title" className="flex items-center gap-2 text-base font-bold text-slate-900">
+          <span className="flex size-7 items-center justify-center rounded-lg border-[1.5px] border-slate-800 bg-slate-100 text-slate-800">
+            <Upload className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          </span>
           Import & Thêm từ vựng (API /api/vocabularies)
         </h2>
         <button
@@ -143,14 +147,16 @@ export function QuickActions({ topLearners, recentActivities }: QuickActionsProp
           }}
           className={cn(
             'mt-4 flex w-full flex-col items-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors',
-            dragging ? 'border-primary bg-primary/10' : 'border-white/15 hover:border-primary/50',
+            dragging
+              ? 'border-[#7C3AED] bg-violet-50'
+              : 'border-slate-200 bg-slate-50/50 hover:border-[#7C3AED]/50 hover:bg-violet-50/40',
           )}
         >
-          <span className="flex size-10 items-center justify-center rounded-full bg-primary/15">
-            <Upload className="size-5 text-violet-400" aria-hidden="true" />
+          <span className="flex size-10 items-center justify-center rounded-full border border-violet-200 bg-violet-50 text-[#6D28D9]">
+            <Upload className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <span className="mt-2.5 text-sm font-medium">{fileName ?? 'Kéo thả file vào đây'}</span>
-          <span className="mt-1 text-xs text-muted-foreground">hoặc bấm để chọn · CSV, XLSX (tối đa 10MB)</span>
+          <span className="mt-2.5 text-sm font-semibold text-slate-800">{fileName ?? 'Kéo thả file vào đây'}</span>
+          <span className="mt-1 text-xs text-slate-500">hoặc bấm để chọn · CSV, XLSX (tối đa 10MB)</span>
         </button>
         <input
           ref={inputRef}
@@ -165,58 +171,58 @@ export function QuickActions({ topLearners, recentActivities }: QuickActionsProp
           <button
             type="button"
             onClick={() => setShowAddForm((s) => !s)}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/15 text-xs font-semibold text-violet-200 hover:bg-primary hover:text-white"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-slate-800 bg-[#7C3AED] text-xs font-bold text-white shadow-[0_2px_0_rgba(15,23,42,0.12)] transition-colors hover:bg-[#6D28D9]"
           >
-            <Plus className="size-4" aria-hidden="true" />
+            <Plus className="size-4" strokeWidth={1.75} aria-hidden="true" />
             Thêm từ vựng mới vào hệ thống
           </button>
         </div>
 
         {statusMsg && (
-          <p className="mt-3 flex items-center gap-1.5 rounded-xl bg-emerald-500/10 p-2.5 text-xs text-emerald-300">
-            <CheckCircle2 className="size-4 shrink-0" />
+          <p className="mt-3 flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-medium text-emerald-800">
+            <CheckCircle2 className="size-4 shrink-0" strokeWidth={1.75} />
             {statusMsg}
           </p>
         )}
 
         {showAddForm && (
-          <form onSubmit={handleAddVocab} className="mt-4 flex flex-col gap-2.5 rounded-xl border border-border bg-background p-4">
-            <p className="text-xs font-semibold text-violet-300">Thêm từ vựng mới</p>
+          <form onSubmit={handleAddVocab} className="mt-4 flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <p className="text-xs font-bold text-slate-800">Thêm từ vựng mới</p>
             <input
               required
               value={ko}
               onChange={(e) => setKo(e.target.value)}
               placeholder="Từ tiếng Hàn (VD: 도서관)"
-              className="h-9 rounded-lg border border-white/10 bg-field px-3 text-xs"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:outline-none"
             />
             <input
               value={roman}
               onChange={(e) => setRoman(e.target.value)}
               placeholder="Phiên âm (VD: do-seo-gwan)"
-              className="h-9 rounded-lg border border-white/10 bg-field px-3 text-xs"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:outline-none"
             />
             <input
               required
               value={meaning}
               onChange={(e) => setMeaning(e.target.value)}
               placeholder="Nghĩa tiếng Việt (VD: Thư viện)"
-              className="h-9 rounded-lg border border-white/10 bg-field px-3 text-xs"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:outline-none"
             />
             <input
               value={exKo}
               onChange={(e) => setExKo(e.target.value)}
               placeholder="Câu ví dụ tiếng Hàn"
-              className="h-9 rounded-lg border border-white/10 bg-field px-3 text-xs"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:outline-none"
             />
             <input
               value={exVi}
               onChange={(e) => setExVi(e.target.value)}
               placeholder="Nghĩa câu ví dụ"
-              className="h-9 rounded-lg border border-white/10 bg-field px-3 text-xs"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#7C3AED] focus:outline-none"
             />
             <button
               type="submit"
-              className="mt-1 h-9 rounded-lg bg-primary text-xs font-semibold text-white hover:bg-primary/90"
+              className="mt-1 h-9 rounded-lg bg-[#7C3AED] text-xs font-semibold text-white transition-colors hover:bg-[#6D28D9]"
             >
               Lưu vào hệ thống (POST /api/vocabularies)
             </button>
@@ -224,24 +230,29 @@ export function QuickActions({ topLearners, recentActivities }: QuickActionsProp
         )}
       </section>
 
-      <section aria-labelledby="activity-title" className="rounded-2xl border border-border bg-card p-5">
-        <h2 id="activity-title" className="flex items-center gap-2 font-semibold">
-          <Activity className="size-4 text-emerald-400" aria-hidden="true" />
+      <section aria-labelledby="activity-title" className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
+        <h2 id="activity-title" className="flex items-center gap-2 text-base font-bold text-slate-900">
+          <span className="flex size-7 items-center justify-center rounded-lg border-[1.5px] border-slate-800 bg-slate-100 text-slate-800">
+            <Activity className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          </span>
           Hoạt động thực tế gần đây
         </h2>
         {recentActivities.length === 0 ? (
-          <p className="mt-3 text-xs text-muted-foreground">Chưa có hoạt động nào được ghi nhận.</p>
+          <p className="mt-3 text-xs text-slate-500">Chưa có hoạt động nào được ghi nhận.</p>
         ) : (
-          <ol className="mt-4 flex flex-col gap-3.5">
+          <ol className="mt-4 flex flex-col gap-3">
             {recentActivities.slice(0, 6).map((act) => (
-              <li key={act.id} className="flex items-start justify-between gap-3 border-b border-border pb-3 last:border-0 last:pb-0">
+              <li
+                key={act.id}
+                className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0"
+              >
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-foreground">
-                    {act.userName}: <span className="font-normal text-violet-200">{act.title}</span>
+                  <p className="text-xs font-semibold text-slate-900">
+                    {act.userName}: <span className="font-medium text-[#6D28D9]">{act.title}</span>
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">{act.detail}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">{act.detail}</p>
                 </div>
-                <span className="shrink-0 text-[10px] text-muted-foreground">{formatDateTime(act.timestamp)}</span>
+                <span className="shrink-0 text-[10px] text-slate-400">{formatDateTime(act.timestamp)}</span>
               </li>
             ))}
           </ol>
