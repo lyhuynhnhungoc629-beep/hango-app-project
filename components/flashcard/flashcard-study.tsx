@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
   Activity,
@@ -33,6 +33,7 @@ import {
   ShoppingBag,
   Sparkles,
   Sun,
+  Swords,
   TreePine,
   Users,
   Utensils,
@@ -40,11 +41,13 @@ import {
   X,
 } from 'lucide-react'
 import { FlashcardAdminView } from '@/components/flashcard/flashcard-admin-view'
+import { HangulSlashGame } from '@/components/flashcard/hangul-slash-game'
 import {
   getTopicIllustrationTheme,
   getVocabVisualInfo,
 } from '@/components/flashcard/flashcard-visuals'
 import { AppShell } from '@/components/hango/app-shell'
+import type { SlashWordItem } from '@/hooks/use-hangul-slash-engine'
 import { useAuth } from '@/lib/auth-context'
 import { INITIAL_VOCABULARIES, type VocabularyItem } from '@/lib/backend/vocabulary-data'
 import {
@@ -63,7 +66,7 @@ const LEVELS = [
   'TOPIK II - Cấp 3',
 ] as const
 
-type StudentViewMode = 'library' | 'topic-detail' | 'study'
+type StudentViewMode = 'library' | 'topic-detail' | 'study' | 'slash-game'
 type WordSrsFilter = 'all' | 'unlearned' | 'learned' | 'due'
 
 interface StudentTopicOption {
@@ -164,14 +167,30 @@ function renderTopicIcon(iconName: string, className = 'size-5') {
   }
 }
 
-function getLocalDateStr(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+function getLocalDateStr(date: Date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+function toLocalDateStr(iso?: string | null): string | null {
+  if (!iso) return null
+  const parsed = new Date(iso)
+  if (Number.isNaN(parsed.getTime())) return iso.slice(0, 10)
+  return getLocalDateStr(parsed)
 }
 
 function isSrsDueToday(state?: SrsState): boolean {
-  if (!state?.NgayOnTiepTheo) return false
-  return state.NgayOnTiepTheo.slice(0, 10) <= getLocalDateStr()
+  const nextLocal = toLocalDateStr(state?.NgayOnTiepTheo)
+  if (!nextLocal) return false
+  return nextLocal <= getLocalDateStr()
+}
+
+function isWordMastered(state?: SrsState): boolean {
+  return Boolean(state && state.MucDoNho === 'remember')
+}
+
+function isWordMasteredToday(state?: SrsState): boolean {
+  if (!isWordMastered(state)) return false
+  return toLocalDateStr(state?.NgayOnGanNhat) === getLocalDateStr()
 }
 
 function buildDefaultStudentTopics(vocabList: VocabularyItem[]): StudentTopicOption[] {
@@ -612,6 +631,108 @@ export function FlashcardStudy() {
       // ignore network error
     }
   }
+
+  // Đánh dấu / gỡ trạng thái "Đã thuộc" trực tiếp trên thẻ từ vựng trong bộ thẻ
+  const handleToggleMastered = useCallback(
+    async (word: ExtendedVocabularyItem) => {
+      const prevSrs = srsMap[word.id]
+      const currentlyMastered = isWordMastered(prevSrs)
+      const nextRating: SrsRating = currentlyMastered ? 'forgot' : 'remember'
+      const newState = calculateSrsSchedule(word.id, nextRating, prevSrs)
+      // Nếu vừa gỡ "Đã thuộc", đặt ngày ôn tiếp theo là hôm nay để xuất hiện ngay trong mục Cần ôn
+      if (currentlyMastered) {
+        newState.NgayOnTiepTheo = new Date().toISOString()
+        newState.NgayOnTiepTheoHienThi = 'Hôm nay'
+      }
+      const nextMap = { ...srsMap, [word.id]: newState }
+      setSrsMap(nextMap)
+
+      try {
+        localStorage.setItem(srsStorageKey, JSON.stringify(nextMap))
+      } catch {
+        // ignore
+      }
+
+      try {
+        await fetch('/api/srs/review', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            vocabId: word.id,
+            wordKo: word.ko,
+            meaning: word.meaning,
+            rating: nextRating,
+            uid: profile?.uid || user?.uid || null,
+            previous: prevSrs,
+          }),
+        })
+        void refreshProfile()
+      } catch {
+        // ignore
+      }
+    },
+    [profile?.uid, refreshProfile, srsMap, srsStorageKey, token, user?.uid],
+  )
+
+  // Đồng bộ ngược 2 chiều (Two-way Sync): gỡ trạng thái "Đã thuộc" cho các từ chém sai / bỏ lỡ trong Chém Từ Vựng
+  const handleSyncSlashWrongWords = useCallback(
+    (wrongWords: SlashWordItem[]) => {
+      if (wrongWords.length === 0) return
+
+      const prevSnapshot: Record<string, SrsState | undefined> = {}
+      const nowIso = new Date().toISOString()
+
+      setSrsMap((prev) => {
+        const next = { ...prev }
+        for (const w of wrongWords) {
+          prevSnapshot[w.id] = prev[w.id]
+          const updated = calculateSrsSchedule(w.id, 'forgot', prev[w.id])
+          updated.NgayOnTiepTheo = nowIso
+          updated.NgayOnTiepTheoHienThi = 'Hôm nay'
+          next[w.id] = updated
+        }
+        try {
+          localStorage.setItem(srsStorageKey, JSON.stringify(next))
+        } catch {
+          // ignore
+        }
+        return next
+      })
+
+      // Đồng bộ nền về Backend /api/srs/review cho từng từ sai
+      void Promise.all(
+        wrongWords.map((w) =>
+          fetch('/api/srs/review', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({
+              vocabId: w.id,
+              wordKo: w.ko,
+              meaning: w.meaning,
+              rating: 'forgot',
+              uid: profile?.uid || user?.uid || null,
+              previous: prevSnapshot[w.id],
+            }),
+          }).catch(() => undefined),
+        ),
+      ).then(() => {
+        void refreshProfile()
+      })
+    },
+    [profile?.uid, refreshProfile, srsStorageKey, token, user?.uid],
+  )
+
+  // Danh sách từ đã tick "Đã thuộc" TRONG NGÀY HÔM NAY (luật mở khóa Chém Từ Vựng: tối thiểu 4 từ, chơi tối đa 15 từ)
+  const masteredTodayWordsInTopic = useMemo(
+    () => wordsInSelectedTopic.filter((w) => isWordMasteredToday(srsMap[w.id])),
+    [wordsInSelectedTopic, srsMap],
+  )
 
   const totalLearnedAllTopics = useMemo(
     () => allStudentVocab.filter((v) => Boolean(srsMap[v.id])).length,
@@ -1094,15 +1215,61 @@ export function FlashcardStudy() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={studyDeck.length === 0}
-                      onClick={() => handleStartStudy()}
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-5 text-xs font-bold text-white shadow-sm shadow-violet-500/25 transition hover:bg-violet-600 disabled:opacity-50"
-                    >
-                      <Play className="size-4 fill-current" aria-hidden="true" />
-                      <span>Bắt đầu học Flashcard ({studyDeck.length} từ)</span>
-                    </button>
+                    <div className="flex flex-col items-stretch gap-2 sm:items-end">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          disabled={studyDeck.length === 0}
+                          onClick={() => handleStartStudy()}
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-5 text-xs font-bold text-white shadow-sm shadow-violet-500/25 transition hover:bg-violet-600 disabled:opacity-50"
+                        >
+                          <Play className="size-4 fill-current" aria-hidden="true" />
+                          <span>Bắt đầu học Flashcard ({studyDeck.length} từ)</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={masteredTodayWordsInTopic.length < 4}
+                          onClick={() => setViewMode('slash-game')}
+                          title={
+                            masteredTodayWordsInTopic.length < 4
+                              ? "Cần đánh dấu 'Đã thuộc' ít nhất 4 từ trong ngày hôm nay để mở khóa trò chơi (4–15 từ/ván)"
+                              : `Mở mini-game Chém Từ Vựng với ${Math.min(15, masteredTodayWordsInTopic.length)} từ đã thuộc hôm nay`
+                          }
+                          className={cn(
+                            'inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-xs font-extrabold transition',
+                            masteredTodayWordsInTopic.length >= 4
+                              ? 'bg-gradient-to-r from-[#7C3AED] to-fuchsia-600 text-white shadow-sm shadow-fuchsia-500/25 hover:brightness-110'
+                              : 'cursor-not-allowed border border-slate-300 bg-slate-100 text-slate-400',
+                          )}
+                        >
+                          <Swords className="size-4" aria-hidden="true" />
+                          <span>Chém từ vựng</span>
+                          <span
+                            className={cn(
+                              'rounded-full px-2 py-0.5 text-[10px] font-black',
+                              masteredTodayWordsInTopic.length >= 4
+                                ? 'bg-white/20 text-white'
+                                : 'bg-slate-200 text-slate-500',
+                            )}
+                          >
+                            {masteredTodayWordsInTopic.length >= 4
+                              ? `${Math.min(15, masteredTodayWordsInTopic.length)}/15`
+                              : `${masteredTodayWordsInTopic.length}/4`}
+                          </span>
+                        </button>
+                      </div>
+
+                      {masteredTodayWordsInTopic.length < 4 ? (
+                        <p className="text-[11px] font-medium text-amber-600">
+                          Cần đánh dấu &ldquo;Đã thuộc&rdquo; ít nhất 4 từ <strong>trong ngày hôm nay</strong> để mở khóa ({masteredTodayWordsInTopic.length}/4 · 4–15 từ/ván)
+                        </p>
+                      ) : (
+                        <p className="text-[11px] font-semibold text-emerald-600">
+                          Đã mở khóa: {masteredTodayWordsInTopic.length} từ thuộc hôm nay (ván chơi lấy {Math.min(15, masteredTodayWordsInTopic.length)} từ, khung 4–15 từ)
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </section>
               )
@@ -1302,24 +1469,33 @@ export function FlashcardStudy() {
                           )}
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
-                          {itemSrs ? (
-                            <span
-                              className={cn(
-                                'inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold',
-                                due
-                                  ? 'bg-amber-500/15 text-amber-300'
-                                  : 'bg-emerald-500/15 text-emerald-300',
-                              )}
-                            >
-                              <CalendarClock className="size-3.5" />
-                              Ôn tiếp: {itemSrs.NgayOnTiepTheoHienThi}
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleMastered(item)}
+                            title={
+                              isWordMastered(itemSrs)
+                                ? 'Bấm để gỡ trạng thái Đã thuộc'
+                                : 'Đánh dấu Đã thuộc (dùng để mở khóa Chém từ vựng)'
+                            }
+                            className={cn(
+                              'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition',
+                              isWordMastered(itemSrs)
+                                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/25'
+                                : due
+                                  ? 'border-amber-400/50 bg-amber-500/15 text-amber-600 hover:border-emerald-400 hover:text-emerald-600'
+                                  : 'border-slate-300/80 bg-background text-muted-foreground hover:border-violet-400 hover:text-[#7C3AED]',
+                            )}
+                          >
+                            <CheckCircle2 className="size-3.5" />
+                            <span>
+                              {isWordMastered(itemSrs)
+                                ? 'Đã thuộc'
+                                : due
+                                  ? 'Cần ôn tập'
+                                  : 'Đánh dấu thuộc'}
                             </span>
-                          ) : (
-                            <span className="rounded-lg bg-white/5 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                              Chưa học SRS
-                            </span>
-                          )}
+                          </button>
 
                           <div className="flex items-center gap-1.5">
                             <button
@@ -1382,6 +1558,21 @@ export function FlashcardStudy() {
               </>
             )}
           </>
+        )}
+
+        {/* =====================================================================
+            MÀN HÌNH 2.5: MINI-GAME CHÉM TỪ VỰNG (HANGUL SLASH)
+           ===================================================================== */}
+        {viewMode === 'slash-game' && selectedTopic && (
+          <HangulSlashGame
+            topicTitle={selectedTopic.topicNameVi}
+            topicTitleKo={selectedTopic.topicNameKo}
+            masteredWords={masteredTodayWordsInTopic}
+            allDeckWords={wordsInSelectedTopic}
+            fallbackDistractorPool={allStudentVocab}
+            onSyncWrongWords={handleSyncSlashWrongWords}
+            onBackToFlashcard={() => setViewMode('topic-detail')}
+          />
         )}
 
         {/* =====================================================================
