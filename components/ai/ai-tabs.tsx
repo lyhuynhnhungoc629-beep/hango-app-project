@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { MessageSquare, Mic, PenTool } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { RoleplayChat } from './roleplay-chat'
@@ -9,12 +10,41 @@ import { HandwritingPractice } from './handwriting-practice'
 
 export type AiTab = 'chat' | 'pronounce' | 'handwriting'
 
-export function AiTabs({ initialTab, initialWord }: { initialTab: AiTab; initialWord?: string }) {
+export function AiTabs({
+  initialTab,
+  initialWord,
+  initialChars,
+  lessonTitle,
+}: {
+  initialTab: AiTab
+  initialWord?: string
+  initialChars?: string
+  lessonTitle?: string
+}) {
+  const router = useRouter()
+  const searchParams = useSearchParams()
   const [tab, setTab] = useState<AiTab>(initialTab)
 
   useEffect(() => {
-    setTab(initialTab)
-  }, [initialTab])
+    const qTab = searchParams.get('tab')
+    if (qTab === 'pronounce' || qTab === 'handwriting' || qTab === 'chat') {
+      setTab(qTab)
+    } else if (!qTab) {
+      setTab(initialTab)
+    }
+  }, [searchParams, initialTab])
+
+  const handleSelectTab = (nextTab: AiTab) => {
+    setTab(nextTab)
+    const params = new URLSearchParams(searchParams.toString())
+    if (nextTab === 'chat') {
+      params.delete('tab')
+    } else {
+      params.set('tab', nextTab)
+    }
+    const qs = params.toString()
+    router.replace(qs ? `/ai?${qs}` : '/ai', { scroll: false })
+  }
 
   const tabs = [
     { id: 'chat' as const, label: 'Hội thoại tình huống', icon: MessageSquare },
@@ -37,7 +67,7 @@ export function AiTabs({ initialTab, initialWord }: { initialTab: AiTab; initial
             id={`tab-${id}`}
             aria-selected={tab === id}
             aria-controls={`panel-${id}`}
-            onClick={() => setTab(id)}
+            onClick={() => handleSelectTab(id)}
             className={cn(
               'flex h-10 items-center gap-2 rounded-xl px-4 text-xs font-bold transition-all md:text-sm',
               tab === id
@@ -53,7 +83,13 @@ export function AiTabs({ initialTab, initialWord }: { initialTab: AiTab; initial
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === 'chat' && <RoleplayChat />}
         {tab === 'pronounce' && <PronunciationPractice initialWord={initialWord} />}
-        {tab === 'handwriting' && <HandwritingPractice initialWord={initialWord} />}
+        {tab === 'handwriting' && (
+          <HandwritingPractice
+            initialWord={initialWord}
+            initialChars={initialChars}
+            lessonTitle={lessonTitle}
+          />
+        )}
       </div>
     </>
   )

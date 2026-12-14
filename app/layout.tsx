@@ -2,6 +2,9 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Nunito } from 'next/font/google'
 import { AuthProvider } from '@/lib/auth-context'
+import { PomodoroProvider } from '@/lib/pomodoro-context'
+import { FloatingPomodoroBar } from '@/components/study-room/floating-pomodoro-bar'
+import { AiSsemChatBox } from '@/components/ai-ssem/AiSsemChatBox'
 import './globals.css'
 
 const nunito = Nunito({
@@ -26,8 +29,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#0F0F1A',
+  colorScheme: 'light',
+  themeColor: '#EEF5FB',
 }
 
 export default function RootLayout({
@@ -46,7 +49,13 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <PomodoroProvider>
+            {children}
+            <FloatingPomodoroBar />
+            <AiSsemChatBox />
+          </PomodoroProvider>
+        </AuthProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

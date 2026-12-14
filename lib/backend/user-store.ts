@@ -211,7 +211,7 @@ function loadStore(): PersistentStoreData {
     saveStore(data)
   } else {
     let mutated = false
-    if (existingRoot.displayName !== 'Quản trị viên') {
+    if (!existingRoot.displayName?.trim()) {
       existingRoot.displayName = 'Quản trị viên'
       mutated = true
     }
@@ -219,7 +219,7 @@ function loadStore(): PersistentStoreData {
       existingRoot.email = ROOT_ADMIN_EMAIL
       mutated = true
     }
-    if (!verifyPassword(ROOT_ADMIN_DEFAULT_PASSWORD, existingRoot.passwordHash || '')) {
+    if (!existingRoot.passwordHash) {
       existingRoot.passwordHash = hashPassword(ROOT_ADMIN_DEFAULT_PASSWORD)
       mutated = true
     }
@@ -943,6 +943,45 @@ export function recordUserHandwritingAttempt(
   return { user, progress: store.progress[uid] }
 }
 
+export function recordUserPronunciationAttempt(
+  uid: string,
+  payload: { sentence: string; score: number },
+): { user: UserAccountRecord; xpEarned: number } | null {
+  const store = loadStore()
+  const user = store.users[uid]
+  if (!user) return null
+  if (!store.progress[uid]) {
+    store.progress[uid] = createEmptyProgress(uid)
+  }
+
+  const now = new Date().toISOString()
+  const todayStr = now.slice(0, 10)
+  const xpEarned = payload.score >= 80 ? 10 : 5
+
+  user.xp += xpEarned
+  user.level = calculateLevelFromXp(user.xp)
+  const streakInfo = calculateStreak(user.streak, user.lastStudyDate)
+  user.streak = streakInfo.ChuoiStreak
+  user.lastStudyDate = streakInfo.todayKey || todayStr
+  user.totalStudyMinutes += 1
+  user.updatedAt = now
+
+  store.progress[uid].studyHistory.unshift({
+    id: `pron_${Date.now()}`,
+    type: 'srs',
+    title: `Luyện phát âm: ${payload.sentence.slice(0, 30)}`,
+    detail: `Đạt ${payload.score}/100 điểm phát âm`,
+    xpEarned,
+    timestamp: now,
+  })
+  store.progress[uid].studyHistory = store.progress[uid].studyHistory.slice(0, 50)
+
+  store.users[uid] = user
+  saveStore(store)
+  void syncDocToFirestoreWithTimeout('users', uid, toPublicUserProfile(user))
+  return { user, xpEarned }
+}
+
 /**
  * Ghi nhận kết quả bài thi thử TOPIK vào tiến độ thực tế của tài khoản
  */
@@ -951,6 +990,8 @@ export function recordUserTopikResult(
   exam: {
     examId: string
     examTitle: string
+    level?: string
+    maxScore?: number
     correctCount: number
     totalQuestions: number
     durationSeconds: number
@@ -966,9 +1007,28 @@ export function recordUserTopikResult(
 
   const now = new Date().toISOString()
   const todayStr = now.slice(0, 10)
-  const maxScore = 200
+  const isTopikII =
+    exam.level === 'TOPIK II' ||
+    exam.maxScore === 300 ||
+    exam.examId.toLowerCase().includes('topik-2') ||
+    exam.examTitle.toUpperCase().includes('TOPIK II')
+  const maxScore = isTopikII ? 300 : 200
   const score = Math.round((exam.correctCount / Math.max(1, exam.totalQuestions)) * maxScore)
-  const levelAchieved = score >= 140 ? 'TOPIK I - Cấp 2' : score >= 80 ? 'TOPIK I - Cấp 1' : 'Chưa đạt cấp'
+  const levelAchieved = isTopikII
+    ? score >= 230
+      ? 'TOPIK II - Cấp 6'
+      : score >= 190
+        ? 'TOPIK II - Cấp 5'
+        : score >= 150
+          ? 'TOPIK II - Cấp 4'
+          : score >= 120
+            ? 'TOPIK II - Cấp 3'
+            : 'Chưa đạt cấp'
+    : score >= 140
+      ? 'TOPIK I - Cấp 2'
+      : score >= 80
+        ? 'TOPIK I - Cấp 1'
+        : 'Chưa đạt cấp'
 
   const resultItem: TopikExamResultItem = {
     examId: exam.examId,
@@ -1055,7 +1115,12 @@ export function getAdminDashboardData() {
   recentSystemActivities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
 
   const topLearners = [...allUsers]
-    .filter((u) => u.xp > 0 || u.totalStudyMinutes > 0 || u.learnedVocabCount > 0)
+    .filter(
+      (u) =>
+        u.role !== 'admin' &&
+        !u.isRootAdmin &&
+        (u.xp > 0 || u.totalStudyMinutes > 0 || u.learnedVocabCount > 0),
+    )
     .sort((a, b) => b.xp - a.xp || b.totalStudyMinutes - a.totalStudyMinutes)
     .slice(0, 5)
     .map(toPublicUserProfile)

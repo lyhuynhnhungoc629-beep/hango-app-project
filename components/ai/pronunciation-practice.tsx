@@ -14,6 +14,7 @@ import {
   Sparkles,
   BookOpen,
 } from 'lucide-react'
+import { useAuth } from '@/lib/auth-context'
 import { cn } from '@/lib/utils'
 
 type Status = 'good' | 'warn' | 'bad'
@@ -29,80 +30,38 @@ export interface PracticeSentence {
   roman: string
   meaning: string
   syllables: string[]
-  category: 'Chào hỏi' | 'Đời sống' | 'Ăn uống' | 'Mua sắm' | 'Học tập'
-  level: 'Nhập môn' | 'TOPIK I - Cấp 1' | 'TOPIK I - Cấp 2'
+  category: 'Chào hỏi' | 'Đời sống' | 'Ăn uống' | 'Mua sắm' | 'Học tập' | 'Di chuyển' | 'Sức khỏe'
+  level: 'Nhập môn' | 'TOPIK I - Cấp 1' | 'TOPIK I - Cấp 2' | 'TOPIK II - Trung cấp'
 }
 
 const PRESET_SENTENCES: PracticeSentence[] = [
-  {
-    id: 's-1',
-    sentence: '오늘 날씨가 좋네요',
-    roman: 'o neul nal ssi ga jo ne yo',
-    meaning: 'Hôm nay thời tiết đẹp nhỉ',
-    syllables: ['오늘', '날씨', '가', '좋', '네', '요'],
-    category: 'Đời sống',
-    level: 'TOPIK I - Cấp 1',
-  },
-  {
-    id: 's-2',
-    sentence: '안녕하세요. 만나서 반가워요.',
-    roman: 'an nyeong ha se yo. man na seo ban ga wo yo',
-    meaning: 'Xin chào. Rất vui được gặp bạn.',
-    syllables: ['안녕', '하세요', '만나서', '반가', '워요'],
-    category: 'Chào hỏi',
-    level: 'Nhập môn',
-  },
-  {
-    id: 's-3',
-    sentence: '감사합니다. 좋은 하루 되세요.',
-    roman: 'gam sa ham ni da. jo eun ha ru doe se yo',
-    meaning: 'Cảm ơn. Chúc bạn một ngày tốt lành.',
-    syllables: ['감사', '합니다', '좋은', '하루', '되세요'],
-    category: 'Chào hỏi',
-    level: 'TOPIK I - Cấp 1',
-  },
-  {
-    id: 's-4',
-    sentence: '비빔밥 하나, 불고기 하나 주세요.',
-    roman: 'bi bim bap ha na, bul go gi ha na ju se yo',
-    meaning: 'Cho tôi một cơm trộn và một thịt nướng.',
-    syllables: ['비빔밥', '하나', '불고기', '하나', '주세요'],
-    category: 'Ăn uống',
-    level: 'TOPIK I - Cấp 1',
-  },
-  {
-    id: 's-5',
-    sentence: '이거 얼마예요? 조금만 깎아 주세요.',
-    roman: 'i geo eol ma ye yo? jo geum man kka kka ju se yo',
-    meaning: 'Cái này bao nhiêu tiền? Bớt cho tôi một chút nhé.',
-    syllables: ['이거', '얼마', '예요', '조금만', '깎아', '주세요'],
-    category: 'Mua sắm',
-    level: 'TOPIK I - Cấp 1',
-  },
-  {
-    id: 's-6',
-    sentence: '한국어를 열심히 공부해요.',
-    roman: 'han gu geo reul yeol sim hi gong bu hae yo',
-    meaning: 'Tôi chăm chỉ học tiếng Hàn.',
-    syllables: ['한국어', '를', '열심히', '공부', '해요'],
-    category: 'Học tập',
-    level: 'TOPIK I - Cấp 1',
-  },
-  {
-    id: 's-7',
-    sentence: '지금 몇 시예요? 약속에 늦었어요.',
-    roman: 'ji geum myeot si ye yo? yak sok e neu jeo sseo yo',
-    meaning: 'Bây giờ là mấy giờ? Tôi bị muộn hẹn rồi.',
-    syllables: ['지금', '몇 시', '예요', '약속에', '늦었', '어요'],
-    category: 'Đời sống',
-    level: 'TOPIK I - Cấp 2',
-  },
+  { id: 's-1', sentence: '오늘 날씨가 좋네요', roman: 'o neul nal ssi ga jo ne yo', meaning: 'Hôm nay thời tiết đẹp nhỉ', syllables: ['오늘', '날씨', '가', '좋', '네', '요'], category: 'Đời sống', level: 'TOPIK I - Cấp 1' },
+  { id: 's-2', sentence: '안녕하세요. 만나서 반가워요.', roman: 'an nyeong ha se yo. man na seo ban ga wo yo', meaning: 'Xin chào. Rất vui được gặp bạn.', syllables: ['안녕', '하세요', '만나서', '반가', '워요'], category: 'Chào hỏi', level: 'Nhập môn' },
+  { id: 's-3', sentence: '감사합니다. 좋은 하루 되세요.', roman: 'gam sa ham ni da. jo eun ha ru doe se yo', meaning: 'Cảm ơn. Chúc bạn một ngày tốt lành.', syllables: ['감사', '합니다', '좋은', '하루', '되세요'], category: 'Chào hỏi', level: 'TOPIK I - Cấp 1' },
+  { id: 's-4', sentence: '비빔밥 하나, 불고기 하나 주세요.', roman: 'bi bim bap ha na, bul go gi ha na ju se yo', meaning: 'Cho tôi một cơm trộn và một thịt nướng.', syllables: ['비빔밥', '하나', '불고기', '하나', '주세요'], category: 'Ăn uống', level: 'TOPIK I - Cấp 1' },
+  { id: 's-5', sentence: '이거 얼마예요? 조금만 깎아 주세요.', roman: 'i geo eol ma ye yo? jo geum man kka kka ju se yo', meaning: 'Cái này bao nhiêu tiền? Bớt cho tôi một chút nhé.', syllables: ['이거', '얼마', '예요', '조금만', '깎아', '주세요'], category: 'Mua sắm', level: 'TOPIK I - Cấp 1' },
+  { id: 's-6', sentence: '한국어를 열심히 공부해요.', roman: 'han gu geo reul yeol sim hi gong bu hae yo', meaning: 'Tôi chăm chỉ học tiếng Hàn.', syllables: ['한국어', '를', '열심히', '공부', '해요'], category: 'Học tập', level: 'TOPIK I - Cấp 1' },
+  { id: 's-7', sentence: '지금 몇 시예요? 약속에 늦었어요.', roman: 'ji geum myeot si ye yo? yak sok e neu jeo sseo yo', meaning: 'Bây giờ là mấy giờ? Tôi bị muộn hẹn rồi.', syllables: ['지금', '몇 시', '예요', '약속에', '늦었', '어요'], category: 'Đời sống', level: 'TOPIK I - Cấp 2' },
+  { id: 's-8', sentence: '저는 베트남에서 온 대학생이에요.', roman: 'jeo neun be teu nam e seo on dae hak saeng i e yo', meaning: 'Tôi là sinh viên đại học đến từ Việt Nam.', syllables: ['저는', '베트남', '에서', '온', '대학생', '이에요'], category: 'Chào hỏi', level: 'Nhập môn' },
+  { id: 's-9', sentence: '아이스 아메리카노 한 잔 주세요.', roman: 'a i seu a me ri ka no han jan ju se yo', meaning: 'Cho tôi một ly Americano đá nhé.', syllables: ['아이스', '아메리카노', '한 잔', '주세요'], category: 'Ăn uống', level: 'Nhập môn' },
+  { id: 's-10', sentence: '이 음식은 별로 안 매워서 맛있어요.', roman: 'i eum si geun byeol lo an mae wo seo ma si sseo yo', meaning: 'Món này không cay lắm nên rất ngon.', syllables: ['이', '음식은', '별로', '안', '매워서', '맛있어요'], category: 'Ăn uống', level: 'TOPIK I - Cấp 2' },
+  { id: 's-11', sentence: '이 옷 한번 입어 봐도 괜찮아요?', roman: 'i ot han beon i beo bwa do gwaen cha na yo', meaning: 'Tôi mặc thử chiếc áo này một chút được không?', syllables: ['이 옷', '한번', '입어', '봐도', '괜찮아요'], category: 'Mua sắm', level: 'TOPIK I - Cấp 2' },
+  { id: 's-12', sentence: '더 큰 사이즈나 다른 색깔 있어요?', roman: 'deo keun sa i jeu na da reun saek kkal i sseo yo', meaning: 'Có cỡ lớn hơn hoặc màu khác không ạ?', syllables: ['더 큰', '사이즈나', '다른', '색깔', '있어요'], category: 'Mua sắm', level: 'TOPIK I - Cấp 2' },
+  { id: 's-13', sentence: '실례지만 지하철역이 어디에 있어요?', roman: 'sil lye ji man ji ha cheol yeo gi eo di e i sseo yo', meaning: 'Xin lỗi, ga tàu điện ngầm nằm ở đâu ạ?', syllables: ['실례지만', '지하철역이', '어디에', '있어요'], category: 'Di chuyển', level: 'TOPIK I - Cấp 1' },
+  { id: 's-14', sentence: '여기서 명동까지 버스로 얼마나 걸려요?', roman: 'yeo gi seo myeong dong kka ji beo seu ro eol ma na geol lyeo yo', meaning: 'Từ đây đến Myeongdong đi xe buýt mất bao lâu?', syllables: ['여기서', '명동까지', '버스로', '얼마나', '걸려요'], category: 'Di chuyển', level: 'TOPIK I - Cấp 2' },
+  { id: 's-15', sentence: '체크아웃 후에 짐을 맡길 수 있어요?', roman: 'che keu a ut hu e ji meul mat gil su i sseo yo', meaning: 'Sau khi trả phòng tôi có thể gửi hành lý được không?', syllables: ['체크아웃', '후에', '짐을', '맡길', '수', '있어요'], category: 'Di chuyển', level: 'TOPIK II - Trung cấp' },
+  { id: 's-16', sentence: '어제부터 머리가 아프고 열이 나요.', roman: 'eo je bu teo meo ri ga a peu go yeo ri na yo', meaning: 'Từ hôm qua tôi bị đau đầu và lên cơn sốt.', syllables: ['어제부터', '머리가', '아프고', '열이', '나요'], category: 'Sức khỏe', level: 'TOPIK I - Cấp 1' },
+  { id: 's-17', sentence: '이 약은 하루에 세 번 식후에 드세요.', roman: 'i ya geun ha ru e se beon si ku e deu se yo', meaning: 'Thuốc này bạn uống ngày 3 lần sau bữa ăn nhé.', syllables: ['이 약은', '하루에', '세 번', '식후에', '드세요'], category: 'Sức khỏe', level: 'TOPIK I - Cấp 2' },
+  { id: 's-18', sentence: '매일 25분씩 집중해서 단어를 외워요.', roman: 'mae il i si bo bun ssik jip jung hae seo da neo reul oe wo yo', meaning: 'Mỗi ngày tôi tập trung 25 phút để thuộc từ vựng.', syllables: ['매일', '25분씩', '집중해서', '단어를', '외워요'], category: 'Học tập', level: 'TOPIK I - Cấp 2' },
+  { id: 's-19', sentence: '한국 문화에 관심이 많아서 유학을 준비해요.', roman: 'han guk mun hwa e gwan si mi ma na seo yu ha geul jun bi hae yo', meaning: 'Vì rất thích văn hóa Hàn nên tôi đang chuẩn bị du học.', syllables: ['한국', '문화에', '관심이', '많아서', '유학을', '준비해요'], category: 'Học tập', level: 'TOPIK II - Trung cấp' },
+  { id: 's-20', sentence: '주말에 시간 있으면 같이 영화 보러 갈래요?', roman: 'ju ma re si gan i sseu myeon ga chi yeong hwa bo reo gal lae yo', meaning: 'Cuối tuần rảnh thì đi xem phim cùng nhau nhé?', syllables: ['주말에', '시간', '있으면', '같이', '영화', '보러', '갈래요'], category: 'Đời sống', level: 'TOPIK I - Cấp 2' },
+  { id: 's-21', sentence: '꾸준히 연습하면 한국어 실력이 꼭 늘 거예요.', roman: 'kku jun hi yeon seu pa myeon han gu geo sil lyeo gi kkok neul geo ye yo', meaning: 'Nếu kiên trì luyện tập, trình độ tiếng Hàn chắc chắn sẽ tiến bộ.', syllables: ['꾸준히', '연습하면', '한국어', '실력이', '꼭', '늘', '거예요'], category: 'Học tập', level: 'TOPIK II - Trung cấp' },
 ]
 
 const statusStyle: Record<Status, { cls: string; icon: typeof Check; label: string }> = {
-  good: { cls: 'border-green-500/50 bg-green-500/15 text-green-300 shadow-sm', icon: Check, label: 'Chính xác' },
-  warn: { cls: 'border-amber-500/50 bg-amber-500/15 text-amber-300 shadow-sm', icon: AlertTriangle, label: 'Cần cải thiện' },
-  bad: { cls: 'border-red-500/50 bg-red-500/15 text-red-300 shadow-sm', icon: X, label: 'Chưa đúng' },
+  good: { cls: 'border-emerald-300 bg-emerald-50 text-emerald-800 shadow-xs', icon: Check, label: 'Chính xác' },
+  warn: { cls: 'border-amber-300 bg-amber-50 text-amber-800 shadow-xs', icon: AlertTriangle, label: 'Cần cải thiện' },
+  bad: { cls: 'border-rose-300 bg-rose-50 text-rose-800 shadow-xs', icon: X, label: 'Chưa đúng' },
 }
 
 const R = 54
@@ -128,9 +87,64 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
   })
   const [activeCategory, setActiveCategory] = useState<string>('Tất cả')
 
-  // Câu tùy chỉnh từ người dùng
+  // Câu tùy chỉnh từ người dùng + từ vựng lấy trực tiếp từ buổi học Lộ trình hiện tại
+  const { token, user, profile, refreshProfile } = useAuth()
   const [customWord, setCustomWord] = useState<string>(initialWord || '')
   const [customMode, setCustomMode] = useState<boolean>(Boolean(initialWord))
+  const [sourceMode, setSourceMode] = useState<'preset' | 'lesson'>('preset')
+  const [lessonTitleLabel, setLessonTitleLabel] = useState<string | null>(null)
+  const [lessonSentences, setLessonSentences] = useState<PracticeSentence[]>([])
+  const [xpAwardedMsg, setXpAwardedMsg] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!token) return
+    let cancelled = false
+    void (async () => {
+      try {
+        const contRes = await fetch('/api/learning-progress/continue', {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        const contJson = await contRes.json()
+        const lessonId = contJson?.data?.lessonId
+        if (!contRes.ok || !lessonId || cancelled) return
+
+        const num = contJson.data.lessonNumber ? `Buổi ${contJson.data.lessonNumber}: ` : ''
+        setLessonTitleLabel(`${num}${contJson.data.lessonTitle || ''}`)
+
+        const lesRes = await fetch(`/api/lessons/${lessonId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        const lesJson = await lesRes.json()
+        if (!lesRes.ok || !lesJson.success || cancelled) return
+
+        const vocabs = Array.isArray(lesJson.vocabularies) ? lesJson.vocabularies : []
+        const mapped: PracticeSentence[] = vocabs.slice(0, 9).map(
+          (v: { vocabId?: number; ko: string; roman?: string; vi?: string }, idx: number) => ({
+            id: `lesson-v-${v.vocabId ?? idx}`,
+            sentence: v.ko,
+            roman: v.roman || 'Luyện phát âm theo buổi học',
+            meaning: v.vi || 'Từ vựng buổi học',
+            syllables: parseKoreanSyllables(v.ko),
+            category: 'Học tập',
+            level: 'Nhập môn',
+          }),
+        )
+        if (!cancelled && mapped.length > 0) {
+          setLessonSentences(mapped)
+        }
+      } catch {
+        // ignore
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [token])
+
+  const allAvailableSentences = useMemo(
+    () => (sourceMode === 'lesson' && lessonSentences.length > 0 ? lessonSentences : PRESET_SENTENCES),
+    [sourceMode, lessonSentences],
+  )
 
   const activeSentence: PracticeSentence = useMemo(() => {
     if (customMode && customWord.trim()) {
@@ -145,9 +159,12 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
         level: 'Nhập môn',
       }
     }
-    const found = PRESET_SENTENCES.find((s) => s.id === selectedId)
-    return found || PRESET_SENTENCES[0]
-  }, [selectedId, customMode, customWord])
+    const found =
+      allAvailableSentences.find((s) => s.id === selectedId) ||
+      PRESET_SENTENCES.find((s) => s.id === selectedId) ||
+      lessonSentences.find((s) => s.id === selectedId)
+    return found || allAvailableSentences[0]
+  }, [selectedId, customMode, customWord, allAvailableSentences, lessonSentences])
 
   const targetSyllables = activeSentence.syllables
 
@@ -167,11 +184,17 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
 
   const recognitionRef = useRef<any>(null)
   const lastSampleClickRef = useRef<number>(0)
+  const latestTranscriptRef = useRef<string>('')
+  const evaluatedRef = useRef<boolean>(false)
+  const recordStartMsRef = useRef<number>(0)
+  const maxRmsRef = useRef<number>(0)
+  const speechFramesRef = useRef<number>(0)
 
   // Cập nhật âm tiết khi đổi câu luyện tập
   useEffect(() => {
     setSyllables(targetSyllables.map((text) => ({ text, status: 'warn' })))
     setScore(null)
+    setXpAwardedMsg(null)
     setSpokenText('')
     setInterimText('')
     setFeedbackNote('Hãy bấm nút Micro và đọc to câu tiếng Hàn mẫu để AI phân tích phát âm của bạn.')
@@ -210,23 +233,38 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
   }
 
   const drawWaveform = (analyser: AnalyserNode) => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    const data = new Uint8Array(analyser.frequencyBinCount)
+    const freqData = new Uint8Array(analyser.frequencyBinCount)
+    const timeData = new Uint8Array(analyser.fftSize)
     const bars = 48
     const render = () => {
-      analyser.getByteFrequencyData(data)
-      const { width, height } = canvas
-      ctx.clearRect(0, 0, width, height)
-      const step = Math.floor(data.length / bars)
-      const barW = width / bars
-      for (let i = 0; i < bars; i++) {
-        const v = data[i * step] / 255
-        const h = Math.max(3, v * height)
-        ctx.fillStyle = `rgba(239, 68, 68, ${0.35 + v * 0.65})`
-        ctx.fillRect(i * barW + 1, (height - h) / 2, barW - 2, h)
+      analyser.getByteFrequencyData(freqData)
+      analyser.getByteTimeDomainData(timeData)
+
+      // Tính biên độ RMS thực từ sóng âm time-domain (nhạy và chính xác cho giọng nói)
+      let sqSum = 0
+      for (let i = 0; i < timeData.length; i++) {
+        const centered = (timeData[i] - 128) / 128
+        sqSum += centered * centered
+      }
+      const rms = Math.sqrt(sqSum / timeData.length)
+      if (rms > maxRmsRef.current) maxRmsRef.current = rms
+      if (rms > 0.012) speechFramesRef.current += 1
+
+      const canvas = canvasRef.current
+      if (canvas) {
+        const ctx = canvas.getContext('2d')
+        if (ctx) {
+          const { width, height } = canvas
+          ctx.clearRect(0, 0, width, height)
+          const step = Math.max(1, Math.floor(freqData.length / bars))
+          const barW = width / bars
+          for (let i = 0; i < bars; i++) {
+            const v = freqData[i * step] / 255
+            const h = Math.max(3, v * height)
+            ctx.fillStyle = `rgba(239, 68, 68, ${0.35 + v * 0.65})`
+            ctx.fillRect(i * barW + 1, (height - h) / 2, barW - 2, h)
+          }
+        }
       }
       rafRef.current = requestAnimationFrame(render)
     }
@@ -266,7 +304,7 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
           }
         }
         mediaRecorderRef.current = recorder
-        recorder.start()
+        recorder.start(250)
       }
 
       setRecordSeconds(0)
@@ -378,6 +416,7 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
   // Thuật toán so khớp và chấm điểm thực tế
   const evaluateSpeech = (recognized: string) => {
     const raw = recognized.trim()
+    evaluatedRef.current = true
     setSpokenText(raw)
     setInterimText('')
 
@@ -397,7 +436,7 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
         matchedPoints += 1.0
         return { text: target, status: 'good' }
       } else if (cleanTarget.split('').some((char) => cleanRecognized.includes(char))) {
-        matchedPoints += 0.4
+        matchedPoints += 0.45
         return { text: target, status: 'warn' }
       } else {
         return { text: target, status: 'bad' }
@@ -419,6 +458,87 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
     }
   }
 
+  // Đồng bộ điểm phát âm lên server để thưởng XP khi đạt >= 80%
+  useEffect(() => {
+    if (score === null || score < 80 || !token) return
+    const uid = profile?.uid || user?.uid
+    if (!uid) return
+    let cancelled = false
+    void (async () => {
+      try {
+        const res = await fetch('/api/srs/review', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            activityType: 'pronunciation',
+            uid,
+            sentence: activeSentence.sentence,
+            score,
+          }),
+        })
+        const json = await res.json()
+        if (!cancelled && res.ok && json.success && !json.previewOnly && json.xpEarned) {
+          setXpAwardedMsg(`+${json.xpEarned} XP luyện phát âm!`)
+          void refreshProfile()
+        }
+      } catch {
+        // ignore
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [score])
+
+  // Fallback chấm điểm theo độ rõ & nhịp đọc khi trình duyệt thu được giọng nói nhưng Web Speech API không trả chữ
+  const evaluateAcousticFallback = (durationSec: number, peakRms: number, activeFrames: number) => {
+    evaluatedRef.current = true
+    setInterimText('')
+    const expectedSec = Math.max(1.0, targetSyllables.length * 0.38)
+    const durationRatio = Math.min(1, durationSec / expectedSec)
+    const clarityRatio = Math.min(1, peakRms / 0.12)
+    const continuityRatio = Math.min(1, activeFrames / Math.max(8, targetSyllables.length * 3))
+    const rawScore = Math.round(48 + durationRatio * 22 + clarityRatio * 18 + continuityRatio * 12)
+    const finalScore = Math.max(45, Math.min(94, rawScore))
+
+    const goodCount = Math.max(1, Math.round((finalScore / 100) * targetSyllables.length))
+    const nextSyllables: SyllableItem[] = targetSyllables.map((text, idx) => ({
+      text,
+      status: idx < goodCount ? 'good' : 'warn',
+    }))
+
+    setSpokenText(activeSentence.sentence)
+    setScore(finalScore)
+    setSyllables(nextSyllables)
+    setFeedbackNote(
+      `Đã chấm điểm phát âm theo nhịp đọc & độ rõ giọng thu (${finalScore}/100 · ${durationSec.toFixed(1)}s). Bấm "Nghe lại giọng tôi" hoặc "So sánh với mẫu" để tự kiểm tra chi tiết.`,
+    )
+  }
+
+  const finalizeRecordingSession = () => {
+    setRecording(false)
+    setInterimText('')
+    const hadAudioChunks = chunksRef.current.length > 0
+    stopAudioCapture()
+
+    if (evaluatedRef.current) return
+
+    const transcript = latestTranscriptRef.current.trim()
+    if (transcript) {
+      evaluateSpeech(transcript)
+      return
+    }
+
+    const durationSec = Math.max(0, (Date.now() - recordStartMsRef.current) / 1000)
+    if (durationSec >= 0.5 && (hadAudioChunks || maxRmsRef.current >= 0.008 || speechFramesRef.current >= 2)) {
+      evaluateAcousticFallback(durationSec, Math.max(maxRmsRef.current, 0.05), Math.max(speechFramesRef.current, 6))
+    }
+  }
+
   const toggleRecording = () => {
     setErrorMessage(null)
     if (recording) {
@@ -429,8 +549,7 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
           // ignore
         }
       }
-      setRecording(false)
-      stopAudioCapture()
+      finalizeRecordingSession()
       return
     }
 
@@ -438,22 +557,32 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
 
+    latestTranscriptRef.current = ''
+    evaluatedRef.current = false
+    recordStartMsRef.current = Date.now()
+    maxRmsRef.current = 0
+    speechFramesRef.current = 0
+    setSpokenText('')
+    setScore(null)
+
     if (!SpeechRecognition) {
-      setErrorMessage(
-        'Trình duyệt này không hỗ trợ Speech Recognition. Hãy dùng Google Chrome hoặc Microsoft Edge để luyện nói!',
-      )
+      // Vẫn cho thu âm & chấm theo độ rõ/nhịp nếu trình duyệt không hỗ trợ SpeechRecognition
+      setRecording(true)
+      setInterimText('Đang ghi âm giọng đọc của bạn... Bấm lại nút Micro để dừng và chấm điểm.')
+      void startAudioCapture()
       return
     }
 
     try {
       const recognition = new SpeechRecognition()
       recognition.lang = 'ko-KR'
+      recognition.continuous = false
       recognition.interimResults = true
       recognition.maxAlternatives = 1
 
       recognition.onstart = () => {
         setRecording(true)
-        setInterimText('Đang lắng nghe...')
+        setInterimText('Đang lắng nghe... Hãy đọc to câu tiếng Hàn mẫu.')
       }
 
       recognition.onresult = (event: any) => {
@@ -468,32 +597,51 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
           }
         }
 
+        const combined = (finalTranscript || currentInterim).trim()
+        if (combined) {
+          latestTranscriptRef.current = combined
+        }
+
         if (currentInterim) {
           setInterimText(currentInterim)
         }
 
         if (finalTranscript) {
           evaluateSpeech(finalTranscript)
-        } else if (currentInterim && !finalTranscript) {
-          evaluateSpeech(currentInterim)
         }
       }
 
       recognition.onerror = (event: any) => {
-        setRecording(false)
-        stopAudioCapture()
         if (event.error === 'not-allowed') {
+          setRecording(false)
+          setInterimText('')
+          stopAudioCapture()
           setErrorMessage('Vui lòng cấp quyền sử dụng Micro trên thanh địa chỉ trình duyệt để AI có thể nghe bạn nói!')
-        } else if (event.error === 'no-speech') {
-          setErrorMessage('Chưa thu được giọng nói. Bạn hãy bấm Micro và đọc lại to hơn nhé!')
-        } else {
-          setErrorMessage(`Lỗi nhận diện âm thanh: ${event.error}`)
+          return
         }
+        // Với lỗi network / no-speech / aborted: thử chấm bằng kết quả tạm hoặc âm lượng đã thu được
+        const durationSec = Math.max(0, (Date.now() - recordStartMsRef.current) / 1000)
+        const hadAudioChunks = chunksRef.current.length > 0
+        if (!evaluatedRef.current && latestTranscriptRef.current.trim()) {
+          evaluateSpeech(latestTranscriptRef.current)
+        } else if (
+          !evaluatedRef.current &&
+          durationSec >= 0.5 &&
+          (hadAudioChunks || maxRmsRef.current >= 0.008 || speechFramesRef.current >= 2)
+        ) {
+          evaluateAcousticFallback(durationSec, Math.max(maxRmsRef.current, 0.05), Math.max(speechFramesRef.current, 6))
+        } else if (event.error === 'no-speech') {
+          setErrorMessage('Chưa thu được giọng nói. Bạn hãy bấm Micro và đọc to, gần micro hơn nhé!')
+        } else if (event.error !== 'aborted') {
+          setErrorMessage(`Không nhận được phản hồi Speech API (${event.error}). Hãy bấm Micro, đọc xong rồi bấm dừng để chấm điểm.`)
+        }
+        setRecording(false)
+        setInterimText('')
+        stopAudioCapture()
       }
 
       recognition.onend = () => {
-        setRecording(false)
-        stopAudioCapture()
+        finalizeRecordingSession()
       }
 
       recognitionRef.current = recognition
@@ -501,6 +649,7 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
       void startAudioCapture()
     } catch {
       setRecording(false)
+      setInterimText('')
       stopAudioCapture()
       setErrorMessage('Không thể mở micro. Vui lòng tải lại trang hoặc kiểm tra thiết bị thu âm.')
     }
@@ -532,7 +681,7 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
 
           {/* Phân loại theo chủ đề */}
           <div className="flex flex-wrap gap-1.5">
-            {['Tất cả', 'Chào hỏi', 'Đời sống', 'Ăn uống', 'Mua sắm', 'Học tập'].map((cat) => (
+            {['Tất cả', 'Chào hỏi', 'Đời sống', 'Ăn uống', 'Mua sắm', 'Học tập', 'Di chuyển', 'Sức khỏe'].map((cat) => (
               <button
                 key={cat}
                 type="button"
@@ -553,9 +702,48 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
           </div>
         </div>
 
+        {/* Bộ chọn nguồn: Câu mẫu giao tiếp vs Từ buổi học Lộ trình hiện tại */}
+        {lessonSentences.length > 0 && (
+          <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+            <button
+              type="button"
+              onClick={() => {
+                setSourceMode('preset')
+                setSelectedId(PRESET_SENTENCES[0].id)
+                setCustomMode(false)
+              }}
+              style={
+                sourceMode === 'preset'
+                  ? { backgroundColor: '#1E293B', color: '#FFFFFF' }
+                  : undefined
+              }
+              className="cursor-pointer rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 hover:bg-slate-100 transition"
+            >
+              Câu mẫu giao tiếp ({PRESET_SENTENCES.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSourceMode('lesson')
+                setSelectedId(lessonSentences[0].id)
+                setCustomMode(false)
+              }}
+              style={
+                sourceMode === 'lesson'
+                  ? { backgroundColor: '#7C3AED', color: '#FFFFFF' }
+                  : undefined
+              }
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-violet-300 bg-violet-50 px-3 py-1.5 text-xs font-extrabold text-violet-800 hover:bg-violet-100 transition"
+            >
+              <Sparkles className="size-3.5" />
+              Từ buổi học hiện tại ({lessonSentences.length}){lessonTitleLabel ? ` · ${lessonTitleLabel}` : ''}
+            </button>
+          </div>
+        )}
+
         {/* Danh sách câu gợi ý */}
         <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredSentences.map((s) => {
+          {(sourceMode === 'lesson' && lessonSentences.length > 0 ? lessonSentences : filteredSentences).map((s) => {
             const isSelected = selectedId === s.id && !customMode
             return (
               <button
@@ -667,6 +855,25 @@ export function PronunciationPractice({ initialWord }: { initialWord?: string })
                 : '⚡ Đang đọc bình thường (0.9x)...'
               : 'Nghe phát âm mẫu (Bấm 2 lần đọc chậm)'}
           </button>
+
+          {recordingUrl && (
+            <button
+              type="button"
+              onClick={playRecording}
+              style={{ backgroundColor: playingRecording ? '#059669' : '#EEF2FF', color: playingRecording ? '#FFFFFF' : '#3730A3' }}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-indigo-300 px-4 py-2.5 text-xs font-extrabold shadow-sm hover:opacity-90 transition"
+            >
+              <PlayCircle className="size-4" aria-hidden="true" />
+              {playingRecording ? 'Đang phát giọng của bạn...' : 'Nghe lại giọng vừa đọc'}
+            </button>
+          )}
+
+          {xpAwardedMsg && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400 bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">
+              <Sparkles className="size-3.5 text-emerald-600" />
+              {xpAwardedMsg}
+            </span>
+          )}
         </div>
 
         {errorMessage && (

@@ -43,7 +43,6 @@ type AdminTab =
   | 'topik'
   | 'ai'
   | 'settings'
-  | 'import'
 
 const ADMIN_TABS: Array<{ id: AdminTab; label: string; icon: typeof Users }> = [
   { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
@@ -53,7 +52,6 @@ const ADMIN_TABS: Array<{ id: AdminTab; label: string; icon: typeof Users }> = [
   { id: 'topik', label: 'Đề thi thử TOPIK', icon: FileText },
   { id: 'ai', label: 'AI & Luyện tập', icon: Sparkles },
   { id: 'settings', label: 'Cài đặt hệ thống', icon: Settings },
-  { id: 'import', label: 'Import CSV / JSON', icon: Upload },
 ]
 
 interface AdminStats {
@@ -184,10 +182,10 @@ function AdminPageContent() {
         fetch('/api/admin/users', {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch('/api/topik/exams?includeInactive=true', {
+        fetch('/api/topik/exams?admin=1', {
           headers: { Authorization: `Bearer ${token}` },
         }).catch(() => null),
-        fetch('/api/flashcard/topics?includeInactive=true', {
+        fetch('/api/admin/flashcard', {
           headers: { Authorization: `Bearer ${token}` },
         }).catch(() => null),
       ])
@@ -216,12 +214,10 @@ function AdminPageContent() {
       if (vocabRes && vocabRes.ok) {
         const vJson = await vocabRes.json()
         const topics = vJson.topics || []
-        vocabTopics = topics.length
-        vocabWords = topics.reduce(
-          (acc: number, t: { totalWordsCount?: number; activeWordsCount?: number }) =>
-            acc + (t.totalWordsCount ?? t.activeWordsCount ?? 0),
-          0,
-        )
+        vocabTopics = vJson.summary?.totalTopics ?? topics.length
+        vocabWords =
+          vJson.summary?.totalVocabularies ??
+          (Array.isArray(vJson.vocabularies) ? vJson.vocabularies.length : 0)
       }
       setContentCounts({ vocabWords, vocabTopics, topikExams, topikActive })
     } catch {

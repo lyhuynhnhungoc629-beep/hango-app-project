@@ -264,3 +264,25 @@ nextjs-portal,
 #__next-build-watcher {
   display: none !important;
 }
+
+/* Chế độ chỉ in Phiếu mẫu ô ly (ẩn toàn bộ sidebar, header, nút bấm khác) */
+@media print {
+  body.printing-oly-sheet * {
+    visibility: hidden !important;
+  }
+  body.printing-oly-sheet #hango-oly-print-sheet,
+  body.printing-oly-sheet #hango-oly-print-sheet * {
+    visibility: visible !important;
+  }
+  body.printing-oly-sheet #hango-oly-print-sheet {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+}

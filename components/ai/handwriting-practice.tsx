@@ -55,11 +55,37 @@ const categories: { id: 'all' | DatasetCategory; label: string }[] = [
   { id: 'surname', label: '4 Họ phổ biến (김·이·박·최)' },
 ]
 
-export function HandwritingPractice({ initialWord }: { initialWord?: string }) {
+function isHangulChar(ch: string) {
+  const code = ch.charCodeAt(0)
+  return (code >= 0xac00 && code <= 0xd7a3) || (code >= 0x3131 && code <= 0x318e)
+}
+
+export function HandwritingPractice({
+  initialWord,
+  initialChars,
+  lessonTitle,
+}: {
+  initialWord?: string
+  initialChars?: string
+  lessonTitle?: string
+}) {
+  const lessonCharList = Array.from(
+    new Set(
+      (initialChars || '')
+        .split(/[,\s]+/)
+        .flatMap((token) => Array.from(token.trim()))
+        .filter((ch) => ch.length > 0 && isHangulChar(ch)),
+    ),
+  )
+
   const { user, profile, token, refreshProfile } = useAuth()
+  const [lessonFilterOnly, setLessonFilterOnly] = useState<boolean>(lessonCharList.length > 0)
   const [category, setCategory] = useState<'all' | DatasetCategory>('all')
   const [customWord, setCustomWord] = useState(initialWord || '')
   const [selectedChar, setSelectedChar] = useState<string>(() => {
+    if (lessonCharList.length > 0) {
+      return lessonCharList[0]
+    }
     if (initialWord && initialWord.trim().length > 0) {
       return initialWord.trim()[0]
     }
@@ -72,6 +98,32 @@ export function HandwritingPractice({ initialWord }: { initialWord?: string }) {
   const [isDrawing, setIsDrawing] = useState(false)
   const [showGuide, setShowGuide] = useState(true)
   const [brushSize, setBrushSize] = useState(14)
+  const [autoNextOnPass, setAutoNextOnPass] = useState(true)
+  const autoNextTimerRef = useRef<number | null>(null)
+
+  const sequenceChars = (() => {
+    const customChars = Array.from(customWord.trim()).filter((ch) => isHangulChar(ch))
+    if (customChars.length > 1) return customChars
+    if (lessonFilterOnly && lessonCharList.length > 1) return lessonCharList
+    return [] as string[]
+  })()
+
+  const nextSequenceChar = (() => {
+    if (sequenceChars.length <= 1) return null
+    const idx = sequenceChars.indexOf(selectedChar)
+    if (idx >= 0 && idx + 1 < sequenceChars.length) {
+      return sequenceChars[idx + 1]
+    }
+    return null
+  })()
+
+  useEffect(() => {
+    return () => {
+      if (autoNextTimerRef.current !== null) {
+        window.clearTimeout(autoNextTimerRef.current)
+      }
+    }
+  }, [])
   const [scoreResult, setScoreResult] = useState<ScoreResult | null>(null)
   const [history, setHistory] = useState<Record<string, HistoryRecord>>({})
   const [savedToast, setSavedToast] = useState(false)
@@ -98,7 +150,7 @@ export function HandwritingPractice({ initialWord }: { initialWord?: string }) {
   const customSyllables = customWord
     .trim()
     .split('')
-    .filter((ch) => ch.charCodeAt(0) >= 0xac00 && ch.charCodeAt(0) <= 0xd7a3)
+    .filter((ch) => isHangulChar(ch))
 
   useEffect(() => {
     try {
@@ -434,6 +486,20 @@ export function HandwritingPractice({ initialWord }: { initialWord?: string }) {
       }
     }
 
+    // Tự động chuyển sang âm tiết tiếp theo trong từ nhiều chữ khi đạt >= 70 điểm
+    if (autoNextOnPass && total >= 70 && nextSequenceChar) {
+      if (autoNextTimerRef.current !== null) {
+        window.clearTimeout(autoNextTimerRef.current)
+      }
+      const targetNext = nextSequenceChar
+      autoNextTimerRef.current = window.setTimeout(() => {
+        setSelectedChar(targetNext)
+        setStrokes([])
+        setScoreResult(null)
+        autoNextTimerRef.current = null
+      }, 1100)
+    }
+
     if (user && db) {
       try {
         const ref = doc(db, 'users', user.uid, 'handwriting', selectedChar)
@@ -462,6 +528,35 @@ export function HandwritingPractice({ initialWord }: { initialWord?: string }) {
     <div className="flex flex-col gap-6">
       {/* Thanh chọn chữ cái tiếng Hàn */}
       <section className="rounded-2xl border border-border bg-card p-5">
+        {(() => {
+          const weakChars = Object.values(history)
+            .filter((r) => r.bestScore < 75)
+            .sort((a, b) => a.bestScore - b.bestScore)
+            .slice(0, 8)
+          if (weakChars.length === 0) return null
+          return (
+            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2.5">
+              <span className="text-xs font-extrabold text-amber-900">
+                Chữ cần luyện thêm (&lt;75%):
+              </span>
+              {weakChars.map((w) => (
+                <button
+                  key={w.char}
+                  type="button"
+                  onClick={() => {
+                    setSelectedChar(w.char)
+                    setStrokes([])
+                    setScoreResult(null)
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-xs font-black text-slate-900 hover:bg-amber-100 transition"
+                >
+                  <span lang="ko">{w.char}</span>
+                  <span className="text-[10px] font-bold text-amber-700">{w.bestScore}%</span>
+                </button>
+              ))}
+            </div>
+          )
+        })()}
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="flex items-center gap-4">
             <img
@@ -492,7 +587,7 @@ export function HandwritingPractice({ initialWord }: { initialWord?: string }) {
                 setCustomWord(val)
                 const firstHangul = val
                   .split('')
-                  .find((c) => c.charCodeAt(0) >= 0xac00 && c.charCodeAt(0) <= 0xd7a3)
+                  .find((c) => isHangulChar(c))
                 if (firstHangul) selectCharacter(firstHangul)
               }}
               placeholder="Nhập từ bất kỳ (VD: 한국어)..."
@@ -500,6 +595,60 @@ export function HandwritingPractice({ initialWord }: { initialWord?: string }) {
             />
           </div>
         </div>
+
+        {/* Chế độ lọc chỉ hiển thị các chữ của bài học đang mở từ Lộ trình */}
+        {lessonCharList.length > 0 && lessonFilterOnly && (
+          <div className="mt-4 rounded-xl border border-primary/40 bg-primary/10 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-violet-300">
+                  Đang luyện chữ theo bài học
+                </p>
+                {lessonTitle && (
+                  <p className="mt-0.5 text-sm font-semibold text-foreground">{lessonTitle}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setLessonFilterOnly(false)}
+                className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+              >
+                Mở rộng toàn bộ 64 chữ
+              </button>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {lessonCharList.map((ch) => {
+                const isSelected = selectedChar === ch
+                const record = history[ch]
+                return (
+                  <button
+                    key={ch}
+                    type="button"
+                    onClick={() => selectCharacter(ch)}
+                    className={cn(
+                      'relative flex size-14 flex-col items-center justify-center rounded-xl border transition-all',
+                      isSelected
+                        ? 'border-primary bg-primary text-white shadow-lg shadow-primary/30'
+                        : 'border-border bg-background hover:border-primary/50',
+                    )}
+                  >
+                    <span lang="ko" className="text-2xl font-bold leading-none">
+                      {ch}
+                    </span>
+                    {record && (
+                      <span
+                        title={`Điểm cao nhất: ${record.bestScore}/100`}
+                        className="absolute -right-1 -top-1 rounded-full bg-emerald-500 px-1.5 text-[9px] font-bold text-[#0F0F1A]"
+                      >
+                        {record.bestScore}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
 
         {customSyllables.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3">
@@ -523,60 +672,77 @@ export function HandwritingPractice({ initialWord }: { initialWord?: string }) {
           </div>
         )}
 
-        {/* Bộ lọc danh mục */}
-        <div className="mt-4 flex flex-wrap gap-2">
-          {categories.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setCategory(c.id)}
-              className={cn(
-                'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
-                category === c.id
-                  ? 'bg-primary text-white'
-                  : 'bg-background text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Lưới 64 lớp ký tự trong Dataset */}
-        <div className="mt-4 grid max-h-56 grid-cols-6 gap-2 overflow-y-auto pr-1 sm:grid-cols-8 md:grid-cols-12 lg:grid-cols-16">
-          {filteredDataset.map((item) => {
-            const isSelected = selectedChar === item.char
-            const record = history[item.char]
-            return (
-              <button
-                key={item.folder}
-                type="button"
-                onClick={() => selectCharacter(item.char)}
-                className={cn(
-                  'relative flex h-14 flex-col items-center justify-center rounded-xl border transition-all',
-                  isSelected
-                    ? 'border-primary bg-primary text-white shadow-lg shadow-primary/30'
-                    : 'border-border bg-background hover:border-primary/50',
-                )}
-              >
-                <span lang="ko" className="text-lg font-bold leading-none">
-                  {item.char}
-                </span>
-                <span className={cn('mt-1 text-[10px]', isSelected ? 'text-white/80' : 'text-muted-foreground')}>
-                  {item.roman}
-                </span>
-                {record && (
-                  <span
-                    title={`Điểm cao nhất: ${record.bestScore}/100`}
-                    className="absolute -right-1 -top-1 rounded-full bg-emerald-500 px-1.5 text-[9px] font-bold text-[#0F0F1A]"
+        {/* Bộ lọc danh mục & Lưới 64 lớp ký tự (chỉ hiện khi không khóa lọc theo bài học) */}
+        {(!lessonFilterOnly || lessonCharList.length === 0) && (
+          <>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-2">
+                {categories.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setCategory(c.id)}
+                    className={cn(
+                      'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
+                      category === c.id
+                        ? 'bg-primary text-white'
+                        : 'bg-background text-muted-foreground hover:text-foreground',
+                    )}
                   >
-                    {record.bestScore}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+              {lessonCharList.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLessonFilterOnly(true)
+                    selectCharacter(lessonCharList[0])
+                  }}
+                  className="rounded-lg border border-primary/40 bg-primary/15 px-3 py-1.5 text-xs font-semibold text-violet-200 hover:bg-primary hover:text-white"
+                >
+                  Chỉ xem chữ của bài học ({lessonCharList.length})
+                </button>
+              )}
+            </div>
+
+            <div className="mt-4 grid max-h-56 grid-cols-6 gap-2 overflow-y-auto pr-1 sm:grid-cols-8 md:grid-cols-12 lg:grid-cols-16">
+              {filteredDataset.map((item) => {
+                const isSelected = selectedChar === item.char
+                const record = history[item.char]
+                return (
+                  <button
+                    key={item.folder}
+                    type="button"
+                    onClick={() => selectCharacter(item.char)}
+                    className={cn(
+                      'relative flex h-14 flex-col items-center justify-center rounded-xl border transition-all',
+                      isSelected
+                        ? 'border-primary bg-primary text-white shadow-lg shadow-primary/30'
+                        : 'border-border bg-background hover:border-primary/50',
+                    )}
+                  >
+                    <span lang="ko" className="text-lg font-bold leading-none">
+                      {item.char}
+                    </span>
+                    <span className={cn('mt-1 text-[10px]', isSelected ? 'text-white/80' : 'text-muted-foreground')}>
+                      {item.roman}
+                    </span>
+                    {record && (
+                      <span
+                        title={`Điểm cao nhất: ${record.bestScore}/100`}
+                        className="absolute -right-1 -top-1 rounded-full bg-emerald-500 px-1.5 text-[9px] font-bold text-[#0F0F1A]"
+                      >
+                        {record.bestScore}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </>
+        )}
       </section>
 
       {/* Khu vực chính */}
@@ -635,50 +801,6 @@ export function HandwritingPractice({ initialWord }: { initialWord?: string }) {
                   </p>
                 </div>
               </div>
-            </div>
-
-            {/* 6 mẫu chữ viết tay tham khảo */}
-            <div className="mt-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Chữ viết tay mẫu tham khảo
-                </h3>
-                {activeItem.folder && (
-                  <button
-                    type="button"
-                    onClick={() => setSampleOffset((o) => (o + 6) % 96)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-violet-300 hover:border-primary/50 hover:text-white"
-                  >
-                    <RefreshCw className="size-3" aria-hidden="true" />
-                    Xem mẫu khác
-                  </button>
-                )}
-              </div>
-
-              {activeItem.folder ? (
-                <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
-                  {sampleIndices.map((sampleIdx, i) => (
-                    <div
-                      key={sampleIdx}
-                      className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-background p-2"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={`/api/dataset/handwriting/image?folder=${encodeURIComponent(activeItem.folder)}&index=${sampleIdx}`}
-                        alt={`Mẫu viết tay chữ ${activeItem.char} số ${i + 1}`}
-                        className="size-16 rounded-lg border border-white/15 bg-white object-contain"
-                      />
-                      <span className="text-[10px] font-medium text-muted-foreground">
-                        Mẫu {i + 1}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-3 rounded-xl border border-border bg-background p-3 text-xs text-muted-foreground">
-                  Hãy quan sát chữ mẫu mờ trong khung ô vuông bên phải để tập viết đúng vị trí và tỷ lệ nét chữ.
-                </p>
-              )}
             </div>
           </div>
 
@@ -760,11 +882,39 @@ export function HandwritingPractice({ initialWord }: { initialWord?: string }) {
               type="button"
               onClick={evaluateHandwriting}
               disabled={strokes.length === 0}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white shadow-lg shadow-primary/30 transition-colors hover:bg-primary/90 disabled:opacity-50"
+              style={{ backgroundColor: '#7C3AED', color: '#FFFFFF' }}
+              className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-slate-900 font-extrabold shadow-sm transition hover:opacity-90 disabled:opacity-45"
             >
               <Sparkles className="size-4" aria-hidden="true" />
               Chấm điểm nét viết
             </button>
+
+            {sequenceChars.length > 1 && (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-violet-200 bg-violet-50/60 px-3 py-2 text-xs">
+                <label className="flex cursor-pointer items-center gap-2 font-bold text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={autoNextOnPass}
+                    onChange={(e) => setAutoNextOnPass(e.target.checked)}
+                    className="size-3.5 accent-violet-600"
+                  />
+                  Tự chuyển chữ khi đạt ≥70%
+                </label>
+                {nextSequenceChar && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedChar(nextSequenceChar)
+                      setStrokes([])
+                      setScoreResult(null)
+                    }}
+                    className="cursor-pointer font-extrabold text-violet-700 hover:underline"
+                  >
+                    Chữ tiếp ({nextSequenceChar}) →
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {savedToast && (

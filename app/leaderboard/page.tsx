@@ -95,7 +95,7 @@ export default function LeaderboardPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-3 py-6 md:px-8">
         {/* Header */}
         <header className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)] md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">

@@ -94,7 +94,7 @@ export async function POST(request: Request) {
     changeSelfPassword(authResult.user.uid, {
       currentPassword: typeof body.currentPassword === 'string' ? body.currentPassword : undefined,
       newPassword,
-      skipCurrentCheck: Boolean(body.firebaseUpdated),
+      skipCurrentCheck: false,
     })
 
     return NextResponse.json({

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import { Timer } from 'lucide-react'
 import { AppShell } from '@/components/hango/app-shell'
 import { PomodoroTimer } from '@/components/study-room/pomodoro-timer'
 import { SoundMixer } from '@/components/study-room/sound-mixer'
 import { GoalList } from '@/components/study-room/goal-list'
+import { LearningPathSyncBanner } from '@/components/study-room/learning-path-sync-banner'
 
 export const metadata: Metadata = { title: 'Phòng học ảo | HANGO' }
 
@@ -29,6 +29,8 @@ export default function StudyRoomPage() {
               </div>
             </div>
           </section>
+
+          <LearningPathSyncBanner />
 
           <div className="grid gap-6 lg:grid-cols-3">
             <PomodoroTimer />

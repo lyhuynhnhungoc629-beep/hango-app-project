@@ -44,7 +44,80 @@ export function QuickActions({ topLearners, recentActivities }: QuickActionsProp
   const [exKo, setExKo] = useState('')
   const [exVi, setExVi] = useState('')
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
+  const [importingFile, setImportingFile] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  const handleFileImport = async (file: File | undefined | null) => {
+    if (!file) return
+    setFileName(file.name)
+    setStatusMsg(null)
+
+    const lower = file.name.toLowerCase()
+    if (!lower.endsWith('.csv') && !lower.endsWith('.json')) {
+      setStatusMsg('Hiện hỗ trợ import trực tiếp file .CSV (cột: ko,meaning,roman,level,topic) hoặc .JSON.')
+      return
+    }
+
+    setImportingFile(true)
+    try {
+      const text = await file.text()
+      const items: Array<{ ko: string; meaning: string; roman?: string; level?: string; topic?: string }> = []
+
+      if (lower.endsWith('.json')) {
+        const parsed = JSON.parse(text)
+        const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.vocabularies) ? parsed.vocabularies : []
+        for (const row of arr) {
+          if (row?.ko && row?.meaning) {
+            items.push({
+              ko: String(row.ko).trim(),
+              meaning: String(row.meaning).trim(),
+              roman: row.roman ? String(row.roman).trim() : '',
+              level: row.level ? String(row.level).trim() : 'TOPIK I',
+              topic: row.topic ? String(row.topic).trim() : 'Từ vựng',
+            })
+          }
+        }
+      } else {
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+        const startIdx = lines[0]?.toLowerCase().includes('ko') ? 1 : 0
+        for (let i = startIdx; i < lines.length; i++) {
+          const cols = lines[i].split(',').map((c) => c.trim().replace(/^"|"$/g, ''))
+          if (cols[0] && cols[1]) {
+            items.push({
+              ko: cols[0],
+              meaning: cols[1],
+              roman: cols[2] || '',
+              level: cols[3] || 'TOPIK I',
+              topic: cols[4] || 'Từ vựng',
+            })
+          }
+        }
+      }
+
+      if (items.length === 0) {
+        setStatusMsg('Không tìm thấy dòng từ vựng hợp lệ trong file (cần tối thiểu cột tiếng Hàn và nghĩa tiếng Việt).')
+        return
+      }
+
+      let successCount = 0
+      for (const item of items.slice(0, 100)) {
+        const res = await fetch('/api/vocabularies', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify(item),
+        })
+        if (res.ok) successCount++
+      }
+      setStatusMsg(`Đã import thành công ${successCount}/${Math.min(items.length, 100)} từ vựng từ "${file.name}".`)
+    } catch {
+      setStatusMsg('Không thể đọc file import. Vui lòng kiểm tra định dạng UTF-8 CSV hoặc JSON.')
+    } finally {
+      setImportingFile(false)
+    }
+  }
 
   const handleAddVocab = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -143,7 +216,7 @@ export function QuickActions({ topLearners, recentActivities }: QuickActionsProp
             e.preventDefault()
             setDragging(false)
             const f = e.dataTransfer.files[0]
-            if (f) setFileName(f.name)
+            if (f) void handleFileImport(f)
           }}
           className={cn(
             'mt-4 flex w-full flex-col items-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors',
@@ -155,17 +228,23 @@ export function QuickActions({ topLearners, recentActivities }: QuickActionsProp
           <span className="flex size-10 items-center justify-center rounded-full border border-violet-200 bg-violet-50 text-[#6D28D9]">
             <Upload className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <span className="mt-2.5 text-sm font-semibold text-slate-800">{fileName ?? 'Kéo thả file vào đây'}</span>
-          <span className="mt-1 text-xs text-slate-500">hoặc bấm để chọn · CSV, XLSX (tối đa 10MB)</span>
+          <span className="mt-2.5 text-sm font-semibold text-slate-800">
+            {importingFile ? 'Đang import từ vựng...' : (fileName ?? 'Kéo thả file vào đây')}
+          </span>
+          <span className="mt-1 text-xs text-slate-500">hoặc bấm để chọn · CSV, JSON (UTF-8, tối đa 100 từ/lần)</span>
         </button>
         <input
           ref={inputRef}
           type="file"
-          accept=".csv,.xlsx"
+          accept=".csv,.json"
           className="sr-only"
           tabIndex={-1}
           aria-hidden="true"
-          onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) void handleFileImport(f)
+            e.target.value = ''
+          }}
         />
         <div className="mt-4">
           <button

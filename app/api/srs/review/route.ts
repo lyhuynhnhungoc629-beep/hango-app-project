@@ -11,10 +11,63 @@ import {
   authenticateRequest,
   getUserProgress,
   recordUserHandwritingAttempt,
+  recordUserPronunciationAttempt,
   recordUserSrsReview,
   recordUserTopikResult,
   toPublicUserProfile,
 } from '@/lib/backend/user-store'
+
+async function calculateSrsViaDotNet(
+  vocabId: string,
+  rating: SrsRating,
+  previous?: Partial<SrsState>,
+): Promise<SrsState | null> {
+  const baseUrl = (process.env.DOTNET_API_URL || 'http://127.0.0.1:5080').replace(/\/$/, '')
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 2500)
+
+  try {
+    const res = await fetch(`${baseUrl}/api/srs/calculate`, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        vocabId,
+        rating,
+        soLanLap: previous?.SoLanLap ?? 0,
+        heSoGhiNho: previous?.HeSoGhiNho ?? 2.5,
+        khoangCachNgay: previous?.KhoangCachNgay ?? 0,
+      }),
+    })
+    if (!res.ok) return null
+    const json = (await res.json()) as {
+      success?: boolean
+      data?: Record<string, unknown>
+    }
+    const d = json?.data
+    if (!json?.success || !d) return null
+
+    const interval = Number(d.khoangCachNgay ?? d.KhoangCachNgay)
+    const nextIso = String(d.ngayOnTiepTheo ?? d.NgayOnTiepTheo ?? '')
+    const nextDisplay = String(d.ngayOnTiepTheoHienThi ?? d.NgayOnTiepTheoHienThi ?? '')
+    if (!Number.isFinite(interval) || !nextIso || !nextDisplay) return null
+
+    return {
+      vocabId: String(d.vocabId ?? d.VocabId ?? vocabId),
+      KhoangCachNgay: interval,
+      NgayOnTiepTheo: nextIso,
+      NgayOnTiepTheoHienThi: nextDisplay,
+      SoLanLap: Number(d.soLanLap ?? d.SoLanLap ?? 0),
+      HeSoGhiNho: Number(d.heSoGhiNho ?? d.HeSoGhiNho ?? 2.5),
+      MucDoNho: rating,
+      NgayOnGanNhat: String(d.ngayOnGanNhat ?? d.NgayOnGanNhat ?? new Date().toISOString()),
+    }
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 /**
  * GET /api/srs/review?uid=<uid>
@@ -90,6 +143,17 @@ export async function POST(request: Request) {
     }
 
     const effectiveUid = authenticatedUid
+    const isAdminAccount = Boolean(authResult.user.role === 'admin' || authResult.user.isRootAdmin)
+
+    // Chế độ xem trước của Admin: không cộng XP ảo hay làm nhiễu tiến độ học viên
+    if (isAdminAccount) {
+      return NextResponse.json({
+        success: true,
+        previewOnly: true,
+        message: 'Chế độ xem trước Quản trị viên: không ghi đè tiến độ hoặc cộng XP.',
+        user: toPublicUserProfile(authResult.user),
+      })
+    }
 
     // 1. Ghi nhận kết quả luyện viết chữ Hàn
     if (body.activityType === 'handwriting') {
@@ -109,6 +173,20 @@ export async function POST(request: Request) {
       })
     }
 
+    // 1.5. Ghi nhận kết quả luyện phát âm tiếng Hàn
+    if (body.activityType === 'pronunciation') {
+      const updated = recordUserPronunciationAttempt(effectiveUid, {
+        sentence: String(body.sentence || 'Luyện phát âm tiếng Hàn'),
+        score: Math.max(0, Math.min(100, Number(body.score) || 0)),
+      })
+      return NextResponse.json({
+        success: true,
+        xpEarned: updated?.xpEarned ?? 0,
+        message: 'Đã lưu kết quả luyện phát âm.',
+        user: updated ? toPublicUserProfile(updated.user) : null,
+      })
+    }
+
     // 2. Ghi nhận kết quả nộp bài thi thử TOPIK
     if (body.activityType === 'topik') {
       if (!effectiveUid) {
@@ -117,6 +195,8 @@ export async function POST(request: Request) {
       const updated = recordUserTopikResult(effectiveUid, {
         examId: String(body.examId || 'topik-1-de-03'),
         examTitle: String(body.examTitle || 'Đề thi thử TOPIK I - Số 03'),
+        level: body.level ? String(body.level) : undefined,
+        maxScore: body.maxScore ? Number(body.maxScore) : undefined,
         correctCount: Number(body.correctCount) || 0,
         totalQuestions: Number(body.totalQuestions) || 40,
         durationSeconds: Number(body.durationSeconds) || 600,
@@ -149,7 +229,9 @@ export async function POST(request: Request) {
       ? String(foundSqlVocab.resolvedCanonicalVocabId)
       : rawVocabId
 
-    const srsResult = calculateSrsSchedule(canonicalVocabId, rating, previous)
+    // Ưu tiên gọi C# ASP.NET Core Web API (:5080) để tính toán SM-2, tự động fallback cục bộ nếu service chưa chạy
+    const dotNetSrs = await calculateSrsViaDotNet(canonicalVocabId, rating, previous)
+    const srsResult = dotNetSrs ?? calculateSrsSchedule(canonicalVocabId, rating, previous)
     const nextPreview = previewSrsIntervals(canonicalVocabId, srsResult)
 
     let updatedUserProfile = null

@@ -17,8 +17,8 @@
       "totalStudyMinutes": 2,
       "learnedVocabCount": 1,
       "createdAt": "2026-11-12T15:05:22.987Z",
-      "lastLoginAt": "2026-12-03T14:24:28.283Z",
-      "updatedAt": "2026-12-06T16:58:55.486Z"
+      "lastLoginAt": "2026-12-09T07:11:04.039Z",
+      "updatedAt": "2026-12-09T07:11:04.039Z"
     },
     "MyaOaictDgSomIkD8YJL1uCiKA62": {
       "uid": "MyaOaictDgSomIkD8YJL1uCiKA62",
@@ -29,15 +29,15 @@
       "role": "student",
       "isRootAdmin": false,
       "locked": false,
-      "level": 3,
-      "xp": 505,
+      "level": 4,
+      "xp": 755,
       "streak": 1,
-      "lastStudyDate": "2026-11-30",
-      "totalStudyMinutes": 87,
+      "lastStudyDate": "2026-12-14",
+      "totalStudyMinutes": 137,
       "learnedVocabCount": 13,
       "createdAt": "2026-11-12T15:23:41.252Z",
-      "lastLoginAt": "2026-12-06T21:38:59.033Z",
-      "updatedAt": "2026-12-06T21:38:59.033Z"
+      "lastLoginAt": "2026-12-13T22:22:02.563Z",
+      "updatedAt": "2026-12-13T22:22:02.563Z"
     },
     "usr_52aad2d411ca6d09acb0": {
       "uid": "usr_52aad2d411ca6d09acb0",
@@ -657,16 +657,55 @@
           "updatedAt": "2026-11-18T14:47:14.195Z"
         }
       },
-      "pomodoroSessions": [],
+      "pomodoroSessions": [
+        {
+          "sessionId": "pomo-1797198354898",
+          "durationMinutes": 25,
+          "DiemXPNhanDuoc": 105,
+          "chiTietXP": {
+            "xpCoBan": 100,
+            "xpThuongStreak": 5,
+            "xpThuongChuKy4Phien": 0
+          },
+          "TongXP": 755,
+          "CapDo": 4,
+          "thangCap": true,
+          "ChuoiStreak": 1,
+          "trangThaiStreak": "giu_nguyen_hom_nay",
+          "NgayHoc": "2026-12-14",
+          "ThoiGianHoanThanh": "2026-12-13T21:45:54.898Z",
+          "taskTitle": "Pomodoro #2: Ôn 20 thẻ Flashcard đến hạn & dễ nhầm",
+          "createdAt": "2026-12-13T21:45:54.900Z"
+        },
+        {
+          "sessionId": "pomo-1797196630699",
+          "durationMinutes": 25,
+          "DiemXPNhanDuoc": 105,
+          "chiTietXP": {
+            "xpCoBan": 100,
+            "xpThuongStreak": 5,
+            "xpThuongChuKy4Phien": 0
+          },
+          "TongXP": 650,
+          "CapDo": 3,
+          "thangCap": false,
+          "ChuoiStreak": 1,
+          "trangThaiStreak": "bat_dau_lai",
+          "NgayHoc": "2026-12-14",
+          "ThoiGianHoanThanh": "2026-12-13T21:17:10.699Z",
+          "taskTitle": "Pomodoro #1: Buổi 2: Nguyên âm cơ bản 2: ㅛ ㅜ ㅠ ㅡ ㅣ",
+          "createdAt": "2026-12-13T21:17:10.700Z"
+        }
+      ],
       "handwritingRecords": {
         "가": {
           "char": "가",
           "unicode": "U+AC00",
           "datasetClassId": "KANG_01_GA",
-          "lastScore": 59,
+          "lastScore": 46,
           "bestScore": 59,
-          "attempts": 2,
-          "updatedAt": "2026-11-18T13:20:02.753Z"
+          "attempts": 3,
+          "updatedAt": "2026-12-10T15:40:35.997Z"
         },
         "아": {
           "char": "아",
@@ -703,6 +742,33 @@
           "bestScore": 51,
           "attempts": 1,
           "updatedAt": "2026-11-30T06:15:11.134Z"
+        },
+        "ㅜ": {
+          "char": "ㅜ",
+          "unicode": "U+315C",
+          "datasetClassId": "EXT_315C",
+          "lastScore": 60,
+          "bestScore": 60,
+          "attempts": 1,
+          "updatedAt": "2026-12-10T17:37:20.517Z"
+        },
+        "ㅠ": {
+          "char": "ㅠ",
+          "unicode": "U+3160",
+          "datasetClassId": "EXT_3160",
+          "lastScore": 61,
+          "bestScore": 61,
+          "attempts": 1,
+          "updatedAt": "2026-12-10T17:37:35.343Z"
+        },
+        "ㅡ": {
+          "char": "ㅡ",
+          "unicode": "U+3161",
+          "datasetClassId": "EXT_3161",
+          "lastScore": 15,
+          "bestScore": 15,
+          "attempts": 1,
+          "updatedAt": "2026-12-10T17:37:46.701Z"
         }
       },
       "topikResults": [
@@ -741,6 +807,54 @@
         }
       ],
       "studyHistory": [
+        {
+          "id": "pomo-1797198354898",
+          "type": "pomodoro",
+          "title": "Hoàn thành Pomodoro: Pomodoro #2: Ôn 20 thẻ Flashcard đến hạn & dễ nhầm",
+          "detail": "Thời lượng: 25 phút · Chuỗi Streak: 1 ngày",
+          "xpEarned": 105,
+          "timestamp": "2026-12-13T21:45:54.900Z"
+        },
+        {
+          "id": "pomo-1797196630699",
+          "type": "pomodoro",
+          "title": "Hoàn thành Pomodoro: Pomodoro #1: Buổi 2: Nguyên âm cơ bản 2: ㅛ ㅜ ㅠ ㅡ ㅣ",
+          "detail": "Thời lượng: 25 phút · Chuỗi Streak: 1 ngày",
+          "xpEarned": 105,
+          "timestamp": "2026-12-13T21:17:10.700Z"
+        },
+        {
+          "id": "hw_1796924266701_ㅡ",
+          "type": "handwriting",
+          "title": "Luyện viết chữ Hàn \"ㅡ\" (U+3161)",
+          "detail": "Điểm đạt được: 15/100 (Cao nhất: 15/100 · Lần thử #1)",
+          "xpEarned": 10,
+          "timestamp": "2026-12-10T17:37:46.701Z"
+        },
+        {
+          "id": "hw_1796924255343_ㅠ",
+          "type": "handwriting",
+          "title": "Luyện viết chữ Hàn \"ㅠ\" (U+3160)",
+          "detail": "Điểm đạt được: 61/100 (Cao nhất: 61/100 · Lần thử #1)",
+          "xpEarned": 10,
+          "timestamp": "2026-12-10T17:37:35.343Z"
+        },
+        {
+          "id": "hw_1796924240518_ㅜ",
+          "type": "handwriting",
+          "title": "Luyện viết chữ Hàn \"ㅜ\" (U+315C)",
+          "detail": "Điểm đạt được: 60/100 (Cao nhất: 60/100 · Lần thử #1)",
+          "xpEarned": 10,
+          "timestamp": "2026-12-10T17:37:20.517Z"
+        },
+        {
+          "id": "hw_1796917235999_가",
+          "type": "handwriting",
+          "title": "Luyện viết chữ Hàn \"가\" (U+AC00)",
+          "detail": "Điểm đạt được: 46/100 (Cao nhất: 59/100 · Lần thử #3)",
+          "xpEarned": 10,
+          "timestamp": "2026-12-10T15:40:35.997Z"
+        },
         {
           "id": "hw_1796019311135_그",
           "type": "handwriting",

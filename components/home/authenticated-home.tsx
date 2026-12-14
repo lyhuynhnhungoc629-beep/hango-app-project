@@ -2,100 +2,17 @@
 
 import Link from 'next/link'
 import {
-  BarChart3,
-  BookOpen,
   Brain,
   ChevronRight,
   Clock,
-  FileText,
   Flame,
-  Home,
-  Layers,
-  MessageSquare,
-  Mic,
-  PenTool,
   ShieldCheck,
-  Timer,
   Trophy,
 } from 'lucide-react'
 import { AppShell } from '@/components/hango/app-shell'
 import { ProfileBanner } from '@/components/dashboard/profile-banner'
 import { useAuth } from '@/lib/auth-context'
-
-const navCards = [
-  {
-    href: '/learning-path',
-    title: 'Lộ trình học 7 Chặng',
-    desc: 'Hành trình dọc 7 chặng từ bảng chữ cái Hangeul 9 buổi đến TOPIK 6급, mở khóa tuần tự theo bài kiểm tra.',
-    badge: '7 Chặng · TOPIK',
-    icon: Layers,
-    iconBg: 'bg-[#22C55E] text-slate-950',
-    cta: 'Vào lộ trình học',
-  },
-  {
-    href: '/flashcard',
-    title: 'Học từ vựng Flashcard',
-    desc: 'Khám phá thư viện chủ đề từ vựng tiếng Hàn, lật thẻ 3D thông minh (SRS) và nghe phát âm chuẩn.',
-    badge: 'Ôn tập SRS',
-    icon: BookOpen,
-    iconBg: 'bg-[#8B5CF6] text-white',
-    cta: 'Vào học từ vựng',
-  },
-  {
-    href: '/topik',
-    title: 'Thi thử TOPIK I & II',
-    desc: 'Làm đề Nghe & Đọc có bấm giờ đếm ngược bám sát cấu trúc đề thi thật.',
-    badge: 'Đề thi chuẩn',
-    icon: FileText,
-    iconBg: 'bg-[#3B82F6] text-white',
-    cta: 'Bắt đầu làm đề',
-  },
-  {
-    href: '/ai',
-    title: 'AI Hội thoại nhập vai',
-    desc: 'Thực hành giao tiếp tiếng Hàn tại nhà hàng, sân bay, mua sắm, bệnh viện.',
-    badge: '4 tình huống',
-    icon: MessageSquare,
-    iconBg: 'bg-[#06B6D4] text-white',
-    cta: 'Trò chuyện với AI',
-  },
-  {
-    href: '/ai?tab=pronounce',
-    title: 'AI Chấm điểm phát âm',
-    desc: 'Thu âm giọng đọc tiếng Hàn và nhận phân tích chi tiết từng âm tiết.',
-    badge: 'Nhận diện giọng nói',
-    icon: Mic,
-    iconBg: 'bg-[#10B981] text-white',
-    cta: 'Luyện phát âm',
-  },
-  {
-    href: '/ai?tab=handwriting',
-    title: 'Luyện viết chữ Hàn',
-    desc: 'Viết chữ Hàn trên bảng ô ly, đối chiếu nét chữ mẫu chuẩn và chấm điểm độ cân đối.',
-    badge: 'Bảng viết ô ly',
-    icon: PenTool,
-    iconBg: 'bg-[#EC4899] text-white',
-    cta: 'Tập viết chữ Hàn',
-  },
-  {
-    href: '/study-room',
-    title: 'Phòng học ảo Pomodoro',
-    desc: 'Tập trung học bài với đồng hồ Pomodoro, nhạc Lofi/tiếng mưa và mục tiêu ngày.',
-    badge: '+100 XP / 25p',
-    icon: Timer,
-    iconBg: 'bg-[#F59E0B] text-slate-950',
-    cta: 'Vào phòng học',
-  },
-  {
-    href: '/dashboard',
-    title: 'Thống kê & Tiến độ',
-    desc: 'Theo dõi biểu đồ giờ học hàng tuần, lịch sử điểm thi thử và từ vựng đã thuộc.',
-    badge: 'Dashboard',
-    icon: BarChart3,
-    iconBg: 'bg-[#2563EB] text-white',
-    cta: 'Xem thống kê',
-  },
-]
+import { HANGO_BOOKS } from '@/lib/hango-books-data'
 
 const reviewWords = [
   { ko: '사과', vi: 'Quả táo', level: 'TOPIK I' },
@@ -205,44 +122,67 @@ export function AuthenticatedHome() {
             </ul>
           </section>
 
-          {/* Danh sách chức năng học tập */}
-          <section aria-labelledby="quick-nav-heading">
-            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {navCards.map(({ href, title, desc, badge, icon: Icon, iconBg, cta }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="group flex h-full flex-col justify-between rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)] transition-all hover:-translate-y-0.5 hover:shadow-md"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`flex size-12 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-900 shadow-[0_2px_0_rgba(15,23,42,0.15)] ${iconBg}`}
-                        >
-                          <Icon className="size-6" aria-hidden="true" />
-                        </span>
-                        <span className="rounded-md border border-amber-400 bg-[#FEF08A] px-2.5 py-0.5 text-[11px] font-bold text-amber-950">
-                          {badge}
-                        </span>
-                      </div>
-                      <h2 className="mt-4 text-base font-extrabold text-slate-900 group-hover:text-[#2563EB]">
-                        {title}
-                      </h2>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{desc}</p>
-                    </div>
+          {/* Bộ 6 quyển tài liệu HANGO TOPIK 1–6 (Giáo trình Tiếng Hàn Tổng Hợp) */}
+          <section
+            aria-labelledby="hango-books-heading"
+            className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)] md:p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4 border-l-4 border-[#7C3AED] pl-4">
+              <div className="flex items-center gap-3.5">
+                <img
+                  src="/images/mascot/hango-cheer.png"
+                  alt="Linh vật HANGO"
+                  className="h-16 w-auto shrink-0 object-contain drop-shadow-sm"
+                />
+                <div>
+                  <h2 id="hango-books-heading" className="text-xl font-black tracking-tight text-slate-900 md:text-2xl">
+                    HANGO TOPIK 1–6
+                  </h2>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600 md:text-sm">
+                    Tổng hợp từ vựng &amp; ngữ pháp từ 6 quyển Giáo trình Tiếng Hàn Tổng Hợp · chia chủ đề, tách nhỏ để học cuốn chiếu.
+                  </p>
+                </div>
+              </div>
+            </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-3">
-                      <span className="text-xs font-bold text-slate-800 group-hover:text-[#2563EB]">
-                        {cta}
-                      </span>
-                      <span className="flex size-7 items-center justify-center rounded-lg border border-slate-800 bg-[#2563EB] text-white">
-                        <ChevronRight className="size-4" aria-hidden="true" />
-                      </span>
+            <div
+              className="mt-5"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))',
+                gap: '14px',
+              }}
+            >
+              {HANGO_BOOKS.map((book) => (
+                <Link
+                  key={book.level}
+                  href={`/books/${book.level}`}
+                  className="group flex flex-col overflow-hidden rounded-2xl border-[1.5px] border-slate-800 bg-white shadow-[0_2px_0_rgba(15,23,42,0.1)] transition-all hover:-translate-y-1 hover:shadow-md"
+                >
+                  <div className="relative w-full overflow-hidden bg-white p-2 pb-1.5">
+                    <img
+                      src={book.coverImage}
+                      alt={book.title}
+                      className="aspect-[5/7] w-full rounded-xl object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between border-t-[1.5px] border-slate-800 bg-white p-2.5">
+                    <div>
+                      <p className="text-xs font-black text-slate-900 group-hover:text-[#7C3AED]">
+                        {book.title}
+                      </p>
+                      <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-slate-600">
+                        {book.shortDesc}
+                      </p>
                     </div>
-                  </Link>
-                </li>
+                    <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-[#6D28D9]">
+                      <span>{book.vocabLessons.length} bài</span>
+                      <ChevronRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                  </div>
+                </Link>
               ))}
-            </ul>
+            </div>
           </section>
 
           {/* Từ vựng cần ôn hôm nay */}

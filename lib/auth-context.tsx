@@ -105,9 +105,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const verifyBackendSession = useCallback(
     async (activeToken: string): Promise<UserProfile | null> => {
+      const controller = new AbortController()
+      const timer = window.setTimeout(() => controller.abort(), 6000)
       try {
         const res = await fetch('/api/auth/login', {
           method: 'GET',
+          signal: controller.signal,
           headers: {
             Authorization: `Bearer ${activeToken}`,
           },
@@ -126,6 +129,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return data.user as UserProfile
       } catch {
         return null
+      } finally {
+        window.clearTimeout(timer)
       }
     },
     [clearAuthSession],
@@ -140,39 +145,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true
+    // Failsafe: không bao giờ để trạng thái loading bị treo vô hạn
+    const safetyTimer = window.setTimeout(() => {
+      if (mounted) setLoading(false)
+    }, 6000)
+
     const init = async () => {
-      let savedToken: string | null = null
       try {
-        savedToken = localStorage.getItem('hango_auth_token')
-      } catch {
-        // ignore
-      }
+        let savedToken: string | null = null
+        try {
+          savedToken = localStorage.getItem('hango_auth_token')
+        } catch {
+          // ignore
+        }
 
-      if (savedToken) {
-        setToken(savedToken)
-        persistTokenClientSide(savedToken)
-        await verifyBackendSession(savedToken)
-      }
-
-      if (mounted) {
-        setLoading(false)
+        if (savedToken) {
+          setToken(savedToken)
+          persistTokenClientSide(savedToken)
+          await verifyBackendSession(savedToken)
+        } else {
+          setToken(null)
+          setProfile(null)
+        }
+      } finally {
+        if (mounted) {
+          window.clearTimeout(safetyTimer)
+          setLoading(false)
+        }
       }
     }
 
     void init()
 
     if (!isFirebaseConfigured || !auth) {
-      return
+      return () => {
+        mounted = false
+        window.clearTimeout(safetyTimer)
+      }
     }
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (!mounted) return
       setUser(firebaseUser)
       if (firebaseUser) {
+        const controller = new AbortController()
+        const timer = window.setTimeout(() => controller.abort(), 6000)
         try {
           const idToken = await firebaseUser.getIdToken()
           const res = await fetch('/api/auth/login', {
             method: 'POST',
+            signal: controller.signal,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               firebaseIdToken: idToken,
@@ -193,12 +215,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         } catch {
           // ignore
+        } finally {
+          window.clearTimeout(timer)
+          if (mounted) {
+            window.clearTimeout(safetyTimer)
+            setLoading(false)
+          }
+        }
+      } else {
+        // Nhánh else rõ ràng: người dùng chưa đăng nhập Firebase -> kiểm tra nếu cũng không có token nội bộ thì tắt loading ngay
+        let hasLocalToken = false
+        try {
+          hasLocalToken = Boolean(localStorage.getItem('hango_auth_token'))
+        } catch {
+          // ignore
+        }
+        if (!hasLocalToken && mounted) {
+          setToken(null)
+          setProfile(null)
+          window.clearTimeout(safetyTimer)
+          setLoading(false)
         }
       }
     })
 
     return () => {
       mounted = false
+      window.clearTimeout(safetyTimer)
       unsubscribe()
     }
   }, [clearAuthSession, verifyBackendSession])
@@ -206,11 +249,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithEmail = async (email: string, password: string): Promise<UserProfile> => {
     setLockedMessage(null)
     let firebaseUid: string | undefined
+    let firebaseIdToken: string | undefined
 
     if (isFirebaseConfigured && auth) {
       try {
         const cred = await signInWithEmailAndPassword(auth, email, password)
         firebaseUid = cred.user.uid
+        firebaseIdToken = await cred.user.getIdToken()
       } catch {
         // Tiếp tục xác thực qua Backend API nếu Firebase Console chưa bật Email/Password provider
       }
@@ -219,7 +264,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ uid: firebaseUid, email, password }),
+      body: JSON.stringify({ uid: firebaseUid, email, password, firebaseIdToken }),
     })
     const data = await res.json()
 

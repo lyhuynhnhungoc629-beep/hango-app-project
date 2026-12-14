@@ -182,14 +182,17 @@ export default function SettingsPage() {
 
     setSavingPassword(true)
     try {
-      let firebaseUpdated = false
+      const hasFirebasePasswordProvider = Boolean(
+        user &&
+          user.email &&
+          user.providerData?.some((p) => p.providerId === 'password'),
+      )
 
-      if (user && user.email) {
+      if (hasFirebasePasswordProvider && user && user.email) {
         try {
           const cred = EmailAuthProvider.credential(user.email, currentPassword)
           await reauthenticateWithCredential(user, cred)
           await updatePassword(user, newPassword)
-          firebaseUpdated = true
         } catch (fbErr) {
           const msg = fbErr instanceof Error ? fbErr.message : ''
           if (msg.includes('wrong-password') || msg.includes('invalid-credential')) {
@@ -198,6 +201,16 @@ export default function SettingsPage() {
           if (msg.includes('requires-recent-login')) {
             throw new Error('Vui lòng đăng xuất và đăng nhập lại trước khi đổi mật khẩu.')
           }
+          if (msg.includes('weak-password')) {
+            throw new Error('Mật khẩu mới quá yếu. Vui lòng chọn mật khẩu mạnh hơn (ít nhất 6 ký tự).')
+          }
+          if (msg.includes('too-many-requests')) {
+            throw new Error('Bạn đã thử quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.')
+          }
+          if (msg.includes('network-request-failed')) {
+            throw new Error('Lỗi kết nối mạng tới Firebase. Vui lòng kiểm tra Internet và thử lại.')
+          }
+          throw new Error('Không thể cập nhật mật khẩu trên Firebase. Vui lòng thử lại sau.')
         }
       }
 
@@ -211,7 +224,6 @@ export default function SettingsPage() {
           action: 'change_password',
           currentPassword,
           newPassword,
-          firebaseUpdated,
         }),
       })
       const data = await res.json()
@@ -261,7 +273,7 @@ export default function SettingsPage() {
   return (
     <AppShell>
       <RequireAuth>
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-3 py-6 md:px-8">
           {/* Tiêu đề trang Cài đặt */}
           <header className="rounded-2xl border-[1.5px] border-slate-800 bg-white p-5 shadow-[0_2px_0_rgba(15,23,42,0.06)]">
             <div className="flex items-center gap-3">

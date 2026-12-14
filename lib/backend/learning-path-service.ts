@@ -1438,17 +1438,25 @@ export async function submitExerciseForUser(
     FOR JSON PATH;
   `)
 
-  // Chuẩn hóa map câu trả lời của học viên: questionId -> selectedOptionId
+  // Chuẩn hóa map câu trả lời của học viên: questionId -> selectedOptionId (loại bỏ giá trị NaN để tránh lỗi SQL)
   const answerMap = new Map<number, number>()
   if (Array.isArray(payload.answers)) {
     for (const item of payload.answers) {
       if (item && item.questionId) {
-        answerMap.set(Number(item.questionId), Number(item.selectedOptionId))
+        const qId = Number(item.questionId)
+        const optId = Number(item.selectedOptionId)
+        if (Number.isFinite(qId) && Number.isFinite(optId)) {
+          answerMap.set(qId, optId)
+        }
       }
     }
   } else if (payload.answers && typeof payload.answers === 'object') {
     for (const [k, v] of Object.entries(payload.answers)) {
-      answerMap.set(Number(k), Number(v))
+      const qId = Number(k)
+      const optId = Number(v)
+      if (Number.isFinite(qId) && Number.isFinite(optId)) {
+        answerMap.set(qId, optId)
+      }
     }
   }
 
@@ -1594,6 +1602,12 @@ export async function submitExerciseForUser(
       WHERE a.LessonId = @LessonId AND a.ActivityType = 'final_test'
         AND NOT EXISTS (SELECT 1 FROM dbo.UserActivityProgress uap WHERE uap.UserUid = @Uid AND uap.ActivityId = a.ActivityId);
 
+      -- Kiểm tra xem buổi học này đã hoàn thành trước đó chưa (tránh farm XP & lùi CurrentLessonId khi làm lại)
+      DECLARE @WasAlreadyCompleted BIT = CASE
+        WHEN EXISTS (SELECT 1 FROM dbo.UserLessonProgress WHERE UserUid = @Uid AND LessonId = @LessonId AND UnlockStatus = 'Completed')
+        THEN 1 ELSE 0
+      END;
+
       -- Hoàn thành buổi học hiện tại (100%)
       DECLARE @TotReq INT = (SELECT COUNT(*) FROM dbo.LessonActivities WHERE LessonId = @LessonId AND IsRequired = 1 AND Status = 'Published');
       UPDATE dbo.UserLessonProgress
@@ -1689,18 +1703,21 @@ export async function submitExerciseForUser(
       DECLARE @NextActiveActId INT = (SELECT TOP 1 ActivityId FROM dbo.LessonActivities WHERE LessonId = @NextActiveLessonId AND Status = 'Published' ORDER BY DisplayOrder ASC);
 
       UPDATE dbo.UserLearningProgress
-      SET CurrentLevelId = @NextActiveLevelId,
-          CurrentLessonId = @NextActiveLessonId,
-          CurrentActivityId = @NextActiveActId,
+      SET CurrentLevelId = CASE WHEN @WasAlreadyCompleted = 0 THEN @NextActiveLevelId ELSE CurrentLevelId END,
+          CurrentLessonId = CASE WHEN @WasAlreadyCompleted = 0 THEN @NextActiveLessonId ELSE CurrentLessonId END,
+          CurrentActivityId = CASE WHEN @WasAlreadyCompleted = 0 THEN @NextActiveActId ELSE CurrentActivityId END,
           CompletedLessonsCount = @AllComp,
           OverallProgressPercent = @AllPct,
-          TotalXpEarned = TotalXpEarned + 50,
+          TotalXpEarned = CASE WHEN @WasAlreadyCompleted = 0 THEN TotalXpEarned + 50 ELSE TotalXpEarned END,
           LastAccessedAt = SYSUTCDATETIME(),
           UpdatedAt = SYSUTCDATETIME()
       WHERE UserUid = @Uid;
 
-      INSERT INTO dbo.UserStudySessions (UserUid, LessonId, SessionType, DurationSeconds, XpEarned, SummaryText)
-      VALUES (@Uid, @LessonId, 'lesson_complete', @Dur, 50, ${sqlStr('Vượt qua bài kiểm tra (' + scorePercent + '%) và hoàn thành: ' + meta.LessonTitle)});
+      IF @WasAlreadyCompleted = 0
+      BEGIN
+        INSERT INTO dbo.UserStudySessions (UserUid, LessonId, SessionType, DurationSeconds, XpEarned, SummaryText)
+        VALUES (@Uid, @LessonId, 'lesson_complete', @Dur, 50, ${sqlStr('Vượt qua bài kiểm tra (' + scorePercent + '%) và hoàn thành: ' + meta.LessonTitle)});
+      END
     END
     ELSE
     BEGIN

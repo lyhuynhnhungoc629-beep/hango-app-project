@@ -164,10 +164,14 @@ function renderTopicIcon(iconName: string, className = 'size-5') {
   }
 }
 
+function getLocalDateStr(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 function isSrsDueToday(state?: SrsState): boolean {
   if (!state?.NgayOnTiepTheo) return false
-  const today = new Date().toISOString().slice(0, 10)
-  return state.NgayOnTiepTheo <= today
+  return state.NgayOnTiepTheo.slice(0, 10) <= getLocalDateStr()
 }
 
 function buildDefaultStudentTopics(vocabList: VocabularyItem[]): StudentTopicOption[] {
@@ -299,19 +303,59 @@ export function FlashcardStudy() {
     return () => controller.abort()
   }, [token, isAdmin, fallbackTopics])
 
-  // Nạp dữ liệu SRS đã lưu trong localStorage & đồng bộ từ Backend (/api/srs/review) theo VocabId
+  // Nạp dữ liệu SRS đã lưu trong localStorage (gắn theo uid để tránh trộn giữa các tài khoản) & đồng bộ từ Backend (/api/srs/review)
+  const activeUid = profile?.uid || user?.uid || 'guest'
+  const srsStorageKey = `hango_srs_progress_${activeUid}`
+  const aiSavedKey = `hango_saved_ai_flashcards_${activeUid}`
+  const [aiSavedCards, setAiSavedCards] = useState<
+    Array<{ ko: string; roman: string; meaning: string; savedAt: string }>
+  >([])
+
+  useEffect(() => {
+    if (isAdmin) return
+    const loadSaved = () => {
+      try {
+        const raw = localStorage.getItem(aiSavedKey)
+        const parsed = raw ? JSON.parse(raw) : []
+        setAiSavedCards(Array.isArray(parsed) ? parsed : [])
+      } catch {
+        setAiSavedCards([])
+      }
+    }
+    loadSaved()
+    const onSaved = (e: Event) => {
+      const ce = e as CustomEvent<Array<{ ko: string; roman: string; meaning: string; savedAt: string }>>
+      if (Array.isArray(ce.detail)) setAiSavedCards(ce.detail)
+      else loadSaved()
+    }
+    window.addEventListener('hango:ai-flashcard-saved', onSaved)
+    return () => window.removeEventListener('hango:ai-flashcard-saved', onSaved)
+  }, [aiSavedKey, isAdmin])
+
+  const removeAiSavedCard = (ko: string) => {
+    setAiSavedCards((prev) => {
+      const next = prev.filter((item) => item.ko !== ko)
+      try {
+        localStorage.setItem(aiSavedKey, JSON.stringify(next))
+      } catch {
+        // ignore
+      }
+      return next
+    })
+  }
+
   useEffect(() => {
     if (isAdmin) return
     let localData: Record<string, SrsState> = {}
     try {
-      const saved = localStorage.getItem('hango_srs_progress')
+      const saved = localStorage.getItem(srsStorageKey)
       if (saved) {
         localData = JSON.parse(saved)
-        setSrsMap(localData)
       }
     } catch {
       // ignore
     }
+    setSrsMap(localData)
 
     if (!token) return
     fetch('/api/srs/review', {
@@ -325,7 +369,7 @@ export function FlashcardStudy() {
           const merged = { ...localData, ...json.progress.srsProgress }
           setSrsMap(merged)
           try {
-            localStorage.setItem('hango_srs_progress', JSON.stringify(merged))
+            localStorage.setItem(srsStorageKey, JSON.stringify(merged))
           } catch {
             // ignore
           }
@@ -334,7 +378,7 @@ export function FlashcardStudy() {
       .catch(() => {
         // ignore
       })
-  }, [token, isAdmin])
+  }, [token, isAdmin, srsStorageKey])
 
   // Lọc danh sách chủ đề trên màn hình Thư viện chủ đề (Step 1)
   const filteredTopics = useMemo(() => {
@@ -407,7 +451,9 @@ export function FlashcardStudy() {
 
   // Gọi API GET /api/vocabularies/[id] khi mở ngăn Chi tiết từ vựng
   useEffect(() => {
+    setDetailData(null)
     if (!panelOpen || !drawerWord || !token || isAdmin) return
+    let cancelled = false
     fetch(`/api/vocabularies/${encodeURIComponent(drawerWord.id)}`, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -415,13 +461,16 @@ export function FlashcardStudy() {
     })
       .then((r) => r.json())
       .then((json) => {
-        if (json.success && json.data) {
+        if (!cancelled && json.success && json.data) {
           setDetailData(json.data)
         }
       })
       .catch(() => {
         // ignore
       })
+    return () => {
+      cancelled = true
+    }
   }, [panelOpen, drawerWord, token, isAdmin])
 
   // Nếu người dùng có role Admin: mở giao diện Quản lý Flashcard trên cùng mục sidebar /flashcard
@@ -519,13 +568,25 @@ export function FlashcardStudy() {
 
   // Xử lý đánh giá SRS: Tính KhoangCachNgay và NgayOnTiepTheo + Gọi POST /api/srs/review (dùng chung theo VocabId)
   const handleSrsReview = async (rating: SrsRating) => {
-    const newState = calculateSrsSchedule(activeStudyWord.id, rating, currentSrs)
-    const nextMap = { ...srsMap, [activeStudyWord.id]: newState }
+    const reviewedWord = activeStudyWord
+    const prevSrs = currentSrs
+    const newState = calculateSrsSchedule(reviewedWord.id, rating, prevSrs)
+    const nextMap = { ...srsMap, [reviewedWord.id]: newState }
+    const willBeRemovedFromDeck =
+      wordSrsFilter === 'unlearned' ||
+      (wordSrsFilter === 'due' && !isSrsDueToday(newState))
+
     setSrsMap(nextMap)
-    setLastSrsBanner({ wordKo: activeStudyWord.ko, state: newState })
+    setLastSrsBanner({ wordKo: reviewedWord.ko, state: newState })
+    if (willBeRemovedFromDeck) {
+      // Thẻ hiện tại bị lọc ra khỏi studyDeck -> thẻ kế tiếp tự trượt vào đúng vị trí index hiện tại
+      setFlipped(false)
+    } else {
+      go(1)
+    }
 
     try {
-      localStorage.setItem('hango_srs_progress', JSON.stringify(nextMap))
+      localStorage.setItem(srsStorageKey, JSON.stringify(nextMap))
     } catch {
       // ignore
     }
@@ -538,20 +599,18 @@ export function FlashcardStudy() {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
-          vocabId: activeStudyWord.id,
-          wordKo: activeStudyWord.ko,
-          meaning: activeStudyWord.meaning,
+          vocabId: reviewedWord.id,
+          wordKo: reviewedWord.ko,
+          meaning: reviewedWord.meaning,
           rating,
           uid: profile?.uid || user?.uid || null,
-          previous: currentSrs,
+          previous: prevSrs,
         }),
       })
       void refreshProfile()
     } catch {
       // ignore network error
     }
-
-    go(1)
   }
 
   const totalLearnedAllTopics = useMemo(
@@ -600,6 +659,65 @@ export function FlashcardStudy() {
                   </div>
                 </div>
               </div>
+
+              {/* KHU VỰC TỪ VỰNG ĐÃ LƯU TỪ AI 쌤 */}
+              {aiSavedCards.length > 0 && (
+                <div className="mt-5 rounded-2xl border-[1.5px] border-violet-400 bg-violet-50/70 p-4 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <img
+                        src="/images/mascot/ai-ssem.png"
+                        alt="AI 쌤"
+                        className="size-8 object-contain"
+                      />
+                      <div>
+                        <h2 className="text-sm font-black text-slate-900">
+                          Từ đã lưu từ AI 쌤 ({aiSavedCards.length})
+                        </h2>
+                        <p className="text-[11px] font-medium text-slate-600">
+                          Các từ vựng và cặp nguyên âm dễ nhầm bạn vừa lưu khi trò chuyện cùng AI 쌤.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {aiSavedCards.map((item) => (
+                      <div
+                        key={item.ko}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-violet-200 bg-white px-3 py-2.5 shadow-xs"
+                      >
+                        <div className="min-w-0">
+                          <p lang="ko" className="text-base font-black text-slate-900 truncate">
+                            {item.ko}
+                          </p>
+                          {item.roman && (
+                            <p className="text-[11px] font-bold text-violet-700">[{item.roman}]</p>
+                          )}
+                          <p className="text-xs font-medium text-slate-600 truncate">{item.meaning}</p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={(e) => speakWord(e, item.ko)}
+                            title="Nghe phát âm"
+                            className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100"
+                          >
+                            <Volume2 className="size-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeAiSavedCard(item.ko)}
+                            title="Xóa thẻ đã lưu"
+                            className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                          >
+                            <X className="size-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* 4 THẺ THỐNG KÊ TỔNG QUAN CÂN ĐỐI */}
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -9,7 +9,7 @@ import { ProfileBanner } from '@/components/dashboard/profile-banner'
 import { useAuth } from '@/lib/auth-context'
 import type { UserLearningProgress } from '@/lib/backend/user-store'
 
-const reviewWords = [
+const starterReviewWords = [
   { ko: '사과', vi: 'Quả táo' },
   { ko: '친구', vi: 'Bạn bè' },
   { ko: '날씨', vi: 'Thời tiết' },
@@ -42,10 +42,39 @@ export default function DashboardPage() {
   const totalMinutes = profile?.totalStudyMinutes ?? 0
   const learnedVocab = profile?.learnedVocabCount ?? 0
   const topikList = progress?.topikResults || []
-  const avgScore =
-    topikList.length > 0
-      ? Math.round(topikList.reduce((acc, r) => acc + r.score, 0) / topikList.length)
-      : 0
+
+  // Lấy tối đa 5 từ SRS đến hạn / dễ nhầm thực tế của học viên (nếu học viên mới chưa có dữ liệu SRS thì dùng 5 từ gợi ý cơ bản)
+  const reviewWords = (() => {
+    const entries = Object.values(progress?.srsProgress || {}).filter(
+      (s) => Boolean(s?.wordKo && s?.meaning),
+    )
+    if (entries.length === 0) return starterReviewWords
+    const nowLocal = new Date()
+    const todayStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`
+    const ranked = [...entries].sort((a, b) => {
+      const aDue = a.NgayOnTiepTheo && a.NgayOnTiepTheo.slice(0, 10) <= todayStr ? 0 : 1
+      const bDue = b.NgayOnTiepTheo && b.NgayOnTiepTheo.slice(0, 10) <= todayStr ? 0 : 1
+      if (aDue !== bDue) return aDue - bDue
+      return (a.HeSoGhiNho ?? 2.5) - (b.HeSoGhiNho ?? 2.5)
+    })
+    return ranked.slice(0, 5).map((s) => ({
+      ko: String(s.wordKo),
+      vi: String(s.meaning),
+    }))
+  })()
+  const uniqueMaxScores = Array.from(new Set(topikList.map((r) => r.maxScore || 200)))
+  const avgScoreDisplay = (() => {
+    if (topikList.length === 0) return 'Chưa thi'
+    if (uniqueMaxScores.length === 1) {
+      const avgRaw = Math.round(topikList.reduce((acc, r) => acc + r.score, 0) / topikList.length)
+      return `${avgRaw}/${uniqueMaxScores[0]}`
+    }
+    const avgPct = Math.round(
+      topikList.reduce((acc, r) => acc + (r.score / Math.max(1, r.maxScore || 200)) * 100, 0) /
+        topikList.length,
+    )
+    return `${avgPct}%`
+  })()
 
   const stats = [
     {
@@ -64,7 +93,7 @@ export default function DashboardPage() {
     },
     {
       label: 'Điểm TB thi thử TOPIK',
-      value: topikList.length > 0 ? `${avgScore}/200` : 'Chưa thi',
+      value: avgScoreDisplay,
       delta: topikList.length > 0 ? topikList[0].levelAchieved : 'Hãy làm đề thi thử đầu tiên',
       icon: Trophy,
       iconBg: 'bg-[#F59E0B] text-slate-950',
@@ -126,8 +155,13 @@ export default function DashboardPage() {
           </ul>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <WeeklyStudyChart />
-            <TestScoresChart />
+            <WeeklyStudyChart
+              pomodoroSessions={progress?.pomodoroSessions}
+              topikResults={progress?.topikResults}
+              studyHistory={progress?.studyHistory}
+              totalStudyMinutes={totalMinutes}
+            />
+            <TestScoresChart topikResults={progress?.topikResults} />
           </div>
 
           <section

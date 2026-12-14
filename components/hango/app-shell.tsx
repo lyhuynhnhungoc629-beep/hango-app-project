@@ -6,6 +6,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import {
   AlertCircle,
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   Eye,
   FileText,
   Home,
@@ -46,8 +48,68 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#EEF5FB] p-6 text-sm font-semibold text-slate-600">
-        Đang kiểm tra trạng thái đăng nhập...
+      <div className="relative flex min-h-screen bg-[#EEF5FB] text-slate-900">
+        {/* Skeleton Sidebar */}
+        <aside className="hidden w-20 shrink-0 border-r-[1.5px] border-slate-300 bg-white/90 p-4 md:flex md:flex-col lg:w-64">
+          <div className="flex items-center gap-3">
+            <div className="size-10 animate-pulse rounded-2xl bg-violet-200" />
+            <div className="hidden flex-1 space-y-2 lg:block">
+              <div className="h-4 w-24 animate-pulse rounded bg-slate-200" />
+              <div className="h-2.5 w-16 animate-pulse rounded bg-slate-100" />
+            </div>
+          </div>
+          <div className="mt-8 space-y-2.5">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="h-10 animate-pulse rounded-xl bg-slate-100" />
+            ))}
+          </div>
+        </aside>
+
+        {/* Skeleton Main Workspace */}
+        <div className="flex-1 p-4 md:p-8">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <div className="h-32 animate-pulse rounded-2xl border-[1.5px] border-slate-200 bg-white/80 p-6">
+              <div className="h-6 w-64 rounded-lg bg-slate-200" />
+              <div className="mt-3 h-4 w-96 max-w-full rounded bg-slate-100" />
+            </div>
+            <div className="grid gap-6 lg:grid-cols-3">
+              {[1, 2, 3].map((card) => (
+                <div
+                  key={card}
+                  className="h-80 animate-pulse rounded-2xl border-[1.5px] border-slate-200 bg-white/80 p-6"
+                >
+                  <div className="h-5 w-36 rounded bg-slate-200" />
+                  <div className="mt-6 h-40 rounded-xl bg-slate-100" />
+                  <div className="mt-5 h-10 rounded-xl bg-slate-200/80" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Branded HANGO Spinner Overlay */}
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border-[1.5px] border-slate-800 bg-white/95 px-7 py-5 shadow-xl backdrop-blur-sm">
+            <div className="relative flex size-14 items-center justify-center">
+              <span
+                className="absolute inset-0 animate-spin rounded-full border-[3px] border-violet-200 border-t-[#7C3AED]"
+                aria-hidden="true"
+              />
+              <span
+                style={{ backgroundColor: '#7C3AED', color: '#FFFFFF' }}
+                className="flex size-10 items-center justify-center rounded-xl text-lg font-black shadow-sm"
+              >
+                H
+              </span>
+            </div>
+            <div className="text-center">
+              <p className="text-sm font-black tracking-tight text-slate-900">HANGO</p>
+              <p className="mt-0.5 text-xs font-semibold text-slate-500">
+                Đang đồng bộ không gian học tập...
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     )
   }
@@ -81,21 +143,35 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-const studentNav = [
+interface NavItem {
+  href: string
+  label: string
+  icon: typeof Home
+  children?: Array<{ href: string; label: string; icon: typeof Home }>
+}
+
+const studentNav: NavItem[] = [
   { href: '/', label: 'Trang chủ', icon: Home },
   { href: '/learning-path', label: 'Lộ trình', icon: Layers },
   { href: '/flashcard', label: 'Flashcard', icon: BookOpen },
   { href: '/topik', label: 'Thi thử TOPIK', icon: FileText },
-  { href: '/ai', label: 'AI Chat', icon: MessageSquare },
-  { href: '/ai?tab=pronounce', label: 'Phát âm', icon: Mic },
-  { href: '/ai?tab=handwriting', label: 'Luyện viết', icon: PenTool },
+  {
+    href: '/ai',
+    label: 'Luyện tập AI',
+    icon: Sparkles,
+    children: [
+      { href: '/ai', label: 'AI Chat', icon: MessageSquare },
+      { href: '/ai?tab=pronounce', label: 'Phát âm', icon: Mic },
+      { href: '/ai?tab=handwriting', label: 'Luyện viết', icon: PenTool },
+    ],
+  },
   { href: '/study-room', label: 'Phòng học', icon: Timer },
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/leaderboard', label: 'Bảng xếp hạng', icon: Trophy },
   { href: '/settings', label: 'Cài đặt', icon: Settings },
 ]
 
-const adminNav = [
+const adminNav: NavItem[] = [
   { href: '/admin?tab=overview', label: 'Tổng quan', icon: LayoutDashboard },
   { href: '/admin?tab=users', label: 'Người dùng', icon: Users },
   { href: '/admin?tab=learning-path', label: 'Lộ trình', icon: Layers },
@@ -120,10 +196,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [currentSearch, setCurrentSearch] = useState('')
   const [adminViewMode, setAdminViewMode] = useState<'admin' | 'student'>('admin')
   const [showProfileMenu, setShowProfileMenu] = useState(false)
+  const [aiMenuOpen, setAiMenuOpen] = useState(false)
   const profileMenuRef = useRef<HTMLDivElement>(null)
+
+  const toggleAiMenu = () => {
+    setAiMenuOpen((prev) => {
+      const next = !prev
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem('hango_ai_menu_open', next ? '1' : '0')
+        } catch {
+          // ignore
+        }
+      }
+      return next
+    })
+  }
 
   useEffect(() => {
     setShowProfileMenu(false)
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('hango_ai_menu_open')
+      if (saved === null) {
+        setAiMenuOpen(pathname.startsWith('/ai'))
+      } else {
+        setAiMenuOpen(saved === '1')
+      }
+    }
   }, [pathname])
 
   useEffect(() => {
@@ -233,7 +332,96 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </span>
       </Link>
       <nav aria-label="Ứng dụng" className="mt-7 flex flex-1 flex-col gap-1.5 overflow-y-auto pr-0.5">
-        {nav.map(({ href, label, icon: Icon }) => {
+        {nav.map((item) => {
+          const { href, label, icon: Icon, children } = item
+          if (children && children.length > 0) {
+            const hasActiveChild = children.some((c) => isNavActive(c.href))
+            return (
+              <div key={label} className="flex flex-col">
+                <button
+                  type="button"
+                  onClick={toggleAiMenu}
+                  aria-expanded={aiMenuOpen}
+                  title={label}
+                  className={cn(
+                    'group flex size-12 items-center justify-center gap-3 rounded-xl font-semibold transition-all duration-150 lg:h-11 lg:w-full lg:justify-start lg:px-3',
+                    hasActiveChild && !aiMenuOpen
+                      ? 'border-[1.5px] border-slate-800 bg-violet-50 font-bold text-[#6D28D9]'
+                      : 'border border-transparent text-slate-700 hover:border-slate-300 hover:bg-slate-100/90 hover:text-slate-900',
+                  )}
+                >
+                  <Icon
+                    strokeWidth={1.75}
+                    className={cn(
+                      'size-5 shrink-0 transition-transform duration-150 group-hover:scale-105',
+                      hasActiveChild ? 'text-[#7C3AED]' : 'text-slate-500 group-hover:text-slate-900',
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="hidden flex-1 text-left text-sm lg:inline">{label}</span>
+                  {aiMenuOpen ? (
+                    <ChevronUp
+                      strokeWidth={1.75}
+                      className="hidden size-4 shrink-0 text-slate-500 lg:inline"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <ChevronDown
+                      strokeWidth={1.75}
+                      className="hidden size-4 shrink-0 text-slate-500 lg:inline"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+
+                {aiMenuOpen && (
+                  <div
+                    className="mt-1.5 flex flex-col gap-1"
+                    style={{
+                      marginLeft: 20,
+                      paddingLeft: 12,
+                      borderLeft: '2px solid #1e293b',
+                    }}
+                  >
+                    {children.map((child) => {
+                      const ChildIcon = child.icon
+                      const childActive = isNavActive(child.href)
+                      return (
+                        <Link
+                          key={child.label}
+                          href={child.href}
+                          onClick={() => {
+                            const qIndex = child.href.indexOf('?')
+                            const nextSearch = qIndex >= 0 ? child.href.slice(qIndex) : ''
+                            setCurrentSearch(nextSearch)
+                          }}
+                          aria-current={childActive ? 'page' : undefined}
+                          title={child.label}
+                          className={cn(
+                            'group flex size-11 items-center justify-center gap-2.5 rounded-xl font-semibold transition-all duration-150 lg:h-10 lg:w-full lg:justify-start lg:px-3',
+                            childActive
+                              ? 'border-[1.5px] border-slate-800 bg-[#7C3AED] font-bold text-white shadow-[0_2px_0_rgba(15,23,42,0.12)] hover:bg-[#6D28D9]'
+                              : 'border border-transparent text-slate-600 hover:border-slate-300 hover:bg-slate-100/90 hover:text-slate-900',
+                          )}
+                        >
+                          <ChildIcon
+                            strokeWidth={1.75}
+                            className={cn(
+                              'size-4 shrink-0 transition-transform duration-150 group-hover:scale-105',
+                              childActive ? 'text-white' : 'text-slate-500 group-hover:text-slate-900',
+                            )}
+                            aria-hidden="true"
+                          />
+                          <span className="hidden text-sm lg:inline">{child.label}</span>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )
+          }
+
           const active = isNavActive(href)
           return (
             <Link
@@ -449,8 +637,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
         {children}
       </div>
-      <nav aria-label="Ứng dụng (di động)" className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t-[1.5px] border-slate-800 bg-white/95 px-2 py-2 backdrop-blur-md shadow-lg md:hidden">
-        {nav.slice(0, 7).map(({ href, label, icon: Icon }) => {
+      <nav aria-label="Ứng dụng (di động)" className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-1 overflow-x-auto border-t-[1.5px] border-slate-800 bg-white/95 px-2 py-2 backdrop-blur-md shadow-lg md:hidden">
+        {nav.map(({ href, label, icon: Icon }) => {
           const active = isNavActive(href)
           return (
             <Link
@@ -466,8 +654,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 }
               }}
               aria-label={label}
+              title={label}
               className={cn(
-                'flex size-11 items-center justify-center rounded-xl transition-all',
+                'flex size-11 shrink-0 items-center justify-center rounded-xl transition-all',
                 active
                   ? 'border-[1.5px] border-slate-800 bg-[#7C3AED] text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',

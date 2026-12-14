@@ -1,25 +1,23 @@
 'use client'
 
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-
-const weekly = [
-  { day: 'T2', hours: 1.2 },
-  { day: 'T3', hours: 2.1 },
-  { day: 'T4', hours: 1.6 },
-  { day: 'T5', hours: 2.8 },
-  { day: 'T6', hours: 2.2 },
-  { day: 'T7', hours: 3.4 },
-  { day: 'CN', hours: 2.6 },
-]
-
-const scores = [
-  { test: 'Đề 14', score: 64 },
-  { test: 'Đề 15', score: 70 },
-  { test: 'Đề 16', score: 68 },
-  { test: 'Đề 17', score: 76 },
-  { test: 'Đề 18', score: 82 },
-]
-const avg = Math.round(scores.reduce((a, s) => a + s.score, 0) / scores.length)
+import Link from 'next/link'
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import type {
+  StudyActivityItem,
+  TopikExamResultItem,
+  UserLearningProgress,
+} from '@/lib/backend/user-store'
 
 const axis = { stroke: '#475569', fontSize: 12, tickLine: false, axisLine: false }
 const tooltipStyle = {
@@ -33,7 +31,69 @@ const tooltipStyle = {
   labelStyle: { color: '#475569', fontWeight: 700 },
 }
 
-export function WeeklyStudyChart() {
+const DAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
+
+interface WeeklyStudyChartProps {
+  pomodoroSessions?: UserLearningProgress['pomodoroSessions']
+  topikResults?: TopikExamResultItem[]
+  studyHistory?: StudyActivityItem[]
+  totalStudyMinutes?: number
+}
+
+export function WeeklyStudyChart({
+  pomodoroSessions = [],
+  topikResults = [],
+  studyHistory = [],
+  totalStudyMinutes = 0,
+}: WeeklyStudyChartProps) {
+  // Gom thời gian học thực tế trong 7 ngày gần nhất (theo ngày cục bộ)
+  const days: Array<{ key: string; day: string; minutes: number }> = []
+  const now = new Date()
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now)
+    d.setDate(now.getDate() - i)
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    days.push({ key, day: DAY_LABELS[d.getDay()], minutes: 0 })
+  }
+
+  const dayMap = new Map(days.map((d) => [d.key, d]))
+
+  const addMinutes = (iso: string | undefined, mins: number) => {
+    if (!iso || mins <= 0) return
+    const key = iso.slice(0, 10)
+    const bucket = dayMap.get(key)
+    if (bucket) bucket.minutes += mins
+  }
+
+  for (const s of pomodoroSessions) {
+    addMinutes(s.NgayHoc || s.createdAt, s.durationMinutes || 25)
+  }
+  for (const t of topikResults) {
+    addMinutes(t.submittedAt, Math.max(1, Math.round((t.durationSeconds || 0) / 60)))
+  }
+  // Cộng thêm ước tính ~2 phút cho các hoạt động SRS / luyện viết trong tuần
+  for (const act of studyHistory) {
+    if (act.type === 'srs' || act.type === 'handwriting') {
+      addMinutes(act.timestamp, 2)
+    }
+  }
+
+  const weeklyTotalMinutes = days.reduce((acc, d) => acc + d.minutes, 0)
+  // Nếu chưa có lịch sử chi tiết theo ngày nhưng hồ sơ có totalStudyMinutes > 0, gắn vào hôm nay
+  if (weeklyTotalMinutes === 0 && totalStudyMinutes > 0 && days.length > 0) {
+    days[days.length - 1].minutes = totalStudyMinutes
+  }
+
+  const chartData = days.map((d) => ({
+    day: d.day,
+    minutes: Math.round(d.minutes),
+    hours: Number((d.minutes / 60).toFixed(2)),
+  }))
+
+  const sumMinutes = chartData.reduce((acc, d) => acc + d.minutes, 0)
+  const badgeText =
+    sumMinutes >= 60 ? `${(sumMinutes / 60).toFixed(1)} giờ` : `${sumMinutes} phút`
+
   return (
     <section
       aria-labelledby="weekly-title"
@@ -41,15 +101,15 @@ export function WeeklyStudyChart() {
     >
       <div className="flex items-center justify-between">
         <h2 id="weekly-title" className="text-base font-extrabold text-slate-900">
-          Thời gian học theo tuần
+          Thời gian học 7 ngày qua
         </h2>
         <span className="rounded-md border border-emerald-400 bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-bold text-emerald-900">
-          15.9 giờ
+          {badgeText}
         </span>
       </div>
       <div className="mt-6 h-64">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={weekly} margin={{ left: -20, right: 8, top: 8 }}>
+          <AreaChart data={chartData} margin={{ left: -12, right: 8, top: 8 }}>
             <defs>
               <linearGradient id="studyFill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#2563EB" stopOpacity={0.35} />
@@ -58,11 +118,14 @@ export function WeeklyStudyChart() {
             </defs>
             <CartesianGrid stroke="#E2E8F0" vertical={false} />
             <XAxis dataKey="day" {...axis} />
-            <YAxis {...axis} unit="h" />
-            <Tooltip {...tooltipStyle} formatter={(v) => [`${v} giờ`, 'Thời gian']} />
+            <YAxis {...axis} unit="p" allowDecimals={false} />
+            <Tooltip
+              {...tooltipStyle}
+              formatter={(v) => [`${v} phút`, 'Thời gian học']}
+            />
             <Area
               type="monotone"
-              dataKey="hours"
+              dataKey="minutes"
               stroke="#2563EB"
               strokeWidth={3}
               fill="url(#studyFill)"
@@ -75,7 +138,31 @@ export function WeeklyStudyChart() {
   )
 }
 
-export function TestScoresChart() {
+interface TestScoresChartProps {
+  topikResults?: TopikExamResultItem[]
+}
+
+export function TestScoresChart({ topikResults = [] }: TestScoresChartProps) {
+  const recent = [...topikResults]
+    .slice(0, 6)
+    .reverse()
+    .map((r, idx) => {
+      const maxS = r.maxScore || 200
+      const pct = Math.round((r.score / Math.max(1, maxS)) * 100)
+      return {
+        test: `Lần ${idx + 1}`,
+        scorePct: pct,
+        rawScore: r.score,
+        maxScore: maxS,
+        examTitle: r.examTitle,
+      }
+    })
+
+  const avgPct =
+    recent.length > 0
+      ? Math.round(recent.reduce((a, s) => a + s.scorePct, 0) / recent.length)
+      : 0
+
   return (
     <section
       aria-labelledby="scores-title"
@@ -83,35 +170,61 @@ export function TestScoresChart() {
     >
       <div className="flex items-center justify-between">
         <h2 id="scores-title" className="text-base font-extrabold text-slate-900">
-          Điểm thi thử gần đây
+          Điểm thi thử TOPIK gần đây
         </h2>
         <span className="rounded-md border border-amber-400 bg-[#FEF08A] px-2.5 py-0.5 text-xs font-bold text-amber-950">
-          TB: {avg}/100
+          {recent.length > 0 ? `TB: ${avgPct}%` : 'Chưa có bài thi'}
         </span>
       </div>
-      <div className="mt-6 h-64">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={scores} margin={{ left: -20, right: 8, top: 8 }}>
-            <defs>
-              <linearGradient id="barFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3B82F6" />
-                <stop offset="100%" stopColor="#2563EB" />
-              </linearGradient>
-            </defs>
-            <CartesianGrid stroke="#E2E8F0" vertical={false} />
-            <XAxis dataKey="test" {...axis} />
-            <YAxis {...axis} domain={[0, 100]} />
-            <Tooltip {...tooltipStyle} cursor={{ fill: 'rgba(37,99,235,0.06)' }} formatter={(v) => [`${v}/100`, 'Điểm']} />
-            <ReferenceLine
-              y={avg}
-              stroke="#F59E0B"
-              strokeDasharray="6 4"
-              label={{ value: 'TB', fill: '#B45309', fontSize: 12, position: 'right' }}
-            />
-            <Bar dataKey="score" fill="url(#barFill)" radius={[8, 8, 0, 0]} maxBarSize={44} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+
+      {recent.length === 0 ? (
+        <div className="mt-6 flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center">
+          <p className="text-sm font-bold text-slate-700">Bạn chưa nộp đề thi thử TOPIK nào</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Hoàn thành đề thi thử để theo dõi tiến độ điểm số TOPIK I &amp; II tại đây.
+          </p>
+          <Link
+            href="/topik"
+            className="mt-4 inline-flex items-center rounded-xl border border-slate-900 bg-[#2563EB] px-4 py-2 text-xs font-bold text-white hover:bg-blue-600"
+          >
+            Làm đề thi thử ngay →
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-6 h-64">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={recent} margin={{ left: -16, right: 8, top: 8 }}>
+              <defs>
+                <linearGradient id="barFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#3B82F6" />
+                  <stop offset="100%" stopColor="#2563EB" />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="#E2E8F0" vertical={false} />
+              <XAxis dataKey="test" {...axis} />
+              <YAxis {...axis} domain={[0, 100]} unit="%" />
+              <Tooltip
+                {...tooltipStyle}
+                cursor={{ fill: 'rgba(37,99,235,0.06)' }}
+                formatter={(value, _name, item) => {
+                  const p = item?.payload as { rawScore?: number; maxScore?: number } | undefined
+                  return [
+                    `${value}% (${p?.rawScore ?? 0}/${p?.maxScore ?? 200}đ)`,
+                    'Điểm đạt được',
+                  ]
+                }}
+              />
+              <ReferenceLine
+                y={avgPct}
+                stroke="#F59E0B"
+                strokeDasharray="6 4"
+                label={{ value: 'TB', fill: '#B45309', fontSize: 12, position: 'right' }}
+              />
+              <Bar dataKey="scorePct" fill="url(#barFill)" radius={[8, 8, 0, 0]} maxBarSize={44} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </section>
   )
 }

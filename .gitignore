@@ -35,3 +35,11 @@ dataset/*.zip
 
 
 
+# Unrelated local installers / Java NetBeans assignment
+data/topik-imports/NetBean/
+
+# .NET & Python microservice build/venv artifacts
+backend/Hango.Api/bin/
+backend/Hango.Api/obj/
+backend/hango-ai-fastapi/.venv/
+backend/hango-ai-fastapi/__pycache__/

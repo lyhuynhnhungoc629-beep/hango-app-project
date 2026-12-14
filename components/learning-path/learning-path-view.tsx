@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   AlertCircle,
@@ -26,6 +26,7 @@ import {
   Settings2,
   ShieldCheck,
   Sparkles,
+  Timer,
   Unlock,
   Users,
   Volume2,
@@ -33,6 +34,8 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
+import { usePomodoro } from '@/lib/pomodoro-context'
+import { InlineOlyPad, type OlyCharItem } from '@/components/learning-path/inline-oly-pad'
 import { cn } from '@/lib/utils'
 import { AdminCurriculumModal } from './admin-curriculum-modal'
 import { StudentTrackingModal, type StudentTrackingItem } from './student-tracking-modal'
@@ -324,12 +327,20 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
 }
 
 function TheoryMarkdownRenderer({ content }: { content: string }) {
-  const lines = content.replace(/\r\n/g, '\n').split('\n')
+  const lines = content
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .flatMap((line) =>
+      /\|[\s:\-]{2,}\|/.test(line) && /\|\s+\|/.test(line)
+        ? line.replace(/\|\s+\|/g, '|\n|').split('\n')
+        : [line],
+    )
   const blocks: React.ReactNode[] = []
   let i = 0
 
   const isTableRow = (line: string) => /^\s*\|.*\|\s*$/.test(line)
-  const isSeparatorRow = (line: string) => /^\s*\|[\s:-|]+\|\s*$/.test(line)
+  const isSeparatorRow = (line: string) =>
+    /^\s*\|[\s:|\-]+\|\s*$/.test(line) && line.includes('--')
   const splitRow = (line: string) =>
     line
       .trim()
@@ -599,6 +610,14 @@ const CHAR_FOLDER_MAP: Record<string, string> = {
 
 export function LearningPathView() {
   const { token, profile, refreshProfile } = useAuth()
+  const {
+    startFocusForLesson,
+    activeLessonFocus,
+    completeActiveGoal,
+    running: pomodoroRunning,
+    left: pomodoroLeft,
+  } = usePomodoro()
+  const deepLinkHandledRef = useRef(false)
   const isAdmin = Boolean(profile?.role === 'admin' || profile?.isRootAdmin)
 
   const [viewMode, setViewMode] = useState<ViewMode>('all')
@@ -782,6 +801,28 @@ export function LearningPathView() {
     void fetchLearningPath()
   }, [fetchLearningPath])
 
+  // Tự động bật modal kiểm tra đầu vào cho học viên mới sau khi cả journey và profile.uid đã tải xong
+  useEffect(() => {
+    if (
+      isAdmin ||
+      inspectingStudent ||
+      !profile?.uid ||
+      !journey ||
+      unlockedBanner ||
+      typeof window === 'undefined'
+    ) {
+      return
+    }
+    if (
+      (journey.completedLessonsCount ?? 0) === 0 &&
+      !localStorage.getItem(`hango_placement_done_${profile.uid}`) &&
+      !sessionStorage.getItem(`hango_placement_dismissed_${profile.uid}`)
+    ) {
+      setPlacementQuickQuiz(false)
+      setShowPlacementModal(true)
+    }
+  }, [journey, profile?.uid, isAdmin, inspectingStudent, unlockedBanner])
+
   const handleOpenStage = async (levelId: number) => {
     setSelectedLevelId(levelId)
     setLessonError(null)
@@ -806,6 +847,7 @@ export function LearningPathView() {
     setPracticeIdx(0)
     setPracticePickedOption(null)
     setPracticeScore(0)
+    setWongojiText('')
 
     try {
       const uidParam = inspectingStudent ? `?uid=${encodeURIComponent(inspectingStudent.uid)}` : ''
@@ -820,6 +862,9 @@ export function LearningPathView() {
       const detail = json as LessonDetailData
       setActiveLessonData(detail)
       setSelectedLevelId(detail.lesson.levelId)
+      if (!levelTopicsMap[detail.lesson.levelId]) {
+        void fetchLevelDetail(detail.lesson.levelId)
+      }
 
       // Chọn bước học đầu tiên là bước "Học" (theory) hoặc theo preferredActivityType
       const acts = detail.activities || []
@@ -855,6 +900,33 @@ export function LearningPathView() {
       // ignore
     }
   }
+
+  // Hỗ trợ mở thẳng buổi học từ Phòng học Pomodoro hoặc AI 쌤 (/learning-path?lessonId=...&activity=...)
+  useEffect(() => {
+    if (!token || typeof window === 'undefined') return
+    if (!deepLinkHandledRef.current) {
+      const urlParams = new URLSearchParams(window.location.search)
+      const lessonIdParam = urlParams.get('lessonId')
+      if (lessonIdParam) {
+        const lessonIdNum = Number(lessonIdParam)
+        if (Number.isFinite(lessonIdNum) && lessonIdNum > 0) {
+          deepLinkHandledRef.current = true
+          const activityParam = urlParams.get('activity') || undefined
+          void handleOpenLesson(lessonIdNum, activityParam)
+        }
+      }
+    }
+
+    const onDeepLinkEvent = (e: Event) => {
+      const ce = e as CustomEvent<{ lessonId?: number; activity?: string }>
+      const lid = Number(ce.detail?.lessonId)
+      if (Number.isFinite(lid) && lid > 0) {
+        void handleOpenLesson(lid, ce.detail?.activity || undefined)
+      }
+    }
+    window.addEventListener('hango:open-lesson-deeplink', onDeepLinkEvent)
+    return () => window.removeEventListener('hango:open-lesson-deeplink', onDeepLinkEvent)
+  }, [token])
 
   const handleCompleteActivity = async (activityId: number, moveToNextStep = false) => {
     if (!token || !activeLessonData) return
@@ -921,6 +993,15 @@ export function LearningPathView() {
     }
   }
 
+  // Reset trạng thái câu hỏi dùng chung (warmup_quiz / practice_quiz) mỗi khi đổi bước học
+  useEffect(() => {
+    setPracticeIdx(0)
+    setPracticePickedOption(null)
+    setPracticeScore(0)
+    setTypingInput('')
+    setTypingResult(null)
+  }, [activeStepIndex])
+
   const handleSubmitQuiz = async (exerciseId: number) => {
     if (!token || !activeLessonData) return
     setSubmittingQuiz(true)
@@ -975,6 +1056,27 @@ export function LearningPathView() {
       }
 
       if (!isPreview) {
+        if (json.passed && profile?.uid && typeof window !== 'undefined') {
+          try {
+            const goalsKey = `hango_study_goals_v2_${profile.uid}`
+            const raw = localStorage.getItem(goalsKey)
+            if (raw) {
+              const list = JSON.parse(raw) as Array<{ id: number; lessonId?: number; done: boolean }>
+              if (Array.isArray(list)) {
+                const updated = list.map((g) =>
+                  g.lessonId === activeLessonData.lesson.lessonId ? { ...g, done: true } : g,
+                )
+                localStorage.setItem(goalsKey, JSON.stringify(updated))
+                window.dispatchEvent(new CustomEvent('hango:goals-updated', { detail: updated }))
+              }
+            }
+          } catch {
+            // ignore
+          }
+          if (activeLessonFocus?.lessonId === activeLessonData.lesson.lessonId) {
+            completeActiveGoal()
+          }
+        }
         await fetchLevelDetail(activeLessonData.lesson.levelId)
         await fetchLearningPath()
         void refreshProfile()
@@ -1018,6 +1120,61 @@ export function LearningPathView() {
     [activeLessonData],
   )
 
+  // Danh sách chữ cái / âm tiết luyện viết riêng của từng buổi học (áp dụng cho cả 7 chặng)
+  const lessonWritingItems = useMemo<OlyCharItem[]>(() => {
+    if (!activeLessonData) return []
+    if (jamoSection && jamoSection.examples.length > 0) {
+      return jamoSection.examples.map((ex) => ({
+        char: ex.ko,
+        roman: ex.roman,
+        meaning: ex.vi,
+      }))
+    }
+    const items: OlyCharItem[] = []
+    const seen = new Set<string>()
+    for (const v of activeLessonData.vocabularies) {
+      for (const ch of Array.from(v.ko || '')) {
+        const code = ch.charCodeAt(0)
+        const isHangul = (code >= 0xac00 && code <= 0xd7a3) || (code >= 0x3131 && code <= 0x318e)
+        if (!isHangul || seen.has(ch)) continue
+        seen.add(ch)
+        items.push({
+          char: ch,
+          roman: v.roman || undefined,
+          meaning: v.vi,
+          wordSource: v.ko,
+        })
+        if (items.length >= 10) return items
+      }
+    }
+    return items
+  }, [activeLessonData, jamoSection])
+
+const CHO_ROMAN = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h']
+const JUNG_ROMAN = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i']
+const JONG_ROMAN = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'p', 'l', 'l', 'p', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't']
+
+function romanizeHangul(text: string): string {
+  const words = text.trim().split(/\s+/)
+  return words
+    .map((word) => {
+      const syllables: string[] = []
+      for (const ch of Array.from(word)) {
+        const code = ch.charCodeAt(0)
+        if (code >= 0xac00 && code <= 0xd7a3) {
+          const offset = code - 0xac00
+          const cho = Math.floor(offset / 588)
+          const jung = Math.floor((offset % 588) / 28)
+          const jong = offset % 28
+          syllables.push(`${CHO_ROMAN[cho]}${JUNG_ROMAN[jung]}${JONG_ROMAN[jong]}`)
+        }
+      }
+      return syllables.join('-')
+    })
+    .filter(Boolean)
+    .join(' ')
+}
+
   const combinedFlashcards = useMemo(() => {
     if (!activeLessonData) return []
     const cards: Array<{
@@ -1026,6 +1183,7 @@ export function LearningPathView() {
       backTitle: string
       backSub: string
       typeLabel: string
+      isVocab: boolean
     }> = []
     if (jamoSection?.examples) {
       for (const j of jamoSection.examples) {
@@ -1035,16 +1193,19 @@ export function LearningPathView() {
           backTitle: `Âm đọc: ${j.roman || j.ko}`,
           backSub: j.vi,
           typeLabel: 'Chữ cái Hangeul',
+          isVocab: false,
         })
       }
     }
     for (const v of activeLessonData.vocabularies) {
+      const cleanRoman = (v.roman || '').trim() || romanizeHangul(v.ko)
       cards.push({
         front: v.ko,
-        roman: v.roman,
+        roman: cleanRoman,
         backTitle: v.vi,
         backSub: v.exKo ? `${v.exKo} — ${v.exVi}` : v.pos,
         typeLabel: 'Từ vựng ứng dụng',
+        isVocab: true,
       })
     }
     return cards
@@ -1988,12 +2149,46 @@ export function LearningPathView() {
                     </span>
                   </div>
 
-                  {showStudentProgress && (
-                    <span className="rounded-full border border-emerald-400 bg-[#DCFCE7] px-3 py-0.5 text-xs font-bold text-emerald-900">
-                      {activeLessonData.lesson.unlockStatusLabelVi} (
-                      {activeLessonData.lesson.progressPercent}%)
-                    </span>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(() => {
+                      const isThisTracked =
+                        activeLessonFocus?.lessonId === activeLessonData.lesson.lessonId
+                      const pm = String(Math.floor(pomodoroLeft / 60)).padStart(2, '0')
+                      const ps = String(pomodoroLeft % 60).padStart(2, '0')
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            startFocusForLesson({
+                              lessonId: activeLessonData.lesson.lessonId,
+                              lessonNumber: activeLessonData.lesson.lessonNumber,
+                              lessonTitle: `Buổi ${activeLessonData.lesson.lessonNumber}: ${activeLessonData.lesson.title}`,
+                              stageTitle: activeLessonData.lesson.levelTitle,
+                              href: `/learning-path?lessonId=${activeLessonData.lesson.lessonId}`,
+                            })
+                          }}
+                          style={
+                            isThisTracked && pomodoroRunning
+                              ? { backgroundColor: '#7C3AED', color: '#FFFFFF', borderColor: '#5B21B6' }
+                              : { backgroundColor: '#F5F3FF', color: '#5B21B6', borderColor: '#C4B5FD' }
+                          }
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold shadow-sm hover:opacity-90 transition"
+                          title="Theo dõi buổi học này bằng đồng hồ Pomodoro"
+                        >
+                          <Timer className="size-3.5" />
+                          {isThisTracked && pomodoroRunning
+                            ? `Pomodoro ${pm}:${ps}`
+                            : 'Bật Pomodoro (25p)'}
+                        </button>
+                      )
+                    })()}
+                    {showStudentProgress && (
+                      <span className="rounded-full border border-emerald-400 bg-[#DCFCE7] px-3 py-0.5 text-xs font-bold text-emerald-900">
+                        {activeLessonData.lesson.unlockStatusLabelVi} (
+                        {activeLessonData.lesson.progressPercent}%)
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <h1 className="mt-3 text-xl font-black text-slate-900 md:text-2xl tracking-tight">
@@ -2236,9 +2431,14 @@ export function LearningPathView() {
                                       <span className="text-xs font-semibold uppercase tracking-widest text-[#2563EB]">
                                         Bấm vào thẻ để lật xem đáp án
                                       </span>
-                                      <p lang="ko" className="mt-5 text-6xl font-black text-slate-900">
+                                      <p lang="ko" className="mt-5 text-5xl font-black text-slate-900 md:text-6xl">
                                         {card.front}
                                       </p>
+                                      {card.isVocab && card.roman && (
+                                        <p className="mt-3 text-lg font-bold text-[#6D28D9]">
+                                          {card.roman}
+                                        </p>
+                                      )}
                                     </>
                                   ) : (
                                     <>
@@ -2479,29 +2679,122 @@ export function LearningPathView() {
                     )
                     })()}
 
-                    {/* BƯỚC "FILE VIẾT" (writing_sheet): Phiếu tô chữ ô ly Hangeul + Mẫu PE92 SQL Server */}
+                    {/* BƯỚC "FILE VIẾT" (writing_sheet): Tập tô ô ly trực tiếp + Phiếu in + 원고지 cho tất cả 7 chặng */}
                     {stepType === 'writing_sheet' && (
                       <div className="flex flex-col gap-6">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div>
                             <h3 className="text-base font-extrabold text-slate-900">
-                              Phiếu luyện viết tô chữ ô ly — {activeLessonData.lesson.title}
+                              Luyện viết tô chữ ô ly — {activeLessonData.lesson.title}
                             </h3>
                             <p className="mt-0.5 text-xs text-slate-600">
-                              Tập viết theo thứ tự nét từ trái sang phải, từ trên xuống dưới. Có thể in phiếu hoặc mở Bảng viết AI.
+                              Bạn có thể tô chữ trực tiếp trên bảng ô ly ngay bên dưới, in phiếu ra giấy, hoặc mở Bảng Ô Ly Luyện Viết AI (đã lọc riêng chữ của bài này).
                             </p>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
                             <button
                               type="button"
-                              onClick={() => window.print()}
+                              onClick={() => {
+                                if (typeof document === 'undefined' || lessonWritingItems.length === 0) return
+                                const escapeHtml = (s: string) =>
+                                  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                                const rowsHtml = lessonWritingItems
+                                  .slice(0, 8)
+                                  .map(
+                                    (item) => `
+                                    <tr>
+                                      <td class="col-sample"><div class="box sample">${escapeHtml(item.char)}</div></td>
+                                      <td class="col-hint">${escapeHtml(item.wordSource || item.roman || '')}</td>
+                                      <td><div class="box trace">${escapeHtml(item.char)}</div></td>
+                                      <td><div class="box trace">${escapeHtml(item.char)}</div></td>
+                                      <td><div class="box blank"></div></td>
+                                      <td><div class="box blank"></div></td>
+                                      <td><div class="box blank"></div></td>
+                                    </tr>`,
+                                  )
+                                  .join('')
+
+                                const html = `<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Phiếu mẫu ô ly — ${escapeHtml(activeLessonData.lesson.title)}</title>
+  <style>
+    @page { size: A4 portrait; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body { font-family: "Nunito", "Segoe UI", "Malgun Gothic", sans-serif; color: #0f172a; margin: 0; padding: 0; }
+    .header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 16px; }
+    .title { font-size: 16px; font-weight: 800; }
+    .brand { font-size: 12px; font-weight: 800; color: #6d28d9; }
+    table { width: 100%; border-collapse: collapse; }
+    th { font-size: 11px; color: #475569; text-align: center; padding: 8px 6px; border-bottom: 1.5px solid #cbd5e1; }
+    th.left { text-align: left; }
+    td { padding: 10px 6px; text-align: center; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    td.col-sample, td.col-hint { text-align: left; }
+    td.col-hint { font-size: 12px; font-weight: 700; color: #2563eb; }
+    .box { width: 54px; height: 54px; margin: 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 26px; font-weight: 900; font-family: "Malgun Gothic", "Noto Sans KR", sans-serif; }
+    .box.sample { border: 1.5px solid #0f172a; background: #eff6ff; color: #0f172a; }
+    .box.trace { border: 1.5px dashed #94a3b8; background: #f8fafc; color: #cbd5e1; }
+    .box.blank { border: 1.5px dashed #cbd5e1; background: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">Phiếu luyện viết tô chữ ô ly — ${escapeHtml(activeLessonData.lesson.title)}</div>
+    <div class="brand">HANGO · Học tiếng Hàn</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th class="left">Chữ mẫu</th>
+        <th class="left">Gợi ý / Từ gốc</th>
+        <th>Ô tô mẫu 1</th>
+        <th>Ô tô mẫu 2</th>
+        <th>Ô tự viết 1</th>
+        <th>Ô tự viết 2</th>
+        <th>Ô tự viết 3</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body>
+</html>`
+
+                                const iframe = document.createElement('iframe')
+                                iframe.style.position = 'fixed'
+                                iframe.style.right = '0'
+                                iframe.style.bottom = '0'
+                                iframe.style.width = '0'
+                                iframe.style.height = '0'
+                                iframe.style.border = '0'
+                                document.body.appendChild(iframe)
+                                const doc = iframe.contentWindow?.document
+                                if (!doc) {
+                                  document.body.removeChild(iframe)
+                                  return
+                                }
+                                doc.open()
+                                doc.write(html)
+                                doc.close()
+                                setTimeout(() => {
+                                  iframe.contentWindow?.focus()
+                                  iframe.contentWindow?.print()
+                                  setTimeout(() => {
+                                    if (iframe.parentNode) iframe.parentNode.removeChild(iframe)
+                                  }, 1500)
+                                }, 150)
+                              }}
                               className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-800 bg-white px-4 text-xs font-bold text-slate-800 hover:bg-slate-50 shadow-sm"
                             >
                               <Printer className="size-4 text-blue-600" />
                               <span>In phiếu tô chữ</span>
                             </button>
                             <Link
-                              href="/ai?tab=handwriting"
+                              href={`/ai?tab=handwriting${
+                                lessonWritingItems.length > 0
+                                  ? `&chars=${encodeURIComponent(lessonWritingItems.map((x) => x.char).join(','))}`
+                                  : ''
+                              }&lesson=${encodeURIComponent(activeLessonData.lesson.title)}`}
                               className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-900 bg-[#2563EB] px-4 text-xs font-bold text-white shadow-sm hover:bg-blue-600"
                             >
                               <PenTool className="size-4" />
@@ -2509,6 +2802,11 @@ export function LearningPathView() {
                             </Link>
                           </div>
                         </div>
+
+                        {/* Bảng ô ly tương tác trực tiếp ngay trong bài học (áp dụng cho cả 7 chặng) */}
+                        {lessonWritingItems.length > 0 && (
+                          <InlineOlyPad items={lessonWritingItems} onSpeak={speakKorean} />
+                        )}
 
                         {/* Giấy ô vuông 원고지 & Luyện viết câu/đoạn văn cho Chặng 2-7 (TOPIK I & II) */}
                         {(!jamoSection || jamoSection.examples.length === 0 || (activeLessonData.lesson.levelDisplayOrder ?? 1) >= 2) && (
@@ -2522,7 +2820,7 @@ export function LearningPathView() {
                                 />
                                 <div>
                                   <h4 className="text-sm font-extrabold text-slate-900">
-                                    📝 Luyện viết tiếng Hàn trên giấy ô vuông (원고지)
+                                    Luyện viết câu &amp; đoạn văn trên giấy ô vuông (원고지)
                                   </h4>
                                   <p className="mt-0.5 text-xs text-slate-600">
                                     {(activeLessonData.lesson.levelDisplayOrder ?? 1) >= 4
@@ -2566,14 +2864,23 @@ export function LearningPathView() {
                           </div>
                         )}
 
-                        {/* Bảng Ô Ly Tô Chữ trực tiếp cho các chữ cái của buổi học */}
-                        {jamoSection && jamoSection.examples.length > 0 && (
-                          <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-4 shadow-sm">
+                        {/* Phiếu ô ly dùng để in ra giấy (cho tất cả các chặng) */}
+                        {lessonWritingItems.length > 0 && (
+                          <div
+                            id="hango-oly-print-sheet"
+                            className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-4 shadow-sm"
+                          >
+                            <div className="mb-3 flex items-center justify-between gap-2">
+                              <p className="text-xs font-bold text-slate-800">
+                                Phiếu mẫu ô ly — {activeLessonData.lesson.title}
+                              </p>
+                              <span className="text-[11px] font-semibold text-slate-500">HANGO</span>
+                            </div>
                             <table className="w-full border-collapse text-center">
                               <thead>
                                 <tr className="border-b border-slate-300 text-xs text-slate-600">
                                   <th className="p-2 text-left">Chữ mẫu</th>
-                                  <th className="p-2 text-left">Âm đọc</th>
+                                  <th className="p-2 text-left">Gợi ý / Từ gốc</th>
                                   <th className="p-2">Ô tô mẫu 1</th>
                                   <th className="p-2">Ô tô mẫu 2</th>
                                   <th className="p-2">Ô tự viết 1</th>
@@ -2582,18 +2889,22 @@ export function LearningPathView() {
                                 </tr>
                               </thead>
                               <tbody className="divide-y divide-slate-200">
-                                {jamoSection.examples.slice(0, 8).map((item, idx) => (
-                                  <tr key={idx}>
+                                {lessonWritingItems.slice(0, 8).map((item, idx) => (
+                                  <tr key={`${item.char}-${idx}`}>
                                     <td className="p-2 text-left">
                                       <span
                                         lang="ko"
                                         className="inline-flex size-12 items-center justify-center rounded-xl border border-slate-800 bg-blue-50 text-2xl font-black text-slate-900 shadow-sm"
                                       >
-                                        {item.ko}
+                                        {item.char}
                                       </span>
                                     </td>
                                     <td className="p-2 text-left text-xs font-bold text-[#2563EB]">
-                                      {item.roman}
+                                      {item.wordSource ? (
+                                        <span lang="ko">{item.wordSource}</span>
+                                      ) : (
+                                        item.roman || ''
+                                      )}
                                     </td>
                                     {[0, 1].map((cell) => (
                                       <td key={cell} className="p-2">
@@ -2601,7 +2912,7 @@ export function LearningPathView() {
                                           lang="ko"
                                           className="inline-flex size-12 items-center justify-center rounded-lg border border-dashed border-slate-400 bg-slate-50 text-2xl font-black text-slate-300"
                                         >
-                                          {item.ko}
+                                          {item.char}
                                         </span>
                                       </td>
                                     ))}
@@ -2616,38 +2927,6 @@ export function LearningPathView() {
                             </table>
                           </div>
                         )}
-
-                        {/* Mẫu chữ viết tay tham khảo */}
-                        {activeLessonData.resources.map((res) => (
-                          <div
-                            key={res.resourceId}
-                            className="rounded-xl border border-slate-300 bg-slate-50 p-4 text-slate-900"
-                          >
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                              Mẫu chữ viết tay tham khảo
-                            </h4>
-                            <div className="mt-3 grid gap-3 sm:grid-cols-3 md:grid-cols-5">
-                              {res.targetChars.map((ch) => {
-                                const folder = CHAR_FOLDER_MAP[ch] || 'ga'
-                                return (
-                                  <div
-                                    key={ch}
-                                    className="flex flex-col items-center rounded-xl border border-slate-800 bg-white p-3 shadow-sm"
-                                  >
-                                    <span lang="ko" className="text-2xl font-black text-slate-900">
-                                      {ch}
-                                    </span>
-                                    <img
-                                      src={`/api/dataset/handwriting/image?folder=${folder}&index=0`}
-                                      alt={`Mẫu viết tay chữ ${ch}`}
-                                      className="mt-2 size-14 rounded-lg border border-slate-300 bg-white object-contain p-1"
-                                    />
-                                  </div>
-                                )
-                              })}
-                            </div>
-                          </div>
-                        ))}
                       </div>
                     )}
 
@@ -2702,19 +2981,9 @@ export function LearningPathView() {
                                   key={q.questionId}
                                   className="rounded-2xl border border-slate-300 bg-slate-50 p-5 text-slate-900"
                                 >
-                                  <div className="flex items-start justify-between gap-2">
-                                    <p className="text-sm font-bold text-slate-900">
-                                      Câu {qIdx + 1}: {q.promptText}
-                                    </p>
-                                    {q.koreanHighlight && (
-                                      <span
-                                        lang="ko"
-                                        className="shrink-0 rounded-lg border border-blue-400 bg-blue-100 px-2.5 py-1 text-sm font-extrabold text-blue-900 shadow-sm"
-                                      >
-                                        {q.koreanHighlight}
-                                      </span>
-                                    )}
-                                  </div>
+                                  <p className="text-sm font-bold text-slate-900">
+                                    Câu {qIdx + 1}: {q.promptText}
+                                  </p>
 
                                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                                     {q.options.map((opt) => {
@@ -3085,8 +3354,36 @@ export function LearningPathView() {
                   <div className="mt-5 flex justify-center gap-3">
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={async () => {
                         setShowPlacementModal(false)
+                        if (profile?.uid && typeof window !== 'undefined') {
+                          try {
+                            localStorage.setItem(`hango_placement_done_${profile.uid}`, '1')
+                          } catch {
+                            // ignore
+                          }
+                        }
+                        if (targetLevel && targetLevel.displayOrder > 1 && token) {
+                          try {
+                            await fetch('/api/learning-progress/placement-unlock', {
+                              method: 'POST',
+                              headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${token}`,
+                              },
+                              body: JSON.stringify({
+                                targetDisplayOrder: targetLevel.displayOrder,
+                                source: 'placement-quick-quiz',
+                                correctCount: placementScore,
+                                totalQuestions: placementQuestions.length,
+                              }),
+                            })
+                            await fetchLearningPath()
+                            await fetchLevelDetail(targetLevel.levelId)
+                          } catch {
+                            // ignore unlock error
+                          }
+                        }
                         if (targetLevel) {
                           void handleOpenStage(targetLevel.levelId)
                         }

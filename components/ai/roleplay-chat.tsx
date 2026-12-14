@@ -2,8 +2,13 @@
 
 import { useState, useRef, useEffect } from 'react'
 import {
+  BookmarkPlus,
+  Check,
+  Coffee,
+  GraduationCap,
   Hospital,
   Lightbulb,
+  MapPin,
   Mic,
   MicOff,
   Plane,
@@ -11,11 +16,26 @@ import {
   SendHorizontal,
   ShoppingBag,
   Sparkles,
+  Users,
   UtensilsCrossed,
   Volume2,
+  VolumeX,
   type LucideIcon,
 } from 'lucide-react'
+import { useAuth } from '@/lib/auth-context'
+import { ROLEPLAY_SCENARIOS, generateRichRoleplayReply } from '@/lib/ai/roleplay-bank'
 import { cn } from '@/lib/utils'
+
+const SCENARIO_ICONS: Record<string, LucideIcon> = {
+  restaurant: UtensilsCrossed,
+  cafe: Coffee,
+  shopping: ShoppingBag,
+  directions: MapPin,
+  hospital: Hospital,
+  airport: Plane,
+  intro: Users,
+  interview: GraduationCap,
+}
 
 type Scenario = {
   id: string
@@ -27,77 +47,15 @@ type Scenario = {
   quickReplies: Array<{ ko: string; vi: string }>
 }
 
-const scenarios: Scenario[] = [
-  {
-    id: 'restaurant',
-    title: 'Nhà hàng Hàn Quốc',
-    short: 'Nhà hàng',
-    icon: UtensilsCrossed,
-    desc: 'Gọi món, hỏi giá, yêu cầu thêm nước, thanh toán',
-    starterAi: {
-      ko: '어서 오세요! 몇 분이세요?',
-      vi: 'Xin mời vào! Quý khách đi mấy người ạ?',
-    },
-    quickReplies: [
-      { ko: '두 명이에요.', vi: 'Chúng tôi đi 2 người.' },
-      { ko: '메뉴판 좀 보여주세요.', vi: 'Làm ơn cho tôi xem menu.' },
-      { ko: '비빔밥 하나, 불고기 하나 주세요.', vi: 'Cho tôi 1 bibimbap và 1 bulgogi.' },
-      { ko: '물 좀 더 주세요.', vi: 'Cho tôi xin thêm nước với ạ.' },
-      { ko: '계산해 주세요. 카드 돼요?', vi: 'Tính tiền giúp tôi. Có dùng thẻ được không?' },
-    ],
-  },
-  {
-    id: 'airport',
-    title: 'Sân bay Incheon',
-    short: 'Sân bay',
-    icon: Plane,
-    desc: 'Check-in, ký gửi hành lý, hỏi cửa ra máy bay',
-    starterAi: {
-      ko: '안녕하세요! 여권과 항공권을 보여주시겠어요?',
-      vi: 'Xin chào! Quý khách vui lòng cho xem hộ chiếu và vé máy bay ạ?',
-    },
-    quickReplies: [
-      { ko: '여기 여권과 항공권이에요.', vi: 'Hộ chiếu và vé máy bay của tôi đây ạ.' },
-      { ko: '창가 쪽 좌석으로 부탁해요.', vi: 'Làm ơn xếp cho tôi ghế cạnh cửa sổ.' },
-      { ko: '수하물은 몇 킬로까지 무료예요?', vi: 'Hành lý ký gửi được miễn phí bao nhiêu kg ạ?' },
-      { ko: '탑승구가 어디에 있나요?', vi: 'Cổng lên máy bay nằm ở đâu ạ?' },
-    ],
-  },
-  {
-    id: 'shopping',
-    title: 'Cửa hàng Mua sắm',
-    short: 'Mua sắm',
-    icon: ShoppingBag,
-    desc: 'Hỏi size, mặc thử đồ, hỏi giá, xin giảm giá',
-    starterAi: {
-      ko: '어서 오세요! 찾으시는 옷이나 스타일이 있으세요?',
-      vi: 'Xin mời vào! Bạn đang tìm loại trang phục hay phong cách nào ạ?',
-    },
-    quickReplies: [
-      { ko: '이거 한번 입어봐도 돼요?', vi: 'Tôi có thể mặc thử cái này được không?' },
-      { ko: '더 큰 사이즈나 다른 색상 있나요?', vi: 'Có size lớn hơn hoặc màu khác không ạ?' },
-      { ko: '얼마예요? 조금만 깎아 주세요.', vi: 'Cái này bao nhiêu tiền? Bớt cho tôi một chút nhé.' },
-      { ko: '이걸로 할게요. 포장해 주세요.', vi: 'Tôi lấy cái này. Gói lại giúp tôi nhé.' },
-    ],
-  },
-  {
-    id: 'hospital',
-    title: 'Bệnh viện & Hiệu thuốc',
-    short: 'Bệnh viện',
-    icon: Hospital,
-    desc: 'Mô tả triệu chứng, khám bệnh, hỏi cách uống thuốc',
-    starterAi: {
-      ko: '어디가 불편해서 오셨나요? 증상을 말씀해 주세요.',
-      vi: 'Bạn cảm thấy không khỏe ở đâu ạ? Hãy mô tả triệu chứng nhé.',
-    },
-    quickReplies: [
-      { ko: '어제부터 머리가 아프고 열이 나요.', vi: 'Từ hôm qua tôi bị đau đầu và sốt.' },
-      { ko: '목이 따갑고 기침이 심해요.', vi: 'Cổ họng tôi bị rát và ho nhiều.' },
-      { ko: '배가 아프고 소화가 잘 안 돼요.', vi: 'Tôi bị đau bụng và khó tiêu.' },
-      { ko: '이 약은 하루에 몇 번 먹어야 하나요?', vi: 'Thuốc này mỗi ngày uống mấy lần ạ?' },
-    ],
-  },
-]
+const scenarios: Scenario[] = ROLEPLAY_SCENARIOS.map((s) => ({
+  id: s.id,
+  title: s.title,
+  short: s.short,
+  icon: SCENARIO_ICONS[s.id] || UtensilsCrossed,
+  desc: s.desc,
+  starterAi: s.starterAi,
+  quickReplies: s.quickReplies,
+}))
 
 type Message =
   | { id: string; role: 'ai'; ko: string; vi: string }
@@ -332,18 +290,71 @@ export function RoleplayChat() {
   const [draft, setDraft] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const [isListening, setIsListening] = useState(false)
+  const { user, profile } = useAuth()
   const [speechError, setSpeechError] = useState<string | null>(null)
+  const [autoSpeak, setAutoSpeak] = useState(true)
+  const [dynamicSuggestions, setDynamicSuggestions] = useState<Array<{ ko: string; vi: string }> | null>(null)
+  const [savedMsgIds, setSavedMsgIds] = useState<Record<string, boolean>>({})
+
+  const handleSavePhraseToFlashcard = (msgId: string, ko: string, vi: string) => {
+    const uid = profile?.uid || user?.uid || 'guest'
+    const saveKey = `hango_saved_ai_flashcards_${uid}`
+    try {
+      const prevRaw = localStorage.getItem(saveKey)
+      const prevList = prevRaw
+        ? (JSON.parse(prevRaw) as Array<{ ko: string; roman: string; meaning: string; savedAt: string }>)
+        : []
+      if (!prevList.some((x) => x.ko === ko)) {
+        prevList.unshift({ ko, roman: '', meaning: vi, savedAt: new Date().toISOString() })
+        localStorage.setItem(saveKey, JSON.stringify(prevList.slice(0, 100)))
+        window.dispatchEvent(new CustomEvent('hango:ai-flashcard-saved', { detail: prevList.slice(0, 100) }))
+      }
+      setSavedMsgIds((prev) => ({ ...prev, [msgId]: true }))
+    } catch {
+      // ignore
+    }
+  }
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
   const recognitionRef = useRef<any>(null)
+  const chatGenerationRef = useRef(0)
+  const abortControllerRef = useRef<AbortController | null>(null)
+  const fallbackTimerRef = useRef<number | null>(null)
+
+  const cancelPendingReply = () => {
+    chatGenerationRef.current += 1
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+    }
+    if (fallbackTimerRef.current !== null) {
+      window.clearTimeout(fallbackTimerRef.current)
+      fallbackTimerRef.current = null
+    }
+    setIsTyping(false)
+  }
+
+  // Dọn dẹp micro, TTS và các yêu cầu AI đang chạy khi rời trang
+  useEffect(() => {
+    return () => {
+      cancelPendingReply()
+      try {
+        recognitionRef.current?.stop()
+      } catch {}
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
+    }
+  }, [])
 
   // Tự động cuộn xuống tin nhắn mới nhất
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isTyping])
 
-  // Khi đổi tình huống: nạp lời chào mới của AI tương ứng
+  // Khi đổi tình huống: hủy phản hồi AI cũ và nạp lời chào mới
   const handleSelectScenario = (id: string) => {
+    cancelPendingReply()
     setActive(id)
     const sc = scenarios.find((s) => s.id === id) || scenarios[0]
     setMessages([
@@ -356,10 +367,12 @@ export function RoleplayChat() {
     ])
     setDraft('')
     setSpeechError(null)
+    setDynamicSuggestions(null)
   }
 
   // Khởi động lại cuộc trò chuyện hiện tại
   const handleResetChat = () => {
+    cancelPendingReply()
     setMessages([
       {
         id: `reset-${Date.now()}`,
@@ -370,6 +383,7 @@ export function RoleplayChat() {
     ])
     setDraft('')
     setSpeechError(null)
+    setDynamicSuggestions(null)
   }
 
   // Phát âm tiếng Hàn câu thoại qua Web Speech Synthesis
@@ -467,19 +481,32 @@ export function RoleplayChat() {
     setDraft('')
     setIsTyping(true)
 
+    const myGen = chatGenerationRef.current
+    const scenarioAtSend = active
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
     // Thử gọi API Backend nếu có sẵn, nếu chưa có thì dùng bộ máy phản hồi ngữ cảnh cục bộ
     try {
       const res = await fetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
-          scenarioId: active,
+          scenarioId: scenarioAtSend,
           message: textToSend,
+          history: messages
+            .filter((m) => m.role === 'ai' || m.role === 'user')
+            .slice(-6)
+            .map((m) => ({ role: m.role, ko: m.role === 'ai' || m.role === 'user' ? m.ko : '' })),
         }),
       })
 
+      if (chatGenerationRef.current !== myGen) return
+
       if (res.ok) {
         const data = await res.json()
+        if (chatGenerationRef.current !== myGen) return
         if (data.reply) {
           if (data.tip) {
             setMessages((prev) => [
@@ -502,39 +529,56 @@ export function RoleplayChat() {
               vi: data.reply.vi,
             },
           ])
+          if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+            setDynamicSuggestions(data.suggestions)
+          }
+          if (autoSpeak && data.reply.ko) {
+            speakText(data.reply.ko)
+          }
           setIsTyping(false)
           return
         }
       }
     } catch {
+      if (chatGenerationRef.current !== myGen) return
       // Khi API chưa dựng hoặc lỗi mạng, tự động chuyển sang mô phỏng mượt mà
     }
 
-    // Mô phỏng độ trễ suy nghĩ của AI (600ms - 1000ms) tạo cảm giác trò chuyện thật
-    setTimeout(() => {
-      const { response, tip } = generateContextualResponse(active, textToSend)
+    if (chatGenerationRef.current !== myGen) return
+
+    // Mô phỏng độ trễ suy nghĩ của AI (600ms) bằng kho đối thoại đa nhánh khi mạng lỗi
+    fallbackTimerRef.current = window.setTimeout(() => {
+      fallbackTimerRef.current = null
+      if (chatGenerationRef.current !== myGen) return
+      const rich = generateRichRoleplayReply(scenarioAtSend, textToSend, messages.length)
 
       setMessages((prev) => {
         const nextList = [...prev]
-        if (tip) {
+        if (rich.tip && rich.tip.wrong && rich.tip.right) {
           nextList.push({
             id: `tip-${Date.now()}`,
             role: 'tip',
-            text: tip.text,
-            wrong: tip.wrong,
-            right: tip.right,
+            text: rich.tip.text,
+            wrong: rich.tip.wrong,
+            right: rich.tip.right,
           })
         }
         nextList.push({
           id: `ai-${Date.now()}`,
           role: 'ai',
-          ko: response.ko,
-          vi: response.vi,
+          ko: rich.reply.ko,
+          vi: rich.reply.vi,
         })
         return nextList
       })
+      if (rich.suggestions.length > 0) {
+        setDynamicSuggestions(rich.suggestions)
+      }
+      if (autoSpeak && rich.reply.ko) {
+        speakText(rich.reply.ko)
+      }
       setIsTyping(false)
-    }, 750)
+    }, 600)
   }
 
   return (
@@ -618,15 +662,32 @@ export function RoleplayChat() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleResetChat}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition shadow-xs"
-            title="Làm mới cuộc trò chuyện"
-          >
-            <RotateCcw className="size-3.5" />
-            <span className="hidden sm:inline">Hội thoại mới</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setAutoSpeak((v) => !v)}
+              className={cn(
+                'flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition shadow-xs',
+                autoSpeak
+                  ? 'border-violet-300 bg-violet-50 text-violet-800 hover:bg-violet-100'
+                  : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100',
+              )}
+              title="Tự động đọc tiếng Hàn khi AI trả lời"
+            >
+              {autoSpeak ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
+              <span className="hidden sm:inline">{autoSpeak ? 'Tự đọc' : 'Tắt tiếng'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleResetChat}
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition shadow-xs"
+              title="Làm mới cuộc trò chuyện"
+            >
+              <RotateCcw className="size-3.5" />
+              <span className="hidden sm:inline">Hội thoại mới</span>
+            </button>
+          </div>
         </header>
 
         {/* NỘI DUNG TIN NHẮN */}
@@ -645,15 +706,35 @@ export function RoleplayChat() {
                       </p>
                       <p className="mt-1 text-xs text-slate-500 leading-normal">{m.vi}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => speakText(m.ko)}
-                      className="flex size-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-800 transition"
-                      title="Nghe phát âm"
-                      aria-label="Phát âm tiếng Hàn"
-                    >
-                      <Volume2 className="size-4" />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => speakText(m.ko)}
+                        className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-800 transition"
+                        title="Nghe phát âm"
+                        aria-label="Phát âm tiếng Hàn"
+                      >
+                        <Volume2 className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSavePhraseToFlashcard(m.id, m.ko, m.vi)}
+                        className={cn(
+                          'flex size-7 cursor-pointer items-center justify-center rounded-lg transition',
+                          savedMsgIds[m.id]
+                            ? 'bg-emerald-50 text-emerald-600'
+                            : 'text-slate-400 hover:bg-violet-50 hover:text-violet-700',
+                        )}
+                        title={savedMsgIds[m.id] ? 'Đã lưu vào Flashcard' : 'Lưu câu này vào Flashcard'}
+                        aria-label="Lưu vào Flashcard"
+                      >
+                        {savedMsgIds[m.id] ? (
+                          <Check className="size-4" />
+                        ) : (
+                          <BookmarkPlus className="size-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </li>
               )
@@ -735,7 +816,10 @@ export function RoleplayChat() {
               <Sparkles className="size-3 text-[#7C3AED]" />
               Gợi ý nói:
             </span>
-            {currentScenario.quickReplies.map((q, idx) => (
+            {(dynamicSuggestions && dynamicSuggestions.length > 0
+              ? dynamicSuggestions
+              : currentScenario.quickReplies
+            ).map((q, idx) => (
               <button
                 key={idx}
                 type="button"

@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: 'AI Luyện tập | HANGO' }
 export default async function AiPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; word?: string }>
+  searchParams: Promise<{ tab?: string; word?: string; chars?: string; lesson?: string }>
 }) {
-  const { tab, word } = await searchParams
+  const { tab, word, chars, lesson } = await searchParams
   const initialTab: AiTab =
     tab === 'pronounce' ? 'pronounce' : tab === 'handwriting' ? 'handwriting' : 'chat'
 
@@ -41,7 +41,13 @@ export default async function AiPage({
             </div>
           </section>
 
-          <AiTabs key={`${initialTab}-${word ?? ''}`} initialTab={initialTab} initialWord={word} />
+          <AiTabs
+            key={`${initialTab}-${word ?? ''}-${chars ?? ''}`}
+            initialTab={initialTab}
+            initialWord={word}
+            initialChars={chars}
+            lessonTitle={lesson}
+          />
         </main>
       </div>
     </AppShell>

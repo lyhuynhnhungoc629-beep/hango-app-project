@@ -76,12 +76,13 @@ function formatTime(total: number) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-const storageKey = (examId: string) => `hango_topik_${examId}`
+const storageKey = (examId: string, uid?: string | null) =>
+  `hango_topik_${uid || 'guest'}_${examId}`
 
-function loadSaved(examId: string): SavedState | null {
+function loadSaved(examId: string, uid?: string | null): SavedState | null {
   if (typeof window === 'undefined') return null
   try {
-    const raw = localStorage.getItem(storageKey(examId))
+    const raw = localStorage.getItem(storageKey(examId, uid))
     return raw ? (JSON.parse(raw) as SavedState) : null
   } catch {
     return null
@@ -521,7 +522,7 @@ export function TopikTest() {
     setFlags([])
     setListenCounts({})
     setCurrent(targetExam.questions[0]?.number ?? 1)
-    setHasSaved(Boolean(loadSaved(targetExam.examId)))
+    setHasSaved(Boolean(loadSaved(targetExam.examId, profile?.uid || user?.uid)))
   }, [])
 
   // Chọn ngẫu nhiên 1 đề TOPIK I hoặc TOPIK II cho luồng đánh giá năng lực -> mở khóa lộ trình
@@ -592,7 +593,11 @@ export function TopikTest() {
     setWritingAnswers(entry.writingAnswers || {})
     setPlacementUnlocked(null)
     setSubmitted({
-      answeredCount: entry.answers ? Object.keys(entry.answers).length : entry.totalQuestions,
+      answeredCount:
+        (entry.answers ? Object.keys(entry.answers).length : 0) +
+        (entry.writingAnswers
+          ? Object.values(entry.writingAnswers).filter((v) => String(v || '').trim().length > 0).length
+          : 0) || entry.totalQuestions,
       correctCount: entry.correctCount,
       totalQuestions: entry.totalQuestions,
       score: entry.score,
@@ -621,18 +626,21 @@ export function TopikTest() {
   const startExam = (resume: boolean) => {
     if (!exam) return
     submittedRef.current = false
-    const saved = resume ? loadSaved(exam.examId) : null
+    const activeUid = profile?.uid || user?.uid
+    const saved = resume ? loadSaved(exam.examId, activeUid) : null
     if (saved && saved.endAt > Date.now()) {
       setAnswers(saved.answers)
+      setWritingAnswers(saved.writingAnswers ?? {})
       setFlags(saved.flags)
       setListenCounts(saved.listenCounts ?? {})
       setCurrent(saved.current)
       setEndAt(saved.endAt)
       setStartedAt(saved.startedAt)
     } else {
-      localStorage.removeItem(storageKey(exam.examId))
+      localStorage.removeItem(storageKey(exam.examId, activeUid))
       const t = Date.now()
       setAnswers({})
+      setWritingAnswers({})
       setFlags([])
       setListenCounts({})
       setCurrent(exam.questions[0]?.number ?? 1)
@@ -655,13 +663,14 @@ export function TopikTest() {
 
   useEffect(() => {
     if (!exam || !started || submitted) return
-    const state: SavedState = { answers, flags, endAt, startedAt, current, listenCounts }
+    const activeUid = profile?.uid || user?.uid
+    const state: SavedState = { answers, writingAnswers, flags, endAt, startedAt, current, listenCounts }
     try {
-      localStorage.setItem(storageKey(exam.examId), JSON.stringify(state))
+      localStorage.setItem(storageKey(exam.examId, activeUid), JSON.stringify(state))
     } catch {
       // ignore quota error
     }
-  }, [exam, started, submitted, answers, flags, endAt, startedAt, current, listenCounts])
+  }, [exam, started, submitted, answers, writingAnswers, flags, endAt, startedAt, current, listenCounts, profile?.uid, user?.uid])
 
   const doSubmit = useCallback(
     async (autoSubmitted: boolean) => {
@@ -674,7 +683,9 @@ export function TopikTest() {
         exam.durationMinutes * 60,
         Math.max(1, Math.round((Date.now() - startedAt) / 1000)),
       )
-      const answeredTotal = Object.keys(answers).length
+      const answeredTotal =
+        Object.keys(answers).length +
+        Object.values(writingAnswers).filter((v) => v.trim().length > 0).length
       const totalQs = exam.questions.length
 
       // Chấm điểm thực tế dựa trên correctIndex (Listening/Reading) và độ hoàn thiện (Writing)
@@ -733,6 +744,8 @@ export function TopikTest() {
               uid: activeUid,
               examId: exam.examId,
               examTitle: exam.title,
+              level: exam.level,
+              maxScore,
               correctCount,
               totalQuestions: totalQs,
               durationSeconds: Math.max(60, durationSeconds),
@@ -816,7 +829,7 @@ export function TopikTest() {
         // ignore storage quota
       }
 
-      localStorage.removeItem(storageKey(exam.examId))
+      localStorage.removeItem(storageKey(exam.examId, activeUid))
       setSubmitted({
         answeredCount: answeredTotal,
         correctCount,
@@ -829,7 +842,7 @@ export function TopikTest() {
       })
       setSubmitting(false)
     },
-    [exam, answers, startedAt, token, profile?.uid, user?.uid, refreshProfile],
+    [exam, answers, writingAnswers, startedAt, token, profile?.uid, user?.uid, refreshProfile],
   )
 
   // Hết giờ → tự nộp bài
@@ -1012,7 +1025,7 @@ export function TopikTest() {
               const periodMatch = item.title.match(/Kỳ\s*(\d+)/i)
               const periodNum = periodMatch ? periodMatch[1] : null
               const maxPoints = isTopik2 ? 300 : 200
-              const savedInProgress = loadSaved(item.examId)
+              const savedInProgress = loadSaved(item.examId, profile?.uid || user?.uid)
               const isResumable = Boolean(savedInProgress && savedInProgress.endAt > Date.now())
 
               return (
@@ -1785,7 +1798,7 @@ export function TopikTest() {
   const renderGrid = (qs: ExtendedTopikQuestion[]) => (
     <div className="grid grid-cols-5 gap-2">
       {qs.map(({ number: n }) => {
-        const answered = answers[n] !== undefined
+        const answered = answers[n] !== undefined || Boolean((writingAnswers[n] || '').trim())
         const flagged = flags.includes(n)
         const isCurrent = n === current
         return (

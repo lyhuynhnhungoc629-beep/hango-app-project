@@ -68,6 +68,21 @@ export async function POST(request: Request) {
 
     const result = calculatePomodoroReward(input)
     let updatedUserProfile = null
+    const isAdminAccount = Boolean(authResult.user.role === 'admin' || authResult.user.isRootAdmin)
+
+    // Chế độ xem trước của Admin: vẫn trả kết quả mẫu để kiểm thử giao diện nhưng không cộng XP ảo vào tài khoản Admin
+    if (isAdminAccount) {
+      return NextResponse.json(
+        {
+          success: true,
+          previewOnly: true,
+          message: 'Chế độ xem trước Quản trị viên: hoàn thành phiên Pomodoro (không cộng XP vào tài khoản Admin).',
+          data: result,
+          user: toPublicUserProfile(authResult.user),
+        },
+        { status: 200 },
+      )
+    }
 
     if (effectiveUid) {
       const updated = recordUserPomodoroSession(effectiveUid, input.taskTitle!, result)

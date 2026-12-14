@@ -36,6 +36,15 @@ export async function GET(request: Request) {
           { status: 404 },
         )
       }
+      if (!exam.isActive) {
+        const auth = await authenticateRequest(request, { requireAdmin: true })
+        if (!auth.ok) {
+          return NextResponse.json(
+            { success: false, error: 'Đề thi thử này hiện đang tạm ẩn.' },
+            { status: 404 },
+          )
+        }
+      }
       return NextResponse.json({
         success: true,
         exam,
@@ -76,6 +85,7 @@ export async function POST(request: Request) {
         level: body.level,
         durationMinutes: Number(body.durationMinutes) || 60,
         maxListenCount: Number(body.maxListenCount) || 2,
+        youtubeUrl: typeof body.youtubeUrl === 'string' ? body.youtubeUrl : undefined,
         isActive: body.isActive,
         questions: body.questions || [],
       })
