@@ -1,4 +1,5 @@
 import type { AiReplyPayload, ChatMode, StudyContext } from './aiSsemTypes'
+import type { AiLanguageCode } from '@/lib/ai/languages'
 
 interface QuickPracticeItem {
   ko: string
@@ -51,11 +52,216 @@ function normalizeText(s: string): string {
   return s.toLowerCase().normalize('NFC').trim()
 }
 
+function getMultilingualFallbackAiSsemReply(
+  mode: ChatMode,
+  rawMessage: string,
+  ctx: StudyContext,
+  language: Exclude<AiLanguageCode, 'vi'>,
+): AiReplyPayload {
+  const lessonLabel = ctx.lessonTitle || 'current lesson'
+  const progress = Math.round(ctx.progressPercent || 0)
+
+  if (mode === 'practice') {
+    const pick = QUICK_PRACTICE_POOL[practiceCursor % QUICK_PRACTICE_POOL.length]
+    practiceCursor += 1
+
+    const byLang: Record<Exclude<AiLanguageCode, 'vi'>, AiReplyPayload> = {
+      en: {
+        text: `Let's do a quick practice for "${lessonLabel}"! What is the reading and meaning of "${pick.ko}"?`,
+        steps: [
+          `Pronunciation hint: ${pick.roman}`,
+          'Or type any Korean sentence and I will give you feedback!',
+        ],
+        actions: [
+          {
+            id: `fb-save-pick-${pick.ko}`,
+            label: `Save "${pick.ko}" to Flashcard`,
+            actionType: 'save_flashcard',
+            payload: `${pick.ko}|${pick.roman}|${pick.meaning}`,
+          },
+          {
+            id: 'fb-open-fc-prac',
+            label: 'Open Flashcard Review',
+            actionType: 'open_flashcard',
+            payload: 'all',
+          },
+        ],
+        engine: 'rule-fallback',
+      },
+      ko: {
+        text: `"${lessonLabel}" 복습 퀴즈예요! "${pick.ko}"의 발음과 뜻이 무엇일까요?`,
+        steps: [
+          `발음 힌트: ${pick.roman}`,
+          '또는 한국어 문장을 직접 입력해 주시면 확인해 드릴게요!',
+        ],
+        actions: [
+          {
+            id: `fb-save-pick-${pick.ko}`,
+            label: `"${pick.ko}" 플래시카드에 저장`,
+            actionType: 'save_flashcard',
+            payload: `${pick.ko}|${pick.roman}|${pick.meaning}`,
+          },
+          {
+            id: 'fb-open-fc-prac',
+            label: '플래시카드 복습 열기',
+            actionType: 'open_flashcard',
+            payload: 'all',
+          },
+        ],
+        engine: 'rule-fallback',
+      },
+      ja: {
+        text: `「${lessonLabel}」のミニクイズです！「${pick.ko}」の読み方と意味は何でしょうか？`,
+        steps: [
+          `発音ヒント: ${pick.roman}`,
+          'または韓国語の文を入力していただければチェックします！',
+        ],
+        actions: [
+          {
+            id: `fb-save-pick-${pick.ko}`,
+            label: `「${pick.ko}」を単語帳に保存`,
+            actionType: 'save_flashcard',
+            payload: `${pick.ko}|${pick.roman}|${pick.meaning}`,
+          },
+          {
+            id: 'fb-open-fc-prac',
+            label: 'フラッシュカードを開く',
+            actionType: 'open_flashcard',
+            payload: 'all',
+          },
+        ],
+        engine: 'rule-fallback',
+      },
+      zh: {
+        text: `一起来快速练习“${lessonLabel}”吧！“${pick.ko}”的读音和意思是什么？`,
+        steps: [
+          `发音提示：${pick.roman}`,
+          '或者直接输入任意韩语句子，我来帮你检查！',
+        ],
+        actions: [
+          {
+            id: `fb-save-pick-${pick.ko}`,
+            label: `保存“${pick.ko}”到闪卡`,
+            actionType: 'save_flashcard',
+            payload: `${pick.ko}|${pick.roman}|${pick.meaning}`,
+          },
+          {
+            id: 'fb-open-fc-prac',
+            label: '打开闪卡复习',
+            actionType: 'open_flashcard',
+            payload: 'all',
+          },
+        ],
+        engine: 'rule-fallback',
+      },
+    }
+    return byLang[language]
+  }
+
+  const guideByLang: Record<Exclude<AiLanguageCode, 'vi'>, AiReplyPayload> = {
+    en: {
+      text: `Hi! I'm AI 쌤. You're currently on "${lessonLabel}" (${progress}%)${
+        ctx.dueFlashcardsCount > 0 ? ` with ${ctx.dueFlashcardsCount} SRS cards due` : ''
+      }. Complete a 25-min Pomodoro (+100 XP) and score ≥80% on the final quiz to unlock the next lesson!`,
+      steps: [
+        'Start a 25-minute Pomodoro session to earn +100 XP.',
+        'Review due SRS flashcards before taking the final lesson quiz (≥80% to pass).',
+      ],
+      actions: [
+        {
+          id: 'fb-def-pomo',
+          label: 'Start 25m Pomodoro',
+          actionType: 'start_pomodoro',
+          payload: 'focus',
+        },
+        {
+          id: 'fb-def-quiz',
+          label: 'Open Final Quiz',
+          actionType: 'open_quiz',
+          payload: String(ctx.lessonId || ''),
+        },
+      ],
+      engine: 'rule-fallback',
+    },
+    ko: {
+      text: `안녕하세요! HANGO 학습 도우미 AI 쌤입니다. 현재 "${lessonLabel}" (${progress}%)을(를) 학습 중이에요. 25분 뽀모도로 완료(+100 XP) 후 마무리 퀴즈 80% 이상을 달성하면 다음 단계가 열립니다!`,
+      steps: [
+        '25분 뽀모도로를 완료해 +100 XP와 스트릭을 유지하세요.',
+        '마무리 퀴즈 전 복습할 SRS 플래시카드를 먼저 확인해 보세요.',
+      ],
+      actions: [
+        {
+          id: 'fb-def-pomo',
+          label: '25분 뽀모도로 시작',
+          actionType: 'start_pomodoro',
+          payload: 'focus',
+        },
+        {
+          id: 'fb-def-quiz',
+          label: '마무리 퀴즈 열기',
+          actionType: 'open_quiz',
+          payload: String(ctx.lessonId || ''),
+        },
+      ],
+      engine: 'rule-fallback',
+    },
+    ja: {
+      text: `こんにちは！HANGOのAI 쌤です。現在「${lessonLabel}」（進捗 ${progress}%）を学習中です。25分ポモドーロ完了（+100 XP）と修了テスト80%以上で次のレッスンが解放されます！`,
+      steps: [
+        '25分ポモドーロを完了して +100 XP を獲得しましょう。',
+        'テスト前に期限の来たSRSフラッシュカードを復習すると効果的です。',
+      ],
+      actions: [
+        {
+          id: 'fb-def-pomo',
+          label: '25分ポモドーロ開始',
+          actionType: 'start_pomodoro',
+          payload: 'focus',
+        },
+        {
+          id: 'fb-def-quiz',
+          label: '修了テストを開く',
+          actionType: 'open_quiz',
+          payload: String(ctx.lessonId || ''),
+        },
+      ],
+      engine: 'rule-fallback',
+    },
+    zh: {
+      text: `你好！我是 HANGO 学习助手 AI 쌤。你当前正在学习“${lessonLabel}”（进度 ${progress}%）。完成 25 分钟番茄钟（+100 XP）并在课后测验达到 ≥80% 即可解锁下一课！`,
+      steps: [
+        '完成一个 25 分钟番茄钟即可获得 +100 XP 并保持连续学习记录。',
+        '测验前先复习到期的 SRS 闪卡，通过率会更高。',
+      ],
+      actions: [
+        {
+          id: 'fb-def-pomo',
+          label: '开始 25 分钟番茄钟',
+          actionType: 'start_pomodoro',
+          payload: 'focus',
+        },
+        {
+          id: 'fb-def-quiz',
+          label: '打开课后测验',
+          actionType: 'open_quiz',
+          payload: String(ctx.lessonId || ''),
+        },
+      ],
+      engine: 'rule-fallback',
+    },
+  }
+  return guideByLang[language]
+}
+
 export function getFallbackAiSsemReply(
   mode: ChatMode,
   rawMessage: string,
   ctx: StudyContext,
+  language: AiLanguageCode = 'vi',
 ): AiReplyPayload {
+  if (language !== 'vi') {
+    return getMultilingualFallbackAiSsemReply(mode, rawMessage, ctx, language)
+  }
   const msg = normalizeText(rawMessage)
   const lessonLabel = ctx.lessonTitle || 'buổi học hiện tại'
   const progress = Math.round(ctx.progressPercent || 0)

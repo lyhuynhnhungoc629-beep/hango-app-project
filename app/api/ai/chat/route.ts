@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { getAiLanguageMeta, normalizeAiLanguage, type AiLanguageCode } from '@/lib/ai/languages'
 import {
   ROLEPLAY_SCENARIOS,
   generateRichRoleplayReply,
@@ -9,20 +10,23 @@ async function callGeminiRoleplay(
   scenarioId: string,
   message: string,
   history: Array<{ role: string; ko: string }>,
+  language: AiLanguageCode,
 ): Promise<RoleplayReplyResult | null> {
   const apiKey = process.env.GEMINI_API_KEY?.trim()
   if (!apiKey) return null
 
   const meta = ROLEPLAY_SCENARIOS.find((s) => s.id === scenarioId) || ROLEPLAY_SCENARIOS[0]
+  const langMeta = getAiLanguageMeta(language)
   const systemPrompt = `Bạn đang đóng vai: ${meta.aiRole} trong tình huống "${meta.title}" (trình độ ${meta.level}) trên ứng dụng học tiếng Hàn HANGO.
-Hãy trả lời tự nhiên bằng tiếng Hàn, kèm bản dịch tiếng Việt, nhận xét sửa lỗi ngữ pháp/kính ngữ/tiểu từ ngắn gọn (nếu học viên có lỗi), và 2–3 gợi ý câu trả lời tiếp theo sát mạch hội thoại.
+Hãy trả lời tự nhiên bằng tiếng Hàn, kèm bản dịch và giải thích/góp ý sửa lỗi ngữ pháp bằng ${langMeta.promptName} (${langMeta.label}), cùng 2–3 gợi ý câu trả lời tiếp theo sát mạch hội thoại.
+Nếu học viên nhắn bằng ${langMeta.promptName} hoặc ngôn ngữ khác, vẫn phản hồi bằng tiếng Hàn phù hợp ngữ cảnh và giải thích rõ bằng ${langMeta.promptName}.
 CHỈ trả về JSON hợp lệ theo cấu trúc:
 {
-  "reply": { "ko": "Câu trả lời tiếng Hàn tự nhiên", "vi": "Bản dịch tiếng Việt" },
-  "tip": { "text": "Góp ý sửa lỗi ngắn bằng tiếng Việt (bỏ field tip nếu câu đã chuẩn)", "wrong": "câu sai", "right": "câu sửa" },
+  "reply": { "ko": "Câu trả lời tiếng Hàn tự nhiên", "vi": "Bản dịch bằng ${langMeta.promptName}" },
+  "tip": { "text": "Góp ý sửa lỗi ngắn bằng ${langMeta.promptName} (bỏ field tip nếu câu đã chuẩn)", "wrong": "câu sai", "right": "câu sửa" },
   "suggestions": [
-    { "ko": "Gợi ý 1 tiếng Hàn", "vi": "Nghĩa tiếng Việt" },
-    { "ko": "Gợi ý 2 tiếng Hàn", "vi": "Nghĩa tiếng Việt" }
+    { "ko": "Gợi ý 1 tiếng Hàn", "vi": "Nghĩa bằng ${langMeta.promptName}" },
+    { "ko": "Gợi ý 2 tiếng Hàn", "vi": "Nghĩa bằng ${langMeta.promptName}" }
   ]
 }`
 
@@ -104,6 +108,7 @@ async function callFastApiRoleplay(
   scenarioId: string,
   message: string,
   history: Array<{ role: string; ko: string }>,
+  language: AiLanguageCode,
 ): Promise<RoleplayReplyResult | null> {
   const baseUrl = (process.env.FASTAPI_AI_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
   const meta = ROLEPLAY_SCENARIOS.find((s) => s.id === scenarioId) || ROLEPLAY_SCENARIOS[0]
@@ -121,6 +126,7 @@ async function callFastApiRoleplay(
         aiRole: meta.aiRole,
         userMessage: message,
         learnerLevel: meta.level,
+        language,
         history: history.slice(-6).map((h) => ({ role: h.role, text: h.ko })),
       }),
     })
@@ -164,9 +170,11 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       scenarioId?: string
       message?: string
+      language?: string
       history?: Array<{ role: string; ko: string }>
     }
     const scenarioId = String(body.scenarioId || 'restaurant')
+    const language = normalizeAiLanguage(body.language)
     const message = String(body.message || '').trim()
     if (!message) {
       return NextResponse.json({ success: false, error: 'Thiếu nội dung tin nhắn.' }, { status: 400 })
@@ -174,9 +182,9 @@ export async function POST(request: Request) {
 
     const history = Array.isArray(body.history) ? body.history : []
     // Ưu tiên gọi Python FastAPI AI Microservice (:8000), tự động fallback sang Gemini trực tiếp / Rule bank
-    const fastApiRes = await callFastApiRoleplay(scenarioId, message, history)
-    const aiRes = fastApiRes ?? (await callGeminiRoleplay(scenarioId, message, history))
-    const result = aiRes ?? generateRichRoleplayReply(scenarioId, message, history.length)
+    const fastApiRes = await callFastApiRoleplay(scenarioId, message, history, language)
+    const aiRes = fastApiRes ?? (await callGeminiRoleplay(scenarioId, message, history, language))
+    const result = aiRes ?? generateRichRoleplayReply(scenarioId, message, history.length, language)
 
     return NextResponse.json({
       success: true,

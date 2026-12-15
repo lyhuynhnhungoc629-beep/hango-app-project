@@ -1,11 +1,13 @@
 import type { AiReplyPayload, ChatMessage, ChatMode, StudyContext } from '@/components/ai-ssem/aiSsemTypes'
 import { getFallbackAiSsemReply } from '@/components/ai-ssem/aiSsemFallback'
+import type { AiLanguageCode } from '@/lib/ai/languages'
 
 export async function fetchAiSsemReply(params: {
   mode: ChatMode
   message: string
   context: StudyContext
   history: Pick<ChatMessage, 'role' | 'text'>[]
+  language?: AiLanguageCode
   token?: string | null
 }): Promise<AiReplyPayload> {
   try {
@@ -19,6 +21,7 @@ export async function fetchAiSsemReply(params: {
         mode: params.mode,
         message: params.message,
         context: params.context,
+        language: params.language || 'vi',
         history: params.history.slice(-6),
       }),
     })
@@ -39,6 +42,6 @@ export async function fetchAiSsemReply(params: {
       engine: data.engine === 'gemini-ai' ? 'gemini-ai' : 'rule-fallback',
     }
   } catch {
-    return getFallbackAiSsemReply(params.mode, params.message, params.context)
+    return getFallbackAiSsemReply(params.mode, params.message, params.context, params.language || 'vi')
   }
 }

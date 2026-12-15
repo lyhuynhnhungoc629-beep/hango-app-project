@@ -33,11 +33,13 @@ export function InlineOlyPad({
   const safeIdx = selectedIdx < items.length ? selectedIdx : 0
   const active = items[safeIdx]
 
+  const itemsKey = items.map((item) => item.char).join('|')
+
   useEffect(() => {
     setSelectedIdx(0)
     setStrokes([])
     setCurrentStroke([])
-  }, [items])
+  }, [itemsKey])
 
   const redraw = useCallback(() => {
     const canvas = canvasRef.current
@@ -74,8 +76,8 @@ export function InlineOlyPad({
     // Chữ mẫu mờ để tô theo
     if (showGuide) {
       ctx.save()
-      ctx.fillStyle = 'rgba(124, 58, 237, 0.16)'
-      ctx.font = '800 165px var(--font-noto-kr), "Malgun Gothic", sans-serif'
+      ctx.fillStyle = 'rgba(124, 58, 237, 0.22)'
+      ctx.font = '800 165px "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.fillText(active.char, SIZE / 2, SIZE / 2 + 6)
@@ -112,8 +114,11 @@ export function InlineOlyPad({
 
   if (!active) return null
 
-  const getPoint = (e: React.PointerEvent<HTMLCanvasElement>): Point => {
-    const rect = e.currentTarget.getBoundingClientRect()
+  const getPoint = (e: React.PointerEvent<HTMLCanvasElement>): Point | null => {
+    const canvas = canvasRef.current ?? e.currentTarget
+    if (!canvas) return null
+    const rect = canvas.getBoundingClientRect()
+    if (!rect.width || !rect.height) return null
     return {
       x: ((e.clientX - rect.left) / rect.width) * SIZE,
       y: ((e.clientY - rect.top) / rect.height) * SIZE,
@@ -121,14 +126,25 @@ export function InlineOlyPad({
   }
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId)
+    e.preventDefault()
+    e.stopPropagation()
+    try {
+      e.currentTarget?.setPointerCapture(e.pointerId)
+    } catch {
+      // Ignore pointer capture errors on synthetic or touch events
+    }
+    const pt = getPoint(e)
+    if (!pt) return
     setDrawing(true)
-    setCurrentStroke([getPoint(e)])
+    setCurrentStroke([pt])
   }
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawing) return
-    setCurrentStroke((prev) => [...prev, getPoint(e)])
+    e.preventDefault()
+    const pt = getPoint(e)
+    if (!pt) return
+    setCurrentStroke((prev) => [...prev, pt])
   }
 
   const handlePointerUp = () => {

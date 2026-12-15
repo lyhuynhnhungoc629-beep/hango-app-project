@@ -267,7 +267,12 @@ export function HandwritingPractice({
   }
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId)
+    e.preventDefault()
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // Ignore pointer capture errors on synthetic or touch events
+    }
     setIsDrawing(true)
     setScoreResult(null)
     const pt = getPoint(e)

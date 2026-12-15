@@ -71,6 +71,7 @@ class RoleplayChatRequest(BaseModel):
     userMessage: str = Field(..., min_length=1)
     history: list[ChatHistoryItem] = Field(default_factory=list)
     learnerLevel: str = "Sơ cấp"
+    language: str = "vi"
 
 
 class AiSsemRequest(BaseModel):
@@ -78,6 +79,16 @@ class AiSsemRequest(BaseModel):
     message: str = Field(..., min_length=1)
     context: dict[str, Any] = Field(default_factory=dict)
     history: list[ChatHistoryItem] = Field(default_factory=list)
+    language: str = "vi"
+
+
+LANGUAGE_NAMES = {
+    "vi": "Vietnamese",
+    "en": "English",
+    "ko": "Korean",
+    "ja": "Japanese",
+    "zh": "Simplified Chinese",
+}
 
 
 class SmartGoalsRequest(BaseModel):
@@ -163,6 +174,7 @@ async def health() -> dict[str, Any]:
 
 @app.post("/ai/chat")
 async def roleplay_chat(req: RoleplayChatRequest) -> dict[str, Any]:
+    target_lang = LANGUAGE_NAMES.get((req.language or "vi").lower(), "Vietnamese")
     history_lines = "\n".join(
         f"- {item.role}: {item.text}" for item in req.history[-6:] if item.text.strip()
     )
@@ -170,12 +182,13 @@ async def roleplay_chat(req: RoleplayChatRequest) -> dict[str, Any]:
         "Bạn là giáo viên & bạn luyện hội thoại tiếng Hàn tự nhiên trong ứng dụng HANGO.\n"
         f"Tình huống: {req.scenarioTitle or req.scenario}. Vai của bạn: {req.aiRole or 'Người bản xứ thân thiện'}.\n"
         f"Trình độ học viên: {req.learnerLevel}.\n"
+        f"Ngôn ngữ giải thích/dịch nghĩa cho học viên: {target_lang}.\n"
         "Trả lời BẰNG JSON hợp lệ (không bọc markdown) gồm đúng các trường:\n"
         "{\n"
         '  "reply": "Câu trả lời tiếng Hàn tự nhiên, ngắn gọn 1-2 câu",\n'
-        '  "translation": "Bản dịch tiếng Việt sát nghĩa",\n'
+        f'  "translation": "Bản dịch bằng {target_lang} sát nghĩa",\n'
         '  "romanization": "Phiên âm tiếng Hàn dễ đọc",\n'
-        '  "grammarTip": "Nhận xét/sửa lỗi ngắn bằng tiếng Việt (hoặc khen nếu học viên nói đúng)",\n'
+        f'  "grammarTip": "Nhận xét/sửa lỗi ngắn bằng {target_lang} (hoặc khen nếu học viên nói đúng)",\n'
         '  "suggestions": ["Gợi ý đáp lại 1 (tiếng Hàn)", "Gợi ý đáp lại 2 (tiếng Hàn)"]\n'
         "}"
     )
@@ -212,6 +225,7 @@ async def roleplay_chat(req: RoleplayChatRequest) -> dict[str, Any]:
 
 @app.post("/ai/ssem")
 async def ai_ssem(req: AiSsemRequest) -> dict[str, Any]:
+    target_lang = LANGUAGE_NAMES.get((req.language or "vi").lower(), "Vietnamese")
     context_json = json.dumps(req.context, ensure_ascii=False)
     history_lines = "\n".join(
         f"- {item.role}: {item.text}" for item in req.history[-6:] if item.text.strip()
@@ -220,16 +234,17 @@ async def ai_ssem(req: AiSsemRequest) -> dict[str, Any]:
     role_rules = (
         "Vai trò: Hướng dẫn sử dụng HANGO (Pomodoro 25p = +100 XP, đạt >=80% bài kiểm tra để chốt buổi, ôn Flashcard SRS)."
         if req.mode == "guide"
-        else "Vai trò: Gia sư luyện tiếng Hàn bám sát bài học hiện tại, sửa tối đa 1-2 lỗi trọng tâm và giải thích ngắn gọn bằng tiếng Việt."
+        else f"Vai trò: Gia sư luyện tiếng Hàn bám sát bài học hiện tại, sửa tối đa 1-2 lỗi trọng tâm và giải thích ngắn gọn bằng {target_lang}."
     )
 
     system_prompt = (
         "Bạn là AI 쌤 — trợ lý học tập thân thiện của ứng dụng HANGO.\n"
         f"{role_rules}\n"
+        f"Ngôn ngữ trả lời bắt buộc cho text, steps, actions[].label: {target_lang}.\n"
         f"Ngữ cảnh học viên: {context_json}\n"
         "Chỉ trả về JSON hợp lệ theo cấu trúc:\n"
         "{\n"
-        '  "text": "Câu trả lời tiếng Việt ngắn gọn, rõ ràng",\n'
+        f'  "text": "Câu trả lời bằng {target_lang} ngắn gọn, rõ ràng",\n'
         '  "steps": ["Bước 1", "Bước 2"],\n'
         '  "actions": [\n'
         '    {"id": "act-1", "label": "Nhãn nút", "actionType": "start_pomodoro | open_quiz | open_flashcard | practice_vowels | save_flashcard", "payload": ""}\n'

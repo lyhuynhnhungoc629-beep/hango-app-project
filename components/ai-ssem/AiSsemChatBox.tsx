@@ -8,6 +8,7 @@ import {
   Check,
   Compass,
   Flame,
+  Globe,
   GraduationCap,
   Layers,
   Loader2,
@@ -21,6 +22,7 @@ import {
 import { useAuth } from '@/lib/auth-context'
 import { POMODORO_MODES, usePomodoro } from '@/lib/pomodoro-context'
 import { fetchAiSsemReply } from '@/services/aiSsemClient'
+import { AI_LANGUAGES, normalizeAiLanguage, type AiLanguageCode } from '@/lib/ai/languages'
 import type { AiSsemAction, ChatMessage, ChatMode, StudyContext } from './aiSsemTypes'
 import { cn } from '@/lib/utils'
 
@@ -122,7 +124,26 @@ export function AiSsemChatBox() {
 
   const [open, setOpen] = useState(false)
   const [chatMode, setChatMode] = useState<ChatMode>('guide')
+  const [language, setLanguage] = useState<AiLanguageCode>('vi')
   const [messages, setMessages] = useState<ChatMessage[]>([])
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('hango_ai_ssem_lang')
+      if (saved) setLanguage(normalizeAiLanguage(saved))
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  const handleChangeLanguage = (next: AiLanguageCode) => {
+    setLanguage(next)
+    try {
+      localStorage.setItem('hango_ai_ssem_lang', next)
+    } catch {
+      // ignore
+    }
+  }
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
   const [toastMsg, setToastMsg] = useState<string | null>(null)
@@ -368,6 +389,7 @@ export function AiSsemChatBox() {
         message: text,
         context: studyContext,
         history: nextHistory.map((m) => ({ role: m.role, text: m.text })),
+        language,
         token,
       })
 
@@ -718,6 +740,25 @@ export function AiSsemChatBox() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1">
+              <label
+                onPointerDown={(e) => e.stopPropagation()}
+                className="flex items-center gap-1 rounded-lg bg-white/15 px-1.5 py-1 text-[10px] font-bold text-white hover:bg-white/25 transition"
+                title="Chọn ngôn ngữ phản hồi của AI 쌤"
+              >
+                <Globe className="size-3" aria-hidden="true" />
+                <select
+                  aria-label="Ngôn ngữ AI 쌤"
+                  value={language}
+                  onChange={(e) => handleChangeLanguage(normalizeAiLanguage(e.target.value))}
+                  className="cursor-pointer bg-transparent text-[10px] font-extrabold text-white outline-none [&>option]:text-slate-900"
+                >
+                  {AI_LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.shortLabel}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <button
                 type="button"
                 onClick={handleResetChat}

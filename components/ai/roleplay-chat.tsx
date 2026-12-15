@@ -5,6 +5,7 @@ import {
   BookmarkPlus,
   Check,
   Coffee,
+  Globe,
   GraduationCap,
   Hospital,
   Lightbulb,
@@ -23,8 +24,80 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
+import { AI_LANGUAGES, normalizeAiLanguage, type AiLanguageCode } from '@/lib/ai/languages'
 import { ROLEPLAY_SCENARIOS, generateRichRoleplayReply } from '@/lib/ai/roleplay-bank'
 import { cn } from '@/lib/utils'
+
+const ROLEPLAY_UI_I18N: Record<
+  AiLanguageCode,
+  {
+    onlineStatus: string
+    autoSpeakOn: string
+    autoSpeakOff: string
+    newChat: string
+    thinking: string
+    quickReplies: string
+    tipTitle: string
+    placeholder: string
+    listeningPlaceholder: string
+  }
+> = {
+  vi: {
+    onlineStatus: 'Sẵn sàng hội thoại tiếng Hàn trực tuyến',
+    autoSpeakOn: 'Tự đọc',
+    autoSpeakOff: 'Tắt tiếng',
+    newChat: 'Hội thoại mới',
+    thinking: 'AI đang suy nghĩ phản hồi...',
+    quickReplies: 'Gợi ý nói:',
+    tipTitle: 'Gợi ý sửa lỗi ngữ pháp & xưng hô',
+    placeholder: 'Nhập câu tiếng Hàn hoặc bấm Micro...',
+    listeningPlaceholder: 'Đang lắng nghe bạn nói tiếng Hàn...',
+  },
+  en: {
+    onlineStatus: 'Ready for live Korean conversation',
+    autoSpeakOn: 'Auto TTS',
+    autoSpeakOff: 'Muted',
+    newChat: 'New Chat',
+    thinking: 'AI is thinking...',
+    quickReplies: 'Suggested:',
+    tipTitle: 'Grammar & Honorific Tip',
+    placeholder: 'Type in Korean/English or press Mic...',
+    listeningPlaceholder: 'Listening to your Korean...',
+  },
+  ko: {
+    onlineStatus: '실시간 한국어 회화 준비 완료',
+    autoSpeakOn: '자동 읽기',
+    autoSpeakOff: '음소거',
+    newChat: '새 대화',
+    thinking: 'AI가 답변을 생각하고 있어요...',
+    quickReplies: '추천 표현:',
+    tipTitle: '문법 및 높임말 팁',
+    placeholder: '한국어로 입력하거나 마이크를 누르세요...',
+    listeningPlaceholder: '한국어 음성을 듣고 있어요...',
+  },
+  ja: {
+    onlineStatus: '韓国語会話オンライン準備完了',
+    autoSpeakOn: '自動音声',
+    autoSpeakOff: 'ミュート',
+    newChat: '新しい会話',
+    thinking: 'AIが返信を考えています...',
+    quickReplies: 'フレーズ候補:',
+    tipTitle: '文法・敬語のアドバイス',
+    placeholder: '韓国語で入力するかマイクを押してください...',
+    listeningPlaceholder: '韓国語を聞き取っています...',
+  },
+  zh: {
+    onlineStatus: '韩语实时对话已就绪',
+    autoSpeakOn: '自动朗读',
+    autoSpeakOff: '静音',
+    newChat: '新对话',
+    thinking: 'AI 正在思考回复...',
+    quickReplies: '推荐表达:',
+    tipTitle: '语法与敬语建议',
+    placeholder: '请输入韩语或点击麦克风...',
+    listeningPlaceholder: '正在聆听您的韩语...',
+  },
+}
 
 const SCENARIO_ICONS: Record<string, LucideIcon> = {
   restaurant: UtensilsCrossed,
@@ -295,6 +368,27 @@ export function RoleplayChat() {
   const [autoSpeak, setAutoSpeak] = useState(true)
   const [dynamicSuggestions, setDynamicSuggestions] = useState<Array<{ ko: string; vi: string }> | null>(null)
   const [savedMsgIds, setSavedMsgIds] = useState<Record<string, boolean>>({})
+  const [selectedLang, setSelectedLang] = useState<AiLanguageCode>('vi')
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('hango_ai_chat_lang')
+      if (saved) setSelectedLang(normalizeAiLanguage(saved))
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  const handleChangeLang = (lang: AiLanguageCode) => {
+    setSelectedLang(lang)
+    try {
+      localStorage.setItem('hango_ai_chat_lang', lang)
+    } catch {
+      // ignore
+    }
+  }
+
+  const uiText = ROLEPLAY_UI_I18N[selectedLang]
 
   const handleSavePhraseToFlashcard = (msgId: string, ko: string, vi: string) => {
     const uid = profile?.uid || user?.uid || 'guest'
@@ -495,6 +589,7 @@ export function RoleplayChat() {
         body: JSON.stringify({
           scenarioId: scenarioAtSend,
           message: textToSend,
+          language: selectedLang,
           history: messages
             .filter((m) => m.role === 'ai' || m.role === 'user')
             .slice(-6)
@@ -550,7 +645,7 @@ export function RoleplayChat() {
     fallbackTimerRef.current = window.setTimeout(() => {
       fallbackTimerRef.current = null
       if (chatGenerationRef.current !== myGen) return
-      const rich = generateRichRoleplayReply(scenarioAtSend, textToSend, messages.length)
+      const rich = generateRichRoleplayReply(scenarioAtSend, textToSend, messages.length, selectedLang)
 
       setMessages((prev) => {
         const nextList = [...prev]
@@ -657,12 +752,28 @@ export function RoleplayChat() {
               <p className="text-sm font-black text-slate-900">Trợ lý AI HANGO · {currentScenario.short}</p>
               <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
                 <span className="size-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                Sẵn sàng hội thoại tiếng Hàn trực tuyến
+                {uiText.onlineStatus}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-700 shadow-xs">
+              <Globe className="size-3.5 text-[#7C3AED]" aria-hidden="true" />
+              <select
+                aria-label="Ngôn ngữ giải thích"
+                value={selectedLang}
+                onChange={(e) => handleChangeLang(normalizeAiLanguage(e.target.value))}
+                className="cursor-pointer bg-transparent text-xs font-bold text-slate-800 outline-none"
+              >
+                {AI_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <button
               type="button"
               onClick={() => setAutoSpeak((v) => !v)}
@@ -675,7 +786,7 @@ export function RoleplayChat() {
               title="Tự động đọc tiếng Hàn khi AI trả lời"
             >
               {autoSpeak ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
-              <span className="hidden sm:inline">{autoSpeak ? 'Tự đọc' : 'Tắt tiếng'}</span>
+              <span className="hidden sm:inline">{autoSpeak ? uiText.autoSpeakOn : uiText.autoSpeakOff}</span>
             </button>
 
             <button
@@ -685,7 +796,7 @@ export function RoleplayChat() {
               title="Làm mới cuộc trò chuyện"
             >
               <RotateCcw className="size-3.5" />
-              <span className="hidden sm:inline">Hội thoại mới</span>
+              <span className="hidden sm:inline">{uiText.newChat}</span>
             </button>
           </div>
         </header>
@@ -771,7 +882,7 @@ export function RoleplayChat() {
               >
                 <Lightbulb className="size-4.5 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
                 <div>
-                  <p className="font-bold text-amber-900">Gợi ý sửa lỗi ngữ pháp & xưng hô</p>
+                  <p className="font-bold text-amber-900">{uiText.tipTitle}</p>
                   <p className="mt-1 text-slate-700 leading-relaxed">
                     Nên dùng{' '}
                     <span
@@ -802,7 +913,7 @@ export function RoleplayChat() {
                 <span className="size-2 rounded-full bg-[#7C3AED] animate-bounce [animation-delay:-0.15s]" />
                 <span className="size-2 rounded-full bg-[#7C3AED] animate-bounce" />
               </span>
-              <span>AI đang suy nghĩ phản hồi...</span>
+              <span>{uiText.thinking}</span>
             </li>
           )}
 
@@ -814,7 +925,7 @@ export function RoleplayChat() {
           <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
             <span className="shrink-0 text-[11px] font-bold text-slate-500 flex items-center gap-1">
               <Sparkles className="size-3 text-[#7C3AED]" />
-              Gợi ý nói:
+              {uiText.quickReplies}
             </span>
             {(dynamicSuggestions && dynamicSuggestions.length > 0
               ? dynamicSuggestions
@@ -877,7 +988,7 @@ export function RoleplayChat() {
                 e.preventDefault()
               }
             }}
-            placeholder={isListening ? 'Đang lắng nghe bạn nói tiếng Hàn...' : 'Nhập câu tiếng Hàn hoặc bấm Micro...'}
+            placeholder={isListening ? uiText.listeningPlaceholder : uiText.placeholder}
             className="h-11 flex-1 rounded-xl border border-slate-300 bg-slate-50/70 px-4 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:border-slate-800 focus:bg-white focus:outline-none transition"
           />
 

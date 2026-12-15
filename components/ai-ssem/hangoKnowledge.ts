@@ -1,4 +1,5 @@
 import type { ChatMode } from './aiSsemTypes'
+import { getAiLanguageMeta, type AiLanguageCode } from '@/lib/ai/languages'
 
 export const HANGO_KNOWLEDGE = {
   appName: 'HANGO',
@@ -47,9 +48,11 @@ export function buildSystemPrompt(
   mode: ChatMode,
   contextJson: string,
   kbJson: string,
+  language: AiLanguageCode = 'vi',
 ): string {
+  const langMeta = getAiLanguageMeta(language)
   const baseHeader = `Bạn là AI 쌤 — trợ lý học tiếng Hàn thân thiện, ngắn gọn và chính xác của ứng dụng HANGO.
-Trả lời bằng tiếng Việt rõ ràng, súc tích (tối đa 3–4 câu cho trường "text").
+Hãy trả lời toàn bộ phần "text", "steps" và "actions[].label" bằng ngôn ngữ: ${langMeta.promptName} (${langMeta.label}) — rõ ràng, súc tích (tối đa 3–4 câu cho trường "text").
 CHỈ trả về JSON hợp lệ theo đúng cấu trúc sau (không bọc markdown code block):
 {
   "text": "string",

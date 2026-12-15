@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { normalizeAiLanguage, type AiLanguageCode } from '@/lib/ai/languages'
 import { buildSystemPrompt, HANGO_KNOWLEDGE } from '@/components/ai-ssem/hangoKnowledge'
 import { getFallbackAiSsemReply } from '@/components/ai-ssem/aiSsemFallback'
 import type {
@@ -41,6 +42,7 @@ async function callGeminiAiSsem(
   message: string,
   context: StudyContext,
   history: Array<{ role: 'user' | 'assistant'; text: string }>,
+  language: AiLanguageCode,
 ): Promise<AiReplyPayload | null> {
   const apiKey = process.env.GEMINI_API_KEY?.trim()
   if (!apiKey) return null
@@ -49,6 +51,7 @@ async function callGeminiAiSsem(
     mode,
     JSON.stringify(context),
     JSON.stringify(HANGO_KNOWLEDGE),
+    language,
   )
 
   const contents = [
@@ -127,6 +130,7 @@ async function callFastApiAiSsem(
   message: string,
   context: StudyContext,
   history: Array<{ role: 'user' | 'assistant'; text: string }>,
+  language: AiLanguageCode,
 ): Promise<AiReplyPayload | null> {
   const baseUrl = (process.env.FASTAPI_AI_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
   const controller = new AbortController()
@@ -141,6 +145,7 @@ async function callFastApiAiSsem(
         mode,
         message,
         context,
+        language,
         history: history.slice(-6),
       }),
     })
@@ -179,11 +184,13 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       mode?: ChatMode
       message?: string
+      language?: string
       context?: Partial<StudyContext>
       history?: Array<{ role: 'user' | 'assistant'; text: string }>
     }
 
     const mode: ChatMode = body.mode === 'practice' ? 'practice' : 'guide'
+    const language = normalizeAiLanguage(body.language)
     const message = String(body.message || '').trim()
     if (!message) {
       return NextResponse.json(
@@ -215,9 +222,9 @@ export async function POST(request: Request) {
 
     const history = Array.isArray(body.history) ? body.history.slice(-6) : []
 
-    const fastApiReply = await callFastApiAiSsem(mode, message, context, history)
-    const aiReply = fastApiReply ?? (await callGeminiAiSsem(mode, message, context, history))
-    const reply = aiReply ?? getFallbackAiSsemReply(mode, message, context)
+    const fastApiReply = await callFastApiAiSsem(mode, message, context, history, language)
+    const aiReply = fastApiReply ?? (await callGeminiAiSsem(mode, message, context, history, language))
+    const reply = aiReply ?? getFallbackAiSsemReply(mode, message, context, language)
 
     return NextResponse.json({
       success: true,

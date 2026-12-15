@@ -1,3 +1,5 @@
+import type { AiLanguageCode } from './languages'
+
 export interface RoleplaySuggestion {
   ko: string
   vi: string
@@ -522,10 +524,306 @@ const INTENT_RULES: IntentRule[] = [
   },
 ]
 
-function analyzeKoreanGrammarTip(rawMessage: string, scenarioId: string): RoleplayReplyResult['tip'] | undefined {
+const TIP_TEXT_I18N: Record<
+  AiLanguageCode,
+  {
+    banmal: string
+    interview: string
+    missingEnding: string
+    nonKoreanHint: string
+  }
+> = {
+  vi: {
+    banmal:
+      'Trong tình huống giao tiếp lịch sự, tránh dùng dạng trống không (반말) — hãy thêm đuôi "-요" hoặc "-주세요" nhé!',
+    interview:
+      'Mẹo phỏng vấn TOPIK II: câu bạn nói đã đúng ngữ pháp lịch sự (-요), nhưng khi phỏng vấn trang trọng dùng đuôi "-ㅂ니다/습니다" sẽ ghi điểm chuyên nghiệp hơn!',
+    missingEnding:
+      'Gợi ý nhỏ: nhớ thêm đuôi lịch sự "-아요/어요" hoặc "-이에요/예요" ở cuối câu để câu tiếng Hàn tự nhiên hơn nhé.',
+    nonKoreanHint:
+      'Bạn có thể thử gõ hoặc nói lại ý này bằng tiếng Hàn dựa theo các gợi ý câu bên dưới nhé!',
+  },
+  en: {
+    banmal:
+      'In polite situations, avoid casual speech (반말) — add "-요" or "-주세요" at the end.',
+    interview:
+      'TOPIK II Interview Tip: Your polite "-요" ending is grammatically fine, but using formal "-ㅂ니다/습니다" sounds much more professional in an interview!',
+    missingEnding:
+      'Quick tip: Remember to add a polite sentence ending like "-아요/어요" or "-이에요/예요" to sound natural in Korean.',
+    nonKoreanHint:
+      'Try replying in Korean using the suggested phrases below to practice!',
+  },
+  ko: {
+    banmal:
+      '정중한 상황에서는 반말 대신 "-요" 또는 "-주세요"를 붙여서 말해 보세요!',
+    interview:
+      '면접 팁: "-요"체도 좋지만, 공식 면접에서는 "-ㅂ니다/습니다"체를 쓰면 훨씬 더 정중하고 전문적으로 들려요!',
+    missingEnding:
+      '문장 끝에 "-아요/어요" 또는 "-이에요/예요"를 붙이면 훨씬 자연스러운 한국어가 돼요.',
+    nonKoreanHint:
+      '아래 추천 표현을 참고해서 한국어로도 한번 말해 보세요!',
+  },
+  ja: {
+    banmal:
+      '丁寧な場面ではタメ口（반말）を避け、語尾に「-요」や「-주세요」を付けましょう！',
+    interview:
+      '面接のコツ：「-요」体も自然ですが、面接では「-ㅂ니다/습니다」体を使うとより丁寧で好印象です！',
+    missingEnding:
+      '文末に丁寧な語尾「-아요/어요」や「-이에요/예요」を付けると自然な韓国語になります。',
+    nonKoreanHint:
+      '下のおすすめフレーズを参考に、韓国語でも話してみてください！',
+  },
+  zh: {
+    banmal:
+      '在礼貌场合请避免使用非敬语（반말），记得在句尾加上“-요”或“-주세요”哦！',
+    interview:
+      '面试技巧：使用“-요”体语法正确，但在正式面试中使用“-ㅂ니다/습니다”体会显得更专业得体！',
+    missingEnding:
+      '小提示：句尾记得加上礼貌语尾“-아요/어요”或“-이에요/예요”，会让韩语听起来更自然。',
+    nonKoreanHint:
+      '你可以参考下方的推荐表达，试着用韩语回复看看哦！',
+  },
+}
+
+const MULTILINGUAL_SCENARIO_REPLIES: Record<
+  string,
+  Record<Exclude<AiLanguageCode, 'vi'>, Array<{ ko: string; vi: string }>>
+> = {
+  restaurant: {
+    en: [
+      { ko: '네, 알겠습니다! 비빔밥과 불고기 모두 인기 메뉴예요. 매운 정도는 어떻게 해 드릴까요?', vi: 'Got it! Both Bibimbap and Bulgogi are popular here. How spicy would you like it?' },
+      { ko: '잠시만 기다려 주세요. 따뜻한 물과 밑반찬부터 먼저 가져다드릴게요.', vi: 'Please wait a moment. I will bring warm water and side dishes first.' },
+    ],
+    ko: [
+      { ko: '네, 알겠습니다! 비빔밥과 불고기 모두 인기 메뉴예요. 매운 정도는 어떻게 해 드릴까요?', vi: '' },
+      { ko: '잠시만 기다려 주세요. 따뜻한 물과 밑반찬부터 먼저 가져다드릴게요.', vi: '' },
+    ],
+    ja: [
+      { ko: '네, 알겠습니다! 비빔밥과 불고기 모두 인기 메뉴예요. 매운 정도는 어떻게 해 드릴까요?', vi: 'かしこまりました！ビビンバもプルコギも人気メニューです。辛さはどうなさいますか？' },
+      { ko: '잠시만 기다려 주세요. 따뜻한 물과 밑반찬부터 먼저 가져다드릴게요.', vi: '少々お待ちください。先にお水とおかずをお持ちしますね。' },
+    ],
+    zh: [
+      { ko: '네, 알겠습니다! 비빔밥과 불고기 모두 인기 메뉴예요. 매운 정도는 어떻게 해 드릴까요?', vi: '好的！拌饭和烤牛肉都很受欢迎。请问您需要什么辣度？' },
+      { ko: '잠시만 기다려 주세요. 따뜻한 물과 밑반찬부터 먼저 가져다드릴게요.', vi: '请稍等，我先为您送上温水和小菜。' },
+    ],
+  },
+  cafe: {
+    en: [
+      { ko: '네! 아이스 아메리카노 한 잔 맞으시죠? 여기서 드시고 가실 건가요?', vi: 'Sure! One iced Americano, right? Will you be having it here or to go?' },
+      { ko: '와이파이 비밀번호는 영수증 아래에 적혀 있어요. 편하게 이용하세요!', vi: 'The Wi-Fi password is printed at the bottom of your receipt. Enjoy!' },
+    ],
+    ko: [
+      { ko: '네! 아이스 아메리카노 한 잔 맞으시죠? 여기서 드시고 가실 건가요?', vi: '' },
+      { ko: '와이파이 비밀번호는 영수증 아래에 적혀 있어요. 편하게 이용하세요!', vi: '' },
+    ],
+    ja: [
+      { ko: '네! 아이스 아메리카노 한 잔 맞으시죠? 여기서 드시고 가실 건가요?', vi: 'はい！アイスアメリカーノ1杯ですね。店内でお召し上がりですか？' },
+      { ko: '와이파이 비밀번호는 영수증 아래에 적혀 있어요. 편하게 이용하세요!', vi: 'Wi-Fiのパスワードはレシートの下に書かれています。ごゆっくりどうぞ！' },
+    ],
+    zh: [
+      { ko: '네! 아이스 아메리카노 한 잔 맞으시죠? 여기서 드시고 가실 건가요?', vi: '好的！一杯冰美式咖啡对吗？请问是在店里喝还是打包？' },
+      { ko: '와이파이 비밀번호는 영수증 아래에 적혀 있어요. 편하게 이용하세요!', vi: 'Wi-Fi密码印在小票下方，请自便！' },
+    ],
+  },
+  shopping: {
+    en: [
+      { ko: '네, 이 제품은 M하고 L 사이즈가 있어요. 저쪽 탈의실에서 입어 보셔도 돼요!', vi: 'Yes, this comes in M and L sizes. You can try it on in the fitting room over there!' },
+      { ko: '오늘 현금이나 카드로 결제하시면 10% 할인해 드릴 수 있어요.', vi: 'If you pay by cash or card today, we can offer a 10% discount.' },
+    ],
+    ko: [
+      { ko: '네, 이 제품은 M하고 L 사이즈가 있어요. 저쪽 탈의실에서 입어 보셔도 돼요!', vi: '' },
+      { ko: '오늘 현금이나 카드로 결제하시면 10% 할인해 드릴 수 있어요.', vi: '' },
+    ],
+    ja: [
+      { ko: '네, 이 제품은 M하고 L 사이즈가 있어요. 저쪽 탈의실에서 입어 보셔도 돼요!', vi: 'はい、こちらはMとLサイズがございます。あちらの試着室でご試着いただけます！' },
+      { ko: '오늘 현금이나 카드로 결제하시면 10% 할인해 드릴 수 있어요.', vi: '本日現金かカードでお支払いいただくと10%割引できますよ。' },
+    ],
+    zh: [
+      { ko: '네, 이 제품은 M하고 L 사이즈가 있어요. 저쪽 탈의실에서 입어 보셔도 돼요!', vi: '有的，这款有M码和L码。您可以去那边的试衣间试穿！' },
+      { ko: '오늘 현금이나 카드로 결제하시면 10% 할인해 드릴 수 있어요.', vi: '今天用现金或刷卡付款可以给您打9折哦。' },
+    ],
+  },
+  directions: {
+    en: [
+      { ko: '여기서 똑바로 5분 정도 걸어가시면 지하철 2호선 입구가 바로 보일 거예요.', vi: 'Walk straight from here for about 5 minutes and you will see the Subway Line 2 entrance.' },
+      { ko: '횡단보도를 건너서 오른쪽으로 도시면 버스 정류장이 있습니다.', vi: 'Cross the crosswalk and turn right; the bus stop is right there.' },
+    ],
+    ko: [
+      { ko: '여기서 똑바로 5분 정도 걸어가시면 지하철 2호선 입구가 바로 보일 거예요.', vi: '' },
+      { ko: '횡단보도를 건너서 오른쪽으로 도시면 버스 정류장이 있습니다.', vi: '' },
+    ],
+    ja: [
+      { ko: '여기서 똑바로 5분 정도 걸어가시면 지하철 2호선 입구가 바로 보일 거예요.', vi: 'ここから真っ直ぐ5分ほど歩くと、地下鉄2号線の入口がすぐ見えますよ。' },
+      { ko: '횡단보도를 건너서 오른쪽으로 도시면 버스 정류장이 있습니다.', vi: '横断歩道を渡って右に曲がるとバス停があります。' },
+    ],
+    zh: [
+      { ko: '여기서 똑바로 5분 정도 걸어가시면 지하철 2호선 입구가 바로 보일 거예요.', vi: '从这里直走大约5分钟就能看到地铁2号线的入口了。' },
+      { ko: '횡단보도를 건너서 오른쪽으로 도시면 버스 정류장이 있습니다.', vi: '过了斑马线往右转就是公交车站。' },
+    ],
+  },
+  hospital: {
+    en: [
+      { ko: '열이 나고 목이 아프시군요. 식사 후 30분에 하루 세 번 드시는 약을 처방해 드릴게요.', vi: 'You have a fever and sore throat. I will prescribe medicine to take 3 times a day, 30 minutes after meals.' },
+      { ko: '따뜻한 물을 자주 드시고 오늘은 푹 쉬시는 게 좋겠습니다.', vi: 'Please drink warm water often and get plenty of rest today.' },
+    ],
+    ko: [
+      { ko: '열이 나고 목이 아프시군요. 식사 후 30분에 하루 세 번 드시는 약을 처방해 드릴게요.', vi: '' },
+      { ko: '따뜻한 물을 자주 드시고 오늘은 푹 쉬시는 게 좋겠습니다.', vi: '' },
+    ],
+    ja: [
+      { ko: '열이 나고 목이 아프시군요. 식사 후 30분에 하루 세 번 드시는 약을 처방해 드릴게요.', vi: '熱とのどの痛みがあるのですね。食後30分に1日3回飲むお薬を処方しますね。' },
+      { ko: '따뜻한 물을 자주 드시고 오늘은 푹 쉬시는 게 좋겠습니다.', vi: '温かいお水をこまめに飲んで、今日はゆっくり休んでくださいね。' },
+    ],
+    zh: [
+      { ko: '열이 나고 목이 아프시군요. 식사 후 30분에 하루 세 번 드시는 약을 처방해 드릴게요.', vi: '原来是发烧和喉咙痛。我给您开饭后30分钟服用的药，一天三次。' },
+      { ko: '따뜻한 물을 자주 드시고 오늘은 푹 쉬시는 게 좋겠습니다.', vi: '请多喝温水，今天好好休息。' },
+    ],
+  },
+  airport: {
+    en: [
+      { ko: '여권과 탑승권 확인되었습니다. 수하물은 저울 위에 올려 주세요. 창가 좌석으로 드릴까요?', vi: 'Passport and boarding pass confirmed. Please place your luggage on the scale. Would you like a window seat?' },
+      { ko: '탑승 게이트는 24번이고, 출발 40분 전부터 탑승이 시작됩니다.', vi: 'Your boarding gate is 24, and boarding begins 40 minutes before departure.' },
+    ],
+    ko: [
+      { ko: '여권과 탑승권 확인되었습니다. 수하물은 저울 위에 올려 주세요. 창가 좌석으로 드릴까요?', vi: '' },
+      { ko: '탑승 게이트는 24번이고, 출발 40분 전부터 탑승이 시작됩니다.', vi: '' },
+    ],
+    ja: [
+      { ko: '여권과 탑승권 확인되었습니다. 수하물은 저울 위에 올려 주세요. 창가 좌석으로 드릴까요?', vi: 'パスポートと搭乗券を確認しました。お荷物を計りの上に乗せてください。窓側のお席にいたしますか？' },
+      { ko: '탑승 게이트는 24번이고, 출발 40분 전부터 탑승이 시작됩니다.', vi: '搭乗ゲートは24番で、出発40分前から搭乗が始まります。' },
+    ],
+    zh: [
+      { ko: '여권과 탑승권 확인되었습니다. 수하물은 저울 위에 올려 주세요. 창가 좌석으로 드릴까요?', vi: '护照和登机牌已确认。请把行李放到秤上。需要为您安排靠窗座位吗？' },
+      { ko: '탑승 게이트는 24번이고, 출발 40분 전부터 탑승이 시작됩니다.', vi: '登机口是24号，起飞前40分钟开始登机。' },
+    ],
+  },
+  intro: {
+    en: [
+      { ko: '반가워요! 한국어를 정말 잘하시네요. 취미나 좋아하는 한국 음식이 뭐예요?', vi: 'Nice to meet you! Your Korean is great. What are your hobbies or favorite Korean foods?' },
+      { ko: '저도 음악 듣기와 여행을 좋아해요! 우리 앞으로 자주 한국어로 대화해요.', vi: 'I also love listening to music and traveling! Let’s practice speaking Korean together often.' },
+    ],
+    ko: [
+      { ko: '반가워요! 한국어를 정말 잘하시네요. 취미나 좋아하는 한국 음식이 뭐예요?', vi: '' },
+      { ko: '저도 음악 듣기와 여행을 좋아해요! 우리 앞으로 자주 한국어로 대화해요.', vi: '' },
+    ],
+    ja: [
+      { ko: '반가워요! 한국어를 정말 잘하시네요. 취미나 좋아하는 한국 음식이 뭐예요?', vi: 'はじめまして！韓国語がとてもお上手ですね。趣味や好きな韓国料理は何ですか？' },
+      { ko: '저도 음악 듣기와 여행을 좋아해요! 우리 앞으로 자주 한국어로 대화해요.', vi: '私も音楽を聴くことと旅行が好きです！これからたくさん韓国語で話しましょう。' },
+    ],
+    zh: [
+      { ko: '반가워요! 한국어를 정말 잘하시네요. 취미나 좋아하는 한국 음식이 뭐예요?', vi: '很高兴认识你！你的韩语真不错。你的爱好或喜欢的韩国料理是什么？' },
+      { ko: '저도 음악 듣기와 여행을 좋아해요! 우리 앞으로 자주 한국어로 대화해요.', vi: '我也喜欢听音乐和旅行！以后我们经常用韩语聊天吧。' },
+    ],
+  },
+  interview: {
+    en: [
+      { ko: '좋은 답변 감사합니다. 한국어로 업무를 진행할 때 가장 자신 있는 부분은 무엇입니까?', vi: 'Thank you for the great answer. What part are you most confident about when working in Korean?' },
+      { ko: '지원자분의 강점이 아주 인상적입니다. 우리 회사에 입사하면 어떤 목표를 이루고 싶으세요?', vi: 'Your strengths are very impressive. What goals do you hope to achieve if you join our company?' },
+    ],
+    ko: [
+      { ko: '좋은 답변 감사합니다. 한국어로 업무를 진행할 때 가장 자신 있는 부분은 무엇입니까?', vi: '' },
+      { ko: '지원자분의 강점이 아주 인상적입니다. 우리 회사에 입사하면 어떤 목표를 이루고 싶으세요?', vi: '' },
+    ],
+    ja: [
+      { ko: '좋은 답변 감사합니다. 한국어로 업무를 진행할 때 가장 자신 있는 부분은 무엇입니까?', vi: '素晴らしいご回答ありがとうございます。韓国語で業務を進める際、最も自信がある点は何ですか？' },
+      { ko: '지원자분의 강점이 아주 인상적입니다. 우리 회사에 입사하면 어떤 목표를 이루고 싶으세요?', vi: '応募者様の強みがとても印象的です。当社に入社したらどのような目標を達成したいですか？' },
+    ],
+    zh: [
+      { ko: '좋은 답변 감사합니다. 한국어로 업무를 진행할 때 가장 자신 있는 부분은 무엇입니까?', vi: '谢谢您精彩的回答。用韩语开展工作时，您最有自信的部分是什么？' },
+      { ko: '지원자분의 강점이 아주 인상적입니다. 우리 회사에 입사하면 어떤 목표를 이루고 싶으세요?', vi: '您的优势非常令人印象深刻。加入我们公司后，您希望实现什么目标？' },
+    ],
+  },
+}
+
+const GENERIC_VARIANTS_I18N: Record<AiLanguageCode, Array<{ ko: string; vi: string }>> = {
+  vi: [
+    {
+      ko: '네, 잘 이해했어요! 아주 자연스럽게 말씀하셨네요. 조금 더 자세히 이야기해 주실 수 있어요?',
+      vi: 'Vâng, mình hiểu rồi! Bạn nói tự nhiên lắm. Bạn có thể nói thêm một chút chi tiết nữa không?',
+    },
+    {
+      ko: '그렇군요! 한국어 실력이 정말 좋으시네요. 다음에는 어떤 표현을 연습해 볼까요?',
+      vi: 'Ra là vậy! Tiếng Hàn của bạn tốt thật đó. Tiếp theo mình cùng thử nói thêm câu nào nữa nhé?',
+    },
+    {
+      ko: '좋은 말씀이에요! 이 상황에서는 아래 추천 표현도 자주 쓰니까 한 번 말해 보세요.',
+      vi: 'Hay lắm! Trong tình huống này người Hàn cũng hay dùng mấy mẫu câu gợi ý bên dưới, bạn thử dùng xem nhé.',
+    },
+  ],
+  en: [
+    {
+      ko: '네, 잘 이해했어요! 아주 자연스럽게 말씀하셨네요. 조금 더 자세히 이야기해 주실 수 있어요?',
+      vi: 'Yes, I understand! You expressed that very naturally. Could you tell me a bit more detail?',
+    },
+    {
+      ko: '그렇군요! 한국어 실력이 정말 좋으시네요. 다음에는 어떤 표현을 연습해 볼까요?',
+      vi: 'I see! Your Korean is really good. What expression would you like to practice next?',
+    },
+    {
+      ko: '좋은 말씀이에요! 이 상황에서는 아래 추천 표현도 자주 쓰니까 한 번 말해 보세요.',
+      vi: 'Great point! The suggested phrases below are very common in this situation—try saying one!',
+    },
+  ],
+  ko: [
+    {
+      ko: '네, 잘 이해했어요! 아주 자연스럽게 말씀하셨네요. 조금 더 자세히 이야기해 주실 수 있어요?',
+      vi: '',
+    },
+    {
+      ko: '그렇군요! 한국어 실력이 정말 좋으시네요. 다음에는 어떤 표현을 연습해 볼까요?',
+      vi: '',
+    },
+    {
+      ko: '좋은 말씀이에요! 이 상황에서는 아래 추천 표현도 자주 쓰니까 한 번 말해 보세요.',
+      vi: '',
+    },
+  ],
+  ja: [
+    {
+      ko: '네, 잘 이해했어요! 아주 자연스럽게 말씀하셨네요. 조금 더 자세히 이야기해 주실 수 있어요?',
+      vi: 'はい、よく分かりました！とても自然な表現ですね。もう少し詳しくお話しいただけますか？',
+    },
+    {
+      ko: '그렇군요! 한국어 실력이 정말 좋으시네요. 다음에는 어떤 표현을 연습해 볼까요?',
+      vi: 'そうなんですね！韓国語が本当にお上手ですね。次はどの表現を練習しましょうか？',
+    },
+    {
+      ko: '좋은 말씀이에요! 이 상황에서는 아래 추천 표현도 자주 쓰니까 한 번 말해 보세요.',
+      vi: 'いいですね！この場面では下の表現もよく使われるので、ぜひ使ってみてください。',
+    },
+  ],
+  zh: [
+    {
+      ko: '네, 잘 이해했어요! 아주 자연스럽게 말씀하셨네요. 조금 더 자세히 이야기해 주실 수 있어요?',
+      vi: '好的，我明白了！您说得很自然。可以再详细说一点吗？',
+    },
+    {
+      ko: '그렇군요! 한국어 실력이 정말 좋으시네요. 다음에는 어떤 표현을 연습해 볼까요?',
+      vi: '原来如此！您的韩语真棒。接下来想练习哪句表达呢？',
+    },
+    {
+      ko: '좋은 말씀이에요! 이 상황에서는 아래 추천 표현도 자주 쓰니까 한 번 말해 보세요.',
+      vi: '说得真好！在这种场景下下面的推荐表达也很常用，试试看吧。',
+    },
+  ],
+}
+
+function analyzeKoreanGrammarTip(
+  rawMessage: string,
+  scenarioId: string,
+  language: AiLanguageCode = 'vi',
+): RoleplayReplyResult['tip'] | undefined {
   const msg = rawMessage.trim()
   const hasHangul = /[\uAC00-\uD7A3]/.test(msg)
-  if (!hasHangul || msg.length < 2) return undefined
+  const tipTexts = TIP_TEXT_I18N[language] || TIP_TEXT_I18N.vi
+
+  if (!hasHangul) {
+    if (msg.length >= 2) {
+      return { text: tipTexts.nonKoreanHint }
+    }
+    return undefined
+  }
+  if (msg.length < 2) return undefined
 
   // Bắt lỗi nói trống không (반말) trong tình huống lịch sự
   if (/(줘|해|가|와|야|어)[.?!]?$/.test(msg) && !/(요|니다|세요|까요|게요|죠)[.?!]?$/.test(msg)) {
@@ -533,7 +831,7 @@ function analyzeKoreanGrammarTip(rawMessage: string, scenarioId: string): Rolepl
       ? msg.replace(/줘([.?!]?)$/, '주세요$1')
       : `${msg.replace(/[.?!]$/, '')}요`
     return {
-      text: 'Trong tình huống giao tiếp lịch sự, tránh dùng dạng trống không (반말) — hãy thêm đuôi "-요" hoặc "-주세요" nhé!',
+      text: tipTexts.banmal,
       wrong: msg,
       right: fixed,
     }
@@ -542,14 +840,14 @@ function analyzeKoreanGrammarTip(rawMessage: string, scenarioId: string): Rolepl
   // Bắt lỗi tình huống phỏng vấn nên dùng đuôi trang trọng -습니다/ㅂ니다
   if (scenarioId === 'interview' && /요[.?!]?$/.test(msg) && msg.length >= 8) {
     return {
-      text: 'Mẹo phỏng vấn TOPIK II: câu bạn nói đã đúng ngữ pháp lịch sự (-요), nhưng khi phỏng vấn trang trọng dùng đuôi "-ㅂ니다/습니다" sẽ ghi điểm chuyên nghiệp hơn!',
+      text: tipTexts.interview,
     }
   }
 
   // Bắt lỗi gõ thiếu đuôi kết thúc câu
   if (!/(요|니다|세요|까요|게요|죠|네요|군요|래요)[.?!]?$/.test(msg) && msg.length >= 4) {
     return {
-      text: 'Gợi ý nhỏ: nhớ thêm đuôi lịch sự "-아요/어요" hoặc "-이에요/예요" ở cuối câu để câu tiếng Hàn tự nhiên hơn nhé.',
+      text: tipTexts.missingEnding,
       wrong: msg,
       right: `${msg.replace(/[.?!]$/, '')}요`,
     }
@@ -562,13 +860,40 @@ export function generateRichRoleplayReply(
   scenarioId: string,
   rawMessage: string,
   turnCount = 0,
+  language: AiLanguageCode = 'vi',
 ): RoleplayReplyResult {
   const msg = rawMessage.trim()
   const lower = msg.toLowerCase()
   const scenario = ROLEPLAY_SCENARIOS.find((s) => s.id === scenarioId) || ROLEPLAY_SCENARIOS[0]
-  const tip = analyzeKoreanGrammarTip(msg, scenario.id)
+  const tip = analyzeKoreanGrammarTip(msg, scenario.id, language)
 
-  // 1. Ưu tiên rule khớp đúng scenario hiện tại trước
+  // Nếu người dùng chọn ngôn ngữ khác tiếng Việt (EN/KO/JA/ZH), ưu tiên kho phản hồi đúng ngôn ngữ đó
+  if (language !== 'vi') {
+    const langPool = MULTILINGUAL_SCENARIO_REPLIES[scenario.id]?.[language]
+    if (langPool && langPool.length > 0) {
+      return {
+        reply: langPool[turnCount % langPool.length],
+        tip,
+        suggestions: scenario.quickReplies.map((s) => ({
+          ko: s.ko,
+          vi: language === 'ko' ? '' : s.vi,
+        })),
+        engine: 'smart-rules',
+      }
+    }
+    const genericPool = GENERIC_VARIANTS_I18N[language] || GENERIC_VARIANTS_I18N.en
+    return {
+      reply: genericPool[turnCount % genericPool.length],
+      tip,
+      suggestions: scenario.quickReplies.map((s) => ({
+        ko: s.ko,
+        vi: language === 'ko' ? '' : s.vi,
+      })),
+      engine: 'smart-rules',
+    }
+  }
+
+  // 1. Ưu tiên rule khớp đúng scenario hiện tại trước (Tiếng Việt)
   for (const rule of INTENT_RULES) {
     if (rule.scenarios && !rule.scenarios.includes(scenario.id)) continue
     if (rule.keywords.some((kw) => msg.includes(kw) || lower.includes(kw))) {
@@ -583,20 +908,7 @@ export function generateRichRoleplayReply(
   }
 
   // 2. Fallback đa biến thể theo lượt thoại (không lặp lại cùng 1 câu)
-  const genericVariants = [
-    {
-      ko: '네, 잘 이해했어요! 아주 자연스럽게 말씀하셨네요. 조금 더 자세히 이야기해 주실 수 있어요?',
-      vi: 'Vâng, mình hiểu rồi! Bạn nói tự nhiên lắm. Bạn có thể nói thêm một chút chi tiết nữa không?',
-    },
-    {
-      ko: '그렇군요! 한국어 실력이 정말 좋으시네요. 다음에는 어떤 표현을 연습해 볼까요?',
-      vi: 'Ra là vậy! Tiếng Hàn của bạn tốt thật đó. Tiếp theo mình cùng thử nói thêm câu nào nữa nhé?',
-    },
-    {
-      ko: '좋은 말씀이에요! 이 상황에서는 아래 추천 표현도 자주 쓰니까 한 번 말해 보세요.',
-      vi: 'Hay lắm! Trong tình huống này người Hàn cũng hay dùng mấy mẫu câu gợi ý bên dưới, bạn thử dùng xem nhé.',
-    },
-  ]
+  const genericVariants = GENERIC_VARIANTS_I18N.vi
 
   return {
     reply: genericVariants[turnCount % genericVariants.length],
