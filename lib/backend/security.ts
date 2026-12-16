@@ -3,7 +3,19 @@ import crypto from 'crypto'
 const PBKDF2_ITERATIONS = 100_000
 const KEY_LENGTH = 64
 const DIGEST = 'sha256'
-const TOKEN_SECRET = process.env.JWT_SECRET || process.env.NEXT_PUBLIC_FIREBASE_API_KEY || 'hango-secret-key-2026'
+
+function resolveTokenSecret(): string {
+  const configured = process.env.JWT_SECRET?.trim()
+  if (configured && configured.length >= 16) {
+    return configured
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET must be configured (min 16 chars) in production.')
+  }
+  return 'hango-dev-only-secret-2026'
+}
+
+const TOKEN_SECRET = resolveTokenSecret()
 
 export const ROOT_ADMIN_UID = process.env.ROOT_ADMIN_UID || 'hango_root_admin_001'
 export const ROOT_ADMIN_EMAIL = (process.env.ROOT_ADMIN_EMAIL || 'admin@gmail.com').toLowerCase()

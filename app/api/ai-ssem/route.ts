@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { normalizeAiLanguage, type AiLanguageCode } from '@/lib/ai/languages'
+import { checkRateLimit, getClientRateLimitKey } from '@/lib/backend/rate-limit'
+import { authenticateRequest } from '@/lib/backend/user-store'
 import { buildSystemPrompt, HANGO_KNOWLEDGE } from '@/components/ai-ssem/hangoKnowledge'
 import { getFallbackAiSsemReply } from '@/components/ai-ssem/aiSsemFallback'
 import type {
@@ -221,9 +223,25 @@ export async function POST(request: Request) {
     }
 
     const history = Array.isArray(body.history) ? body.history.slice(-6) : []
+    const auth = await authenticateRequest(request)
+    const rateKey = getClientRateLimitKey(request, auth.ok ? auth.user.uid : null)
+    const rate = checkRateLimit(`ai-ssem:${rateKey}`, 25, 60_000)
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Bạn gửi quá nhanh. Vui lòng thử lại sau ${rate.retryAfterSeconds} giây.`,
+        },
+        { status: 429 },
+      )
+    }
 
-    const fastApiReply = await callFastApiAiSsem(mode, message, context, history, language)
-    const aiReply = fastApiReply ?? (await callGeminiAiSsem(mode, message, context, history, language))
+    let fastApiReply: AiReplyPayload | null = null
+    let aiReply: AiReplyPayload | null = null
+    if (auth.ok) {
+      fastApiReply = await callFastApiAiSsem(mode, message, context, history, language)
+      aiReply = fastApiReply ?? (await callGeminiAiSsem(mode, message, context, history, language))
+    }
     const reply = aiReply ?? getFallbackAiSsemReply(mode, message, context, language)
 
     return NextResponse.json({

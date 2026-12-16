@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getAiLanguageMeta, normalizeAiLanguage, type AiLanguageCode } from '@/lib/ai/languages'
+import { checkRateLimit, getClientRateLimitKey } from '@/lib/backend/rate-limit'
+import { authenticateRequest } from '@/lib/backend/user-store'
 import {
   ROLEPLAY_SCENARIOS,
   generateRichRoleplayReply,
@@ -181,9 +183,26 @@ export async function POST(request: Request) {
     }
 
     const history = Array.isArray(body.history) ? body.history : []
-    // Ưu tiên gọi Python FastAPI AI Microservice (:8000), tự động fallback sang Gemini trực tiếp / Rule bank
-    const fastApiRes = await callFastApiRoleplay(scenarioId, message, history, language)
-    const aiRes = fastApiRes ?? (await callGeminiRoleplay(scenarioId, message, history, language))
+    const auth = await authenticateRequest(request)
+    const rateKey = getClientRateLimitKey(request, auth.ok ? auth.user.uid : null)
+    const rate = checkRateLimit(`ai-chat:${rateKey}`, 25, 60_000)
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Bạn gửi quá nhanh. Vui lòng thử lại sau ${rate.retryAfterSeconds} giây.`,
+        },
+        { status: 429 },
+      )
+    }
+
+    // Chỉ gọi Gemini / FastAPI khi đã xác thực; khách chưa đăng nhập dùng bộ phản hồi cục bộ để bảo vệ quota API
+    let fastApiRes: RoleplayReplyResult | null = null
+    let aiRes: RoleplayReplyResult | null = null
+    if (auth.ok) {
+      fastApiRes = await callFastApiRoleplay(scenarioId, message, history, language)
+      aiRes = fastApiRes ?? (await callGeminiRoleplay(scenarioId, message, history, language))
+    }
     const result = aiRes ?? generateRichRoleplayReply(scenarioId, message, history.length, language)
 
     return NextResponse.json({

@@ -363,7 +363,7 @@ export function RoleplayChat() {
   const [draft, setDraft] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const [isListening, setIsListening] = useState(false)
-  const { user, profile } = useAuth()
+  const { user, profile, token } = useAuth()
   const [speechError, setSpeechError] = useState<string | null>(null)
   const [autoSpeak, setAutoSpeak] = useState(true)
   const [dynamicSuggestions, setDynamicSuggestions] = useState<Array<{ ko: string; vi: string }> | null>(null)
@@ -584,7 +584,10 @@ export function RoleplayChat() {
     try {
       const res = await fetch('/api/ai/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         signal: controller.signal,
         body: JSON.stringify({
           scenarioId: scenarioAtSend,
