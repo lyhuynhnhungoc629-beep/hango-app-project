@@ -1332,21 +1332,37 @@ export function TopikTest() {
 
   /* ---------- Màn hình kết quả & đối chiếu đáp án sau khi nộp bài ---------- */
   if (submitted && exam) {
-    // Phân tích Điểm mạnh & Điểm yếu theo kỹ năng / dạng câu hỏi
-    const sectionTotals: Record<'listening' | 'writing' | 'reading', { correct: number; total: number }> = {
-      listening: { correct: 0, total: 0 },
-      writing: { correct: 0, total: 0 },
-      reading: { correct: 0, total: 0 },
+    // Phân tích Điểm mạnh & Điểm yếu theo kỹ năng / dạng câu hỏi (tách riêng câu đã làm vs bỏ trống)
+    const sectionTotals: Record<
+      'listening' | 'writing' | 'reading',
+      { correct: number; answered: number; total: number }
+    > = {
+      listening: { correct: 0, answered: 0, total: 0 },
+      writing: { correct: 0, answered: 0, total: 0 },
+      reading: { correct: 0, answered: 0, total: 0 },
     }
-    const skillMap = new Map<string, { correct: number; total: number; section: string }>()
+    const skillMap = new Map<
+      string,
+      { correct: number; answered: number; total: number; section: string }
+    >()
 
+    let totalAnswered = 0
     for (const q of exam.questions) {
       const rightIdx = typeof q.correctIndex === 'number' ? q.correctIndex : 0
+      const isAnswered =
+        q.section === 'writing'
+          ? (writingAnswers[q.number] || '').trim().length > 0
+          : answers[q.number] !== undefined
       const isRight =
         q.section === 'writing'
           ? (writingAnswers[q.number] || '').trim().length >= 15
           : answers[q.number] === rightIdx
+
       sectionTotals[q.section].total += 1
+      if (isAnswered) {
+        sectionTotals[q.section].answered += 1
+        totalAnswered += 1
+      }
       if (isRight) sectionTotals[q.section].correct += 1
 
       const defaultTag =
@@ -1356,32 +1372,48 @@ export function TopikTest() {
             ? 'Kỹ năng Viết'
             : 'Đọc hiểu chung'
       const tag = (q as ExtendedTopikQuestion & { skillTag?: string }).skillTag || defaultTag
-      const prev = skillMap.get(tag) || { correct: 0, total: 0, section: q.section }
+      const prev = skillMap.get(tag) || { correct: 0, answered: 0, total: 0, section: q.section }
       prev.total += 1
+      if (isAnswered) prev.answered += 1
       if (isRight) prev.correct += 1
       skillMap.set(tag, prev)
     }
 
+    const totalUnanswered = Math.max(0, exam.questions.length - totalAnswered)
+    const completionRatio = exam.questions.length > 0 ? totalAnswered / exam.questions.length : 0
+    const completionPct = Math.round(completionRatio * 100)
+    const insufficientData = completionRatio < 0.3
+
     const skillBreakdown = Array.from(skillMap.entries()).map(([tag, st]) => ({
       tag,
       correct: st.correct,
+      answered: st.answered,
+      unanswered: st.total - st.answered,
       total: st.total,
       percent: st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0,
+      attemptedPercent: st.answered > 0 ? Math.round((st.correct / st.answered) * 100) : 0,
       section: st.section,
     }))
 
-    const strengths = skillBreakdown.filter((s) => s.percent >= 70).sort((a, b) => b.percent - a.percent)
-    const weaknesses = skillBreakdown.filter((s) => s.percent < 70).sort((a, b) => a.percent - b.percent)
+    // Chỉ đánh giá điểm mạnh/yếu trên các nhóm kỹ năng học viên thực sự có làm bài (tránh gán oan câu bỏ trống)
+    const attemptedSkills = skillBreakdown.filter((s) => s.answered > 0)
+    const strengths = attemptedSkills
+      .filter((s) => (insufficientData ? s.attemptedPercent >= 70 : s.percent >= 70))
+      .sort((a, b) => b.percent - a.percent)
+    const weaknesses = attemptedSkills
+      .filter((s) => (insufficientData ? s.attemptedPercent < 70 : s.percent < 70))
+      .sort((a, b) => a.percent - b.percent)
     const correctPct = submitted.totalQuestions > 0 ? Math.round((submitted.correctCount / submitted.totalQuestions) * 100) : 0
-    const passedTopik1ToTopik2 = exam.level === 'TOPIK I' && correctPct > 70
+    const passedTopik1ToTopik2 = exam.level === 'TOPIK I' && !insufficientData && correctPct > 70
 
-    // Tổng hợp các lỗi hay mắc phải & kiến thức cần ôn tập lại từ các câu làm sai
+    // Tổng hợp các lỗi hay mắc phải CHỈ từ các câu đã chọn/viết nhưng sai (không gộp câu bỏ trống)
     const wrongQuestions = exam.questions.filter((q) => {
       if (q.section === 'writing') {
-        return (writingAnswers[q.number] || '').trim().length < 15
+        const txt = (writingAnswers[q.number] || '').trim()
+        return txt.length > 0 && txt.length < 15
       }
       const rightIdx = typeof q.correctIndex === 'number' ? q.correctIndex : 0
-      return answers[q.number] !== rightIdx
+      return answers[q.number] !== undefined && answers[q.number] !== rightIdx
     })
     const mistakeMap = new Map<string, { tag: string; wrongNums: number[]; sampleTip: string }>()
     for (const wq of wrongQuestions) {
@@ -1412,7 +1444,12 @@ export function TopikTest() {
 
     let roadmapStage = ''
     let roadmapReason = ''
-    if (isTopik1) {
+    if (insufficientData) {
+      roadmapStage = 'Chưa đủ dữ liệu để đánh giá & xếp chặng'
+      roadmapReason = isTopik1
+        ? `Bạn mới hoàn thành ${totalAnswered}/${exam.questions.length} câu (${completionPct}% — bỏ trống ${totalUnanswered} câu). Hãy làm đầy đủ bài thi (tối thiểu 30% số câu) để HANGO đánh giá chính xác trình độ của bạn.`
+        : `Bạn mới hoàn thành ${totalAnswered}/${exam.questions.length} câu (${completionPct}% — bỏ trống ${totalUnanswered} câu). Hãy làm lại đầy đủ đề này để đánh giá chính xác, hoặc làm thử đề TOPIK I nếu đề TOPIK II đang quá sức.`
+    } else if (isTopik1) {
       if (scoreRatio < 0.4) {
         roadmapStage = 'Chặng 2: Sơ cấp 1 (1급) & Ôn lại Chặng 1 (Hangeul)'
         roadmapReason = 'Điểm hiện tại dưới ngưỡng Cấp 1 (80/200). Bạn nên củng cố lại từ vựng nền tảng, ngữ pháp sơ cấp (-아/어서, tiểu từ 에/에서) và luyện nghe hội thoại ngắn.'
@@ -1424,9 +1461,12 @@ export function TopikTest() {
         roadmapReason = 'Xuất sắc! Bạn đã đủ năng lực vượt qua TOPIK I Cấp 2. Bước tiếp theo là chinh phục Chặng 4 (Trung cấp 1) với từ vựng Hán-Hàn và đọc hiểu đoạn văn dài.'
       }
     } else {
-      if (scoreRatio < 0.4) {
+      if (scoreRatio < 0.2) {
+        roadmapStage = 'Chặng 2–3: Củng cố nền tảng Sơ cấp 1–2 (TOPIK I)'
+        roadmapReason = 'Điểm hiện tại dưới 60/300 cho thấy đề TOPIK II đang quá sức. Bạn nên củng cố lại từ vựng & ngữ pháp nền tảng ở Chặng 2–3 và thử sức với đề TOPIK I trước.'
+      } else if (scoreRatio < 0.4) {
         roadmapStage = 'Chặng 3–4: Củng cố Sơ cấp 2 & Trung cấp 1 (3급)'
-        roadmapReason = 'Hãy ôn lại ngữ pháp trung cấp và từ vựng Hán-Hàn ở Chặng 4 trước khi giải đề TOPIK II chuyên sâu.'
+        roadmapReason = 'Hãy ôn lại ngữ pháp trung cấp và từ vựng Hán-Hàn ở Chặng 3–4 để vượt ngưỡng TOPIK 3 (≥ 120/300 điểm) trước khi giải đề TOPIK II chuyên sâu.'
       } else if (scoreRatio < 0.65) {
         roadmapStage = 'Chặng 5: Trung cấp 2 (4급 - Luyện câu 51–53)'
         roadmapReason = 'Bạn đã có nền tảng TOPIK 3. Tập trung vào đọc hiểu tin tức, ngữ pháp văn viết và phân tích biểu đồ câu 53 ở Chặng 5.'
@@ -1437,17 +1477,27 @@ export function TopikTest() {
     }
 
     const focusTips: string[] = []
-    if (sectionTotals.listening.total > 0 && listenPct < 70) {
-      focusTips.push(`Ưu tiên luyện nghe hằng ngày (Nghe hiểu hiện đạt ${listenPct}%): nghe lại kịch bản từng câu và dùng chế độ "Nghe & Chọn" trong Lộ trình.`)
-    }
-    if (sectionTotals.reading.total > 0 && readPct < 70) {
-      focusTips.push(`Tăng cường đọc hiểu & từ vựng (Đọc hiểu hiện đạt ${readPct}%): ôn Flashcard SRS mỗi ngày 15–20 phút để tăng tốc độ đọc.`)
-    }
-    if (weaknesses.length > 0) {
-      focusTips.push(`Nhóm câu cần khắc phục trước: ${weaknesses.slice(0, 3).map((w) => w.tag).join(', ')}.`)
-    }
-    if (focusTips.length === 0) {
-      focusTips.push('Phong độ các kỹ năng đều rất đồng đều! Bạn có thể chuyển sang chặng tiếp theo hoặc thử sức với đề thi cấp cao hơn.')
+    if (insufficientData) {
+      focusTips.push(`Bạn còn bỏ trống ${totalUnanswered}/${exam.questions.length} câu — hãy bấm "Làm lại đề này" và cố gắng chọn đáp án cho tất cả các câu để hệ thống phân tích đúng điểm mạnh/yếu.`)
+      if (!isTopik1) {
+        focusTips.push('Nếu cảm thấy đề TOPIK II còn nhiều từ vựng mới, bạn nên thử sức với 1 đề TOPIK I trước để xác định chính xác chặng bắt đầu.')
+      }
+      if (wrongQuestions.length > 0) {
+        focusTips.push(`Trong ${totalAnswered} câu bạn đã chọn, có ${wrongQuestions.length} câu trả lời sai — xem chi tiết ở phần đối chiếu đáp án bên dưới.`)
+      }
+    } else {
+      if (sectionTotals.listening.total > 0 && listenPct < 70) {
+        focusTips.push(`Ưu tiên luyện nghe hằng ngày (Nghe hiểu hiện đạt ${listenPct}%): nghe lại kịch bản từng câu và dùng chế độ "Nghe & Chọn" trong Lộ trình.`)
+      }
+      if (sectionTotals.reading.total > 0 && readPct < 70) {
+        focusTips.push(`Tăng cường đọc hiểu & từ vựng (Đọc hiểu hiện đạt ${readPct}%): ôn Flashcard SRS mỗi ngày 15–20 phút để tăng tốc độ đọc.`)
+      }
+      if (weaknesses.length > 0) {
+        focusTips.push(`Nhóm câu cần khắc phục trước: ${weaknesses.slice(0, 3).map((w) => w.tag).join(', ')}.`)
+      }
+      if (focusTips.length === 0) {
+        focusTips.push('Phong độ các kỹ năng đều rất đồng đều! Bạn có thể chuyển sang chặng tiếp theo hoặc thử sức với đề thi cấp cao hơn.')
+      }
     }
 
     return (
@@ -1556,19 +1606,33 @@ export function TopikTest() {
               </div>
 
               <div className="mt-4 space-y-3 text-xs">
+                {insufficientData && (
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950">
+                    <p className="font-extrabold">
+                      ℹ️ Chưa đủ dữ liệu đánh giá toàn diện ({totalAnswered}/{exam.questions.length} câu đã làm · bỏ trống {totalUnanswered} câu)
+                    </p>
+                    <p className="mt-1 leading-relaxed text-amber-900">
+                      Hệ thống chỉ phân tích trên các nhóm câu bạn đã chọn đáp án và không gộp câu bỏ trống vào lỗi sai.
+                    </p>
+                  </div>
+                )}
+
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
                   <p className="font-extrabold text-emerald-900">✅ Điểm mạnh của bạn:</p>
                   {strengths.length > 0 ? (
                     <ul className="mt-1.5 space-y-1 text-emerald-900">
                       {strengths.map((s) => (
                         <li key={s.tag}>
-                          • <b>{s.tag}</b>: đúng {s.correct}/{s.total} câu ({s.percent}%)
+                          • <b>{s.tag}</b>: đúng {s.correct}/{insufficientData ? s.answered : s.total} câu{' '}
+                          ({insufficientData ? `${s.attemptedPercent}% câu đã làm` : `${s.percent}%`})
                         </li>
                       ))}
                     </ul>
                   ) : (
                     <p className="mt-1 text-emerald-800">
-                      Chưa có nhóm kỹ năng đạt ≥ 70%. Hãy luyện thêm các câu nền tảng bên dưới nhé!
+                      {insufficientData
+                        ? 'Bạn mới làm ít câu nên chưa đủ cơ sở xác định điểm mạnh.'
+                        : 'Chưa có nhóm kỹ năng đạt ≥ 70%. Hãy luyện thêm các câu nền tảng bên dưới nhé!'}
                     </p>
                   )}
                 </div>
@@ -1579,13 +1643,16 @@ export function TopikTest() {
                     <ul className="mt-1.5 space-y-1 text-amber-950">
                       {weaknesses.map((w) => (
                         <li key={w.tag}>
-                          • <b>{w.tag}</b>: đúng {w.correct}/{w.total} câu ({w.percent}%)
+                          • <b>{w.tag}</b>: đúng {w.correct}/{w.answered} câu đã làm
+                          {w.unanswered > 0 ? ` (bỏ trống ${w.unanswered} câu)` : ` (${w.percent}%)`}
                         </li>
                       ))}
                     </ul>
                   ) : (
                     <p className="mt-1 text-amber-900">
-                      Tuyệt vời! Tất cả các nhóm kỹ năng đều đạt từ 70% trở lên.
+                      {insufficientData
+                        ? 'Chưa có đủ câu đã trả lời để kết luận điểm yếu.'
+                        : 'Tuyệt vời! Tất cả các nhóm kỹ năng đều đạt từ 70% trở lên.'}
                     </p>
                   )}
                 </div>
@@ -1597,9 +1664,21 @@ export function TopikTest() {
                 <h3 className="text-base font-black text-slate-900">
                   🧭 Gợi ý Lộ trình học tiếp theo trên HANGO
                 </h3>
-                <div className="mt-3 rounded-xl border border-violet-300 bg-violet-50 p-3.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-violet-700">
-                    Chặng đề xuất dành cho bạn
+                <div
+                  className={cn(
+                    'mt-3 rounded-xl border p-3.5',
+                    insufficientData
+                      ? 'border-amber-300 bg-amber-50'
+                      : 'border-violet-300 bg-violet-50',
+                  )}
+                >
+                  <p
+                    className={cn(
+                      'text-[11px] font-bold uppercase tracking-wider',
+                      insufficientData ? 'text-amber-700' : 'text-violet-700',
+                    )}
+                  >
+                    {insufficientData ? 'Cần hoàn thành thêm bài thi' : 'Chặng đề xuất dành cho bạn'}
                   </p>
                   <p className="mt-1 text-sm font-black text-slate-900">{roadmapStage}</p>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-700">{roadmapReason}</p>

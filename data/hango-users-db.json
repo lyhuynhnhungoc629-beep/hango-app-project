@@ -17,8 +17,8 @@
       "totalStudyMinutes": 2,
       "learnedVocabCount": 1,
       "createdAt": "2026-11-12T15:05:22.987Z",
-      "lastLoginAt": "2026-12-15T06:35:19.942Z",
-      "updatedAt": "2026-12-15T06:35:19.942Z"
+      "lastLoginAt": "2026-12-17T01:44:19.887Z",
+      "updatedAt": "2026-12-17T01:44:19.887Z"
     },
     "MyaOaictDgSomIkD8YJL1uCiKA62": {
       "uid": "MyaOaictDgSomIkD8YJL1uCiKA62",
@@ -29,15 +29,15 @@
       "role": "student",
       "isRootAdmin": false,
       "locked": false,
-      "level": 11,
-      "xp": 2675,
-      "streak": 2,
-      "lastStudyDate": "2026-12-15",
-      "totalStudyMinutes": 137,
+      "level": 13,
+      "xp": 3115,
+      "streak": 1,
+      "lastStudyDate": "2026-12-17",
+      "totalStudyMinutes": 142,
       "learnedVocabCount": 49,
       "createdAt": "2026-11-12T15:23:41.252Z",
-      "lastLoginAt": "2026-12-14T17:48:10.747Z",
-      "updatedAt": "2026-12-14T17:51:40.334Z"
+      "lastLoginAt": "2026-12-17T01:47:27.674Z",
+      "updatedAt": "2026-12-17T02:12:34.091Z"
     },
     "usr_52aad2d411ca6d09acb0": {
       "uid": "usr_52aad2d411ca6d09acb0",
@@ -529,15 +529,15 @@
         "9": {
           "vocabId": "9",
           "KhoangCachNgay": 1,
-          "NgayOnTiepTheo": "2026-12-15T17:48:46.981Z",
+          "NgayOnTiepTheo": "2026-12-16T08:31:09.403Z",
           "NgayOnTiepTheoHienThi": "16/12/2026",
-          "SoLanLap": 0,
-          "HeSoGhiNho": 1.72,
-          "MucDoNho": "forgot",
-          "NgayOnGanNhat": "2026-12-14T17:48:46.981Z",
+          "SoLanLap": 1,
+          "HeSoGhiNho": 1.4,
+          "MucDoNho": "remember",
+          "NgayOnGanNhat": "2026-12-15T08:31:09.403Z",
           "wordKo": "가방",
           "meaning": "Cặp sách, túi xách",
-          "updatedAt": "2026-12-14T17:48:46.983Z"
+          "updatedAt": "2026-12-15T08:31:09.406Z"
         },
         "14": {
           "vocabId": "14",
@@ -594,41 +594,41 @@
         "20": {
           "vocabId": "20",
           "KhoangCachNgay": 1,
-          "NgayOnTiepTheo": "2026-12-15T17:48:47.582Z",
+          "NgayOnTiepTheo": "2026-12-16T08:31:08.120Z",
           "NgayOnTiepTheoHienThi": "16/12/2026",
-          "SoLanLap": 0,
-          "HeSoGhiNho": 1.62,
-          "MucDoNho": "forgot",
-          "NgayOnGanNhat": "2026-12-14T17:48:47.582Z",
+          "SoLanLap": 1,
+          "HeSoGhiNho": 1.72,
+          "MucDoNho": "remember",
+          "NgayOnGanNhat": "2026-12-15T08:31:08.120Z",
           "wordKo": "쓰다",
           "meaning": "Viết / Đắng / Đội (mũ)",
-          "updatedAt": "2026-12-14T17:48:47.584Z"
+          "updatedAt": "2026-12-15T08:31:08.123Z"
         },
         "26": {
           "vocabId": "26",
           "KhoangCachNgay": 1,
-          "NgayOnTiepTheo": "2026-12-15T17:48:34.540Z",
+          "NgayOnTiepTheo": "2026-12-16T08:31:06.561Z",
           "NgayOnTiepTheoHienThi": "16/12/2026",
-          "SoLanLap": 0,
-          "HeSoGhiNho": 2.02,
-          "MucDoNho": "forgot",
-          "NgayOnGanNhat": "2026-12-14T17:48:34.540Z",
+          "SoLanLap": 1,
+          "HeSoGhiNho": 2.12,
+          "MucDoNho": "remember",
+          "NgayOnGanNhat": "2026-12-15T08:31:06.561Z",
           "wordKo": "의자",
           "meaning": "Cái ghế",
-          "updatedAt": "2026-12-14T17:48:34.542Z"
+          "updatedAt": "2026-12-15T08:31:06.564Z"
         },
         "30": {
           "vocabId": "30",
           "KhoangCachNgay": 1,
-          "NgayOnTiepTheo": "2026-12-15T17:48:50.434Z",
+          "NgayOnTiepTheo": "2026-12-16T08:32:06.776Z",
           "NgayOnTiepTheoHienThi": "16/12/2026",
           "SoLanLap": 0,
-          "HeSoGhiNho": 1.62,
+          "HeSoGhiNho": 1.3,
           "MucDoNho": "forgot",
-          "NgayOnGanNhat": "2026-12-14T17:48:50.434Z",
+          "NgayOnGanNhat": "2026-12-15T08:32:06.776Z",
           "wordKo": "책",
           "meaning": "Quyển sách",
-          "updatedAt": "2026-12-14T17:48:50.436Z"
+          "updatedAt": "2026-12-15T08:32:06.778Z"
         },
         "31": {
           "vocabId": "31",
@@ -646,15 +646,15 @@
         "33": {
           "vocabId": "33",
           "KhoangCachNgay": 1,
-          "NgayOnTiepTheo": "2026-12-15T17:48:49.589Z",
+          "NgayOnTiepTheo": "2026-12-16T08:32:49.672Z",
           "NgayOnTiepTheoHienThi": "16/12/2026",
           "SoLanLap": 0,
-          "HeSoGhiNho": 2.16,
+          "HeSoGhiNho": 1.72,
           "MucDoNho": "forgot",
-          "NgayOnGanNhat": "2026-12-14T17:48:49.589Z",
+          "NgayOnGanNhat": "2026-12-15T08:32:49.672Z",
           "wordKo": "한글",
           "meaning": "Bảng chữ cái tiếng Hàn (Hangeul)",
-          "updatedAt": "2026-12-14T17:48:49.591Z"
+          "updatedAt": "2026-12-15T08:32:49.674Z"
         },
         "34": {
           "vocabId": "34",
@@ -814,29 +814,29 @@
         },
         "349": {
           "vocabId": "349",
-          "KhoangCachNgay": 3,
-          "NgayOnTiepTheo": "2026-12-17T17:41:07.488Z",
-          "NgayOnTiepTheoHienThi": "18/12/2026",
-          "SoLanLap": 2,
-          "HeSoGhiNho": 2.7,
-          "MucDoNho": "remember",
-          "NgayOnGanNhat": "2026-12-14T17:41:07.488Z",
+          "KhoangCachNgay": 1,
+          "NgayOnTiepTheo": "2026-12-16T08:32:06.817Z",
+          "NgayOnTiepTheoHienThi": "16/12/2026",
+          "SoLanLap": 0,
+          "HeSoGhiNho": 2.16,
+          "MucDoNho": "forgot",
+          "NgayOnGanNhat": "2026-12-15T08:32:06.817Z",
           "wordKo": "문제",
           "meaning": "Vấn đề, câu hỏi bài tập (Hán Hàn: 問題)",
-          "updatedAt": "2026-12-14T17:41:07.490Z"
+          "updatedAt": "2026-12-15T08:32:06.821Z"
         },
         "354": {
           "vocabId": "354",
-          "KhoangCachNgay": 3,
-          "NgayOnTiepTheo": "2026-12-17T17:41:07.575Z",
-          "NgayOnTiepTheoHienThi": "18/12/2026",
-          "SoLanLap": 2,
-          "HeSoGhiNho": 2.7,
-          "MucDoNho": "remember",
-          "NgayOnGanNhat": "2026-12-14T17:41:07.575Z",
+          "KhoangCachNgay": 1,
+          "NgayOnTiepTheo": "2026-12-16T08:31:54.807Z",
+          "NgayOnTiepTheoHienThi": "16/12/2026",
+          "SoLanLap": 0,
+          "HeSoGhiNho": 2.16,
+          "MucDoNho": "forgot",
+          "NgayOnGanNhat": "2026-12-15T08:31:54.807Z",
           "wordKo": "생각하다",
           "meaning": "Nghĩ, suy nghĩ (Hán Hàn: 生覺-)",
-          "updatedAt": "2026-12-14T17:41:07.577Z"
+          "updatedAt": "2026-12-15T08:31:54.809Z"
         },
         "355": {
           "vocabId": "355",
@@ -879,16 +879,16 @@
         },
         "383": {
           "vocabId": "383",
-          "KhoangCachNgay": 3,
-          "NgayOnTiepTheo": "2026-12-17T17:41:08.090Z",
-          "NgayOnTiepTheoHienThi": "18/12/2026",
-          "SoLanLap": 2,
-          "HeSoGhiNho": 2.7,
-          "MucDoNho": "remember",
-          "NgayOnGanNhat": "2026-12-14T17:41:08.090Z",
+          "KhoangCachNgay": 1,
+          "NgayOnTiepTheo": "2026-12-16T08:31:54.863Z",
+          "NgayOnTiepTheoHienThi": "16/12/2026",
+          "SoLanLap": 0,
+          "HeSoGhiNho": 2.16,
+          "MucDoNho": "forgot",
+          "NgayOnGanNhat": "2026-12-15T08:31:54.863Z",
           "wordKo": "다",
           "meaning": "Tất cả, hết, hoàn toàn (phó từ)",
-          "updatedAt": "2026-12-14T17:41:08.094Z"
+          "updatedAt": "2026-12-15T08:31:54.865Z"
         },
         "388": {
           "vocabId": "388",
@@ -944,42 +944,42 @@
         },
         "423": {
           "vocabId": "423",
-          "KhoangCachNgay": 3,
-          "NgayOnTiepTheo": "2026-12-17T17:41:10.165Z",
-          "NgayOnTiepTheoHienThi": "18/12/2026",
-          "SoLanLap": 2,
-          "HeSoGhiNho": 2.7,
-          "MucDoNho": "remember",
-          "NgayOnGanNhat": "2026-12-14T17:41:10.165Z",
+          "KhoangCachNgay": 1,
+          "NgayOnTiepTheo": "2026-12-16T08:31:54.893Z",
+          "NgayOnTiepTheoHienThi": "16/12/2026",
+          "SoLanLap": 0,
+          "HeSoGhiNho": 2.16,
+          "MucDoNho": "forgot",
+          "NgayOnGanNhat": "2026-12-15T08:31:54.893Z",
           "wordKo": "시작하다",
           "meaning": "Bắt đầu, khởi đầu (Hán Hàn: 始作-)",
-          "updatedAt": "2026-12-14T17:41:10.167Z"
+          "updatedAt": "2026-12-15T08:31:54.895Z"
         },
         "455": {
           "vocabId": "455",
-          "KhoangCachNgay": 3,
-          "NgayOnTiepTheo": "2026-12-17T17:41:10.320Z",
-          "NgayOnTiepTheoHienThi": "18/12/2026",
-          "SoLanLap": 2,
-          "HeSoGhiNho": 2.7,
-          "MucDoNho": "remember",
-          "NgayOnGanNhat": "2026-12-14T17:41:10.320Z",
+          "KhoangCachNgay": 1,
+          "NgayOnTiepTheo": "2026-12-16T08:31:42.143Z",
+          "NgayOnTiepTheoHienThi": "16/12/2026",
+          "SoLanLap": 0,
+          "HeSoGhiNho": 2.16,
+          "MucDoNho": "forgot",
+          "NgayOnGanNhat": "2026-12-15T08:31:42.143Z",
           "wordKo": "다르다",
           "meaning": "Khác, khác biệt (đối nghĩa với 같다)",
-          "updatedAt": "2026-12-14T17:41:10.322Z"
+          "updatedAt": "2026-12-15T08:31:42.146Z"
         },
         "456": {
           "vocabId": "456",
-          "KhoangCachNgay": 3,
-          "NgayOnTiepTheo": "2026-12-17T17:41:10.493Z",
-          "NgayOnTiepTheoHienThi": "18/12/2026",
-          "SoLanLap": 2,
-          "HeSoGhiNho": 2.7,
-          "MucDoNho": "remember",
-          "NgayOnGanNhat": "2026-12-14T17:41:10.493Z",
+          "KhoangCachNgay": 1,
+          "NgayOnTiepTheo": "2026-12-16T08:31:42.302Z",
+          "NgayOnTiepTheoHienThi": "16/12/2026",
+          "SoLanLap": 0,
+          "HeSoGhiNho": 2.16,
+          "MucDoNho": "forgot",
+          "NgayOnGanNhat": "2026-12-15T08:31:42.302Z",
           "wordKo": "모습",
           "meaning": "Dáng vẻ, diện mạo, hình bóng",
-          "updatedAt": "2026-12-14T17:41:10.496Z"
+          "updatedAt": "2026-12-15T08:31:42.306Z"
         },
         "460": {
           "vocabId": "460",
@@ -1009,16 +1009,16 @@
         },
         "469": {
           "vocabId": "469",
-          "KhoangCachNgay": 3,
-          "NgayOnTiepTheo": "2026-12-17T17:41:10.950Z",
-          "NgayOnTiepTheoHienThi": "18/12/2026",
-          "SoLanLap": 2,
-          "HeSoGhiNho": 2.7,
-          "MucDoNho": "remember",
-          "NgayOnGanNhat": "2026-12-14T17:41:10.950Z",
+          "KhoangCachNgay": 1,
+          "NgayOnTiepTheo": "2026-12-16T08:31:42.389Z",
+          "NgayOnTiepTheoHienThi": "16/12/2026",
+          "SoLanLap": 0,
+          "HeSoGhiNho": 2.16,
+          "MucDoNho": "forgot",
+          "NgayOnGanNhat": "2026-12-15T08:31:42.389Z",
           "wordKo": "방법",
           "meaning": "Phương pháp, cách thức (Hán Hàn: 方法)",
-          "updatedAt": "2026-12-14T17:41:10.951Z"
+          "updatedAt": "2026-12-15T08:31:42.391Z"
         },
         "470": {
           "vocabId": "470",
@@ -1048,29 +1048,29 @@
         },
         "480": {
           "vocabId": "480",
-          "KhoangCachNgay": 3,
-          "NgayOnTiepTheo": "2026-12-17T17:41:11.487Z",
-          "NgayOnTiepTheoHienThi": "18/12/2026",
-          "SoLanLap": 2,
-          "HeSoGhiNho": 2.7,
-          "MucDoNho": "remember",
-          "NgayOnGanNhat": "2026-12-14T17:41:11.487Z",
+          "KhoangCachNgay": 1,
+          "NgayOnTiepTheo": "2026-12-16T08:32:49.340Z",
+          "NgayOnTiepTheoHienThi": "16/12/2026",
+          "SoLanLap": 0,
+          "HeSoGhiNho": 2.16,
+          "MucDoNho": "forgot",
+          "NgayOnGanNhat": "2026-12-15T08:32:49.340Z",
           "wordKo": "갖다",
           "meaning": "Có, mang, sở hữu (dạng rút gọn của 가지다)",
-          "updatedAt": "2026-12-14T17:41:11.491Z"
+          "updatedAt": "2026-12-15T08:32:49.343Z"
         },
         "481": {
           "vocabId": "481",
-          "KhoangCachNgay": 3,
-          "NgayOnTiepTheo": "2026-12-17T17:41:11.653Z",
-          "NgayOnTiepTheoHienThi": "18/12/2026",
-          "SoLanLap": 2,
-          "HeSoGhiNho": 2.7,
-          "MucDoNho": "remember",
-          "NgayOnGanNhat": "2026-12-14T17:41:11.653Z",
+          "KhoangCachNgay": 1,
+          "NgayOnTiepTheo": "2026-12-16T08:32:06.712Z",
+          "NgayOnTiepTheoHienThi": "16/12/2026",
+          "SoLanLap": 0,
+          "HeSoGhiNho": 2.16,
+          "MucDoNho": "forgot",
+          "NgayOnGanNhat": "2026-12-15T08:32:06.712Z",
           "wordKo": "찾다",
           "meaning": "Tìm kiếm, tìm thấy, rút (tiền)",
-          "updatedAt": "2026-12-14T17:41:11.655Z"
+          "updatedAt": "2026-12-15T08:32:06.715Z"
         },
         "488": {
           "vocabId": "488",
@@ -1100,16 +1100,16 @@
         },
         "495": {
           "vocabId": "495",
-          "KhoangCachNgay": 3,
-          "NgayOnTiepTheo": "2026-12-17T17:41:12.125Z",
-          "NgayOnTiepTheoHienThi": "18/12/2026",
-          "SoLanLap": 2,
-          "HeSoGhiNho": 2.7,
-          "MucDoNho": "remember",
-          "NgayOnGanNhat": "2026-12-14T17:41:12.125Z",
+          "KhoangCachNgay": 1,
+          "NgayOnTiepTheo": "2026-12-16T08:32:49.565Z",
+          "NgayOnTiepTheoHienThi": "16/12/2026",
+          "SoLanLap": 0,
+          "HeSoGhiNho": 2.16,
+          "MucDoNho": "forgot",
+          "NgayOnGanNhat": "2026-12-15T08:32:49.565Z",
           "wordKo": "예술",
           "meaning": "Nghệ thuật (Hán Hàn: 藝術)",
-          "updatedAt": "2026-12-14T17:41:12.129Z"
+          "updatedAt": "2026-12-15T08:32:49.568Z"
         },
         "497": {
           "vocabId": "497",
@@ -1241,6 +1241,61 @@
       },
       "topikResults": [
         {
+          "examId": "topik-1-de-03",
+          "examTitle": "Đề thi chính thức TOPIK I - Kỳ 37 (Cấp 1, 2 · 70 câu)",
+          "score": 6,
+          "maxScore": 200,
+          "correctCount": 2,
+          "totalQuestions": 70,
+          "levelAchieved": "Chưa đạt cấp",
+          "durationSeconds": 60,
+          "submittedAt": "2026-12-17T02:12:34.091Z"
+        },
+        {
+          "examId": "topik-1-de-03",
+          "examTitle": "Đề thi chính thức TOPIK I - Kỳ 60 (Cấp 1, 2 · 70 câu)",
+          "score": 14,
+          "maxScore": 200,
+          "correctCount": 5,
+          "totalQuestions": 70,
+          "levelAchieved": "Chưa đạt cấp",
+          "durationSeconds": 76,
+          "submittedAt": "2026-12-17T02:07:23.538Z"
+        },
+        {
+          "examId": "topik-1-de-03",
+          "examTitle": "Đề thi chính thức TOPIK I - Kỳ 60 (Cấp 1, 2 · 70 câu)",
+          "score": 3,
+          "maxScore": 200,
+          "correctCount": 1,
+          "totalQuestions": 70,
+          "levelAchieved": "Chưa đạt cấp",
+          "durationSeconds": 60,
+          "submittedAt": "2026-12-17T01:52:00.742Z"
+        },
+        {
+          "examId": "topik-1-de-03",
+          "examTitle": "Đề thi chính thức TOPIK I - Kỳ 41 (Cấp 1, 2 · 70 câu)",
+          "score": 0,
+          "maxScore": 200,
+          "correctCount": 0,
+          "totalQuestions": 70,
+          "levelAchieved": "Chưa đạt cấp",
+          "durationSeconds": 60,
+          "submittedAt": "2026-12-15T09:12:07.553Z"
+        },
+        {
+          "examId": "topik-1-mxbxtffb",
+          "examTitle": "Đề thi chính thức TOPIK I - Kỳ 35 (Cấp 1 & 2 · 70 câu)",
+          "score": 6,
+          "maxScore": 200,
+          "correctCount": 2,
+          "totalQuestions": 70,
+          "levelAchieved": "Chưa đạt cấp",
+          "durationSeconds": 69,
+          "submittedAt": "2026-12-15T08:29:04.274Z"
+        },
+        {
           "examId": "topik-2-mwmdc7s5",
           "examTitle": "Đề thi thử TOPIK II - Đề số 02 (Học thuật, Kinh tế & Xã hội)",
           "score": 20,
@@ -1275,6 +1330,214 @@
         }
       ],
       "studyHistory": [
+        {
+          "id": "topik_1797473554091",
+          "type": "topik",
+          "title": "Nộp bài thi: Đề thi chính thức TOPIK I - Kỳ 37 (Cấp 1, 2 · 70 câu)",
+          "detail": "Điểm: 6/200 (2/70 câu đúng · Chưa đạt cấp)",
+          "xpEarned": 25,
+          "timestamp": "2026-12-17T02:12:34.091Z"
+        },
+        {
+          "id": "topik_1797473243538",
+          "type": "topik",
+          "title": "Nộp bài thi: Đề thi chính thức TOPIK I - Kỳ 60 (Cấp 1, 2 · 70 câu)",
+          "detail": "Điểm: 14/200 (5/70 câu đúng · Chưa đạt cấp)",
+          "xpEarned": 25,
+          "timestamp": "2026-12-17T02:07:23.538Z"
+        },
+        {
+          "id": "topik_1797472320745",
+          "type": "topik",
+          "title": "Nộp bài thi: Đề thi chính thức TOPIK I - Kỳ 60 (Cấp 1, 2 · 70 câu)",
+          "detail": "Điểm: 3/200 (1/70 câu đúng · Chưa đạt cấp)",
+          "xpEarned": 25,
+          "timestamp": "2026-12-17T01:52:00.742Z"
+        },
+        {
+          "id": "topik_1797325927554",
+          "type": "topik",
+          "title": "Nộp bài thi: Đề thi chính thức TOPIK I - Kỳ 41 (Cấp 1, 2 · 70 câu)",
+          "detail": "Điểm: 0/200 (0/70 câu đúng · Chưa đạt cấp)",
+          "xpEarned": 25,
+          "timestamp": "2026-12-15T09:12:07.553Z"
+        },
+        {
+          "id": "srs_1797323569674_33",
+          "type": "srs",
+          "title": "Ôn tập SRS: 한글 (Bảng chữ cái tiếng Hàn (Hangeul))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:32:49.674Z"
+        },
+        {
+          "id": "srs_1797323569568_495",
+          "type": "srs",
+          "title": "Ôn tập SRS: 예술 (Nghệ thuật (Hán Hàn: 藝術))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:32:49.568Z"
+        },
+        {
+          "id": "srs_1797323569343_480",
+          "type": "srs",
+          "title": "Ôn tập SRS: 갖다 (Có, mang, sở hữu (dạng rút gọn của 가지다))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:32:49.343Z"
+        },
+        {
+          "id": "srs_1797323526821_349",
+          "type": "srs",
+          "title": "Ôn tập SRS: 문제 (Vấn đề, câu hỏi bài tập (Hán Hàn: 問題))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:32:06.821Z"
+        },
+        {
+          "id": "srs_1797323526779_30",
+          "type": "srs",
+          "title": "Ôn tập SRS: 책 (Quyển sách)",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:32:06.778Z"
+        },
+        {
+          "id": "srs_1797323526715_481",
+          "type": "srs",
+          "title": "Ôn tập SRS: 찾다 (Tìm kiếm, tìm thấy, rút (tiền))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:32:06.715Z"
+        },
+        {
+          "id": "srs_1797323514895_423",
+          "type": "srs",
+          "title": "Ôn tập SRS: 시작하다 (Bắt đầu, khởi đầu (Hán Hàn: 始作-))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:54.895Z"
+        },
+        {
+          "id": "srs_1797323514865_383",
+          "type": "srs",
+          "title": "Ôn tập SRS: 다 (Tất cả, hết, hoàn toàn (phó từ))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:54.865Z"
+        },
+        {
+          "id": "srs_1797323514809_354",
+          "type": "srs",
+          "title": "Ôn tập SRS: 생각하다 (Nghĩ, suy nghĩ (Hán Hàn: 生覺-))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:54.809Z"
+        },
+        {
+          "id": "srs_1797323502391_469",
+          "type": "srs",
+          "title": "Ôn tập SRS: 방법 (Phương pháp, cách thức (Hán Hàn: 方法))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:42.391Z"
+        },
+        {
+          "id": "srs_1797323502306_456",
+          "type": "srs",
+          "title": "Ôn tập SRS: 모습 (Dáng vẻ, diện mạo, hình bóng)",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:42.306Z"
+        },
+        {
+          "id": "srs_1797323502146_455",
+          "type": "srs",
+          "title": "Ôn tập SRS: 다르다 (Khác, khác biệt (đối nghĩa với 같다))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:42.146Z"
+        },
+        {
+          "id": "srs_1797323473661_33",
+          "type": "srs",
+          "title": "Ôn tập SRS: 한글 (Bảng chữ cái tiếng Hàn (Hangeul))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:13.661Z"
+        },
+        {
+          "id": "srs_1797323472432_30",
+          "type": "srs",
+          "title": "Ôn tập SRS: 책 (Quyển sách)",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:12.431Z"
+        },
+        {
+          "id": "srs_1797323469406_9",
+          "type": "srs",
+          "title": "Ôn tập SRS: 가방 (Cặp sách, túi xách)",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:09.406Z"
+        },
+        {
+          "id": "srs_1797323468123_20",
+          "type": "srs",
+          "title": "Ôn tập SRS: 쓰다 (Viết / Đắng / Đội (mũ))",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:08.123Z"
+        },
+        {
+          "id": "srs_1797323466564_26",
+          "type": "srs",
+          "title": "Ôn tập SRS: 의자 (Cái ghế)",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:06.564Z"
+        },
+        {
+          "id": "srs_1797323462320_9",
+          "type": "srs",
+          "title": "Ôn tập SRS: 가방 (Cặp sách, túi xách)",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:02.320Z"
+        },
+        {
+          "id": "srs_1797323461615_9",
+          "type": "srs",
+          "title": "Ôn tập SRS: 가방 (Cặp sách, túi xách)",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:01.615Z"
+        },
+        {
+          "id": "srs_1797323461154_9",
+          "type": "srs",
+          "title": "Ôn tập SRS: 가방 (Cặp sách, túi xách)",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:31:01.154Z"
+        },
+        {
+          "id": "srs_1797323445631_9",
+          "type": "srs",
+          "title": "Ôn tập SRS: 가방 (Cặp sách, túi xách)",
+          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
+          "xpEarned": 15,
+          "timestamp": "2026-12-15T08:30:45.631Z"
+        },
+        {
+          "id": "topik_1797323344274",
+          "type": "topik",
+          "title": "Nộp bài thi: Đề thi chính thức TOPIK I - Kỳ 35 (Cấp 1 & 2 · 70 câu)",
+          "detail": "Điểm: 6/200 (2/70 câu đúng · Chưa đạt cấp)",
+          "xpEarned": 25,
+          "timestamp": "2026-12-15T08:29:04.274Z"
+        },
         {
           "id": "srs_1797270700334_4",
           "type": "srs",
@@ -1466,214 +1729,6 @@
           "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
           "xpEarned": 15,
           "timestamp": "2026-12-14T17:48:53.052Z"
-        },
-        {
-          "id": "srs_1797270532403_64",
-          "type": "srs",
-          "title": "Ôn tập SRS: 들어. (Nghe này. / Hãy lắng nghe.)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:52.403Z"
-        },
-        {
-          "id": "srs_1797270531819_61",
-          "type": "srs",
-          "title": "Ôn tập SRS: 잘 봐. (Hãy nhìn kỹ nhé.)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:51.819Z"
-        },
-        {
-          "id": "srs_1797270530436_30",
-          "type": "srs",
-          "title": "Ôn tập SRS: 책 (Quyển sách)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:50.436Z"
-        },
-        {
-          "id": "srs_1797270529591_33",
-          "type": "srs",
-          "title": "Ôn tập SRS: 한글 (Bảng chữ cái tiếng Hàn (Hangeul))",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:49.591Z"
-        },
-        {
-          "id": "srs_1797270529055_34",
-          "type": "srs",
-          "title": "Ôn tập SRS: 선생님 (Giáo viên, thầy/cô giáo)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:49.055Z"
-        },
-        {
-          "id": "srs_1797270527584_20",
-          "type": "srs",
-          "title": "Ôn tập SRS: 쓰다 (Viết / Đắng / Đội (mũ))",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:47.584Z"
-        },
-        {
-          "id": "srs_1797270526983_9",
-          "type": "srs",
-          "title": "Ôn tập SRS: 가방 (Cặp sách, túi xách)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:46.983Z"
-        },
-        {
-          "id": "srs_1797270520773_48",
-          "type": "srs",
-          "title": "Ôn tập SRS: 잘 가! (Tạm biệt! / Đi cẩn thận nhé!)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:40.773Z"
-        },
-        {
-          "id": "srs_1797270519961_48",
-          "type": "srs",
-          "title": "Học từ mới: 잘 가! (Tạm biệt! / Đi cẩn thận nhé!)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:39.961Z"
-        },
-        {
-          "id": "srs_1797270516853_35",
-          "type": "srs",
-          "title": "Ôn tập SRS: 학생 (Học sinh, sinh viên)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:36.853Z"
-        },
-        {
-          "id": "srs_1797270515418_19",
-          "type": "srs",
-          "title": "Ôn tập SRS: 아빠 (Bố, ba)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:35.418Z"
-        },
-        {
-          "id": "srs_1797270514542_26",
-          "type": "srs",
-          "title": "Ôn tập SRS: 의자 (Cái ghế)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:34.542Z"
-        },
-        {
-          "id": "srs_1797270512400_1",
-          "type": "srs",
-          "title": "Ôn tập SRS: 아이 (Trẻ em, em bé)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:32.400Z"
-        },
-        {
-          "id": "srs_1797270511009_1",
-          "type": "srs",
-          "title": "Ôn tập SRS: 아이 (Trẻ em, em bé)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:31.009Z"
-        },
-        {
-          "id": "srs_1797270510623_1",
-          "type": "srs",
-          "title": "Ôn tập SRS: 아이 (Trẻ em, em bé)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:30.623Z"
-        },
-        {
-          "id": "srs_1797270510187_1",
-          "type": "srs",
-          "title": "Ôn tập SRS: 아이 (Trẻ em, em bé)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:30.187Z"
-        },
-        {
-          "id": "srs_1797270509578_1",
-          "type": "srs",
-          "title": "Ôn tập SRS: 아이 (Trẻ em, em bé)",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:48:29.578Z"
-        },
-        {
-          "id": "srs_1797270072467_9",
-          "type": "srs",
-          "title": "Ôn tập SRS: 가방 (Cặp sách, túi xách)",
-          "detail": "Khoảng cách ôn: 3 ngày · Ôn tiếp: 18/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:41:12.467Z"
-        },
-        {
-          "id": "srs_1797270072280_497",
-          "type": "srs",
-          "title": "Ôn tập SRS: 못 (Không thể (phó từ bất khả năng đứng trước động từ))",
-          "detail": "Khoảng cách ôn: 3 ngày · Ôn tiếp: 18/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:41:12.280Z"
-        },
-        {
-          "id": "srs_1797270072129_495",
-          "type": "srs",
-          "title": "Ôn tập SRS: 예술 (Nghệ thuật (Hán Hàn: 藝術))",
-          "detail": "Khoảng cách ôn: 3 ngày · Ôn tiếp: 18/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:41:12.129Z"
-        },
-        {
-          "id": "srs_1797270071970_491",
-          "type": "srs",
-          "title": "Ôn tập SRS: 아직 (Vẫn, chưa (phó từ))",
-          "detail": "Khoảng cách ôn: 3 ngày · Ôn tiếp: 18/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:41:11.970Z"
-        },
-        {
-          "id": "srs_1797270071813_488",
-          "type": "srs",
-          "title": "Ôn tập SRS: 교육 (Giáo dục (Hán Hàn: 敎育))",
-          "detail": "Khoảng cách ôn: 3 ngày · Ôn tiếp: 18/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:41:11.813Z"
-        },
-        {
-          "id": "srs_1797270071656_481",
-          "type": "srs",
-          "title": "Ôn tập SRS: 찾다 (Tìm kiếm, tìm thấy, rút (tiền))",
-          "detail": "Khoảng cách ôn: 3 ngày · Ôn tiếp: 18/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:41:11.655Z"
-        },
-        {
-          "id": "srs_1797270071491_480",
-          "type": "srs",
-          "title": "Ôn tập SRS: 갖다 (Có, mang, sở hữu (dạng rút gọn của 가지다))",
-          "detail": "Khoảng cách ôn: 3 ngày · Ôn tiếp: 18/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:41:11.491Z"
-        },
-        {
-          "id": "srs_1797270071244_478",
-          "type": "srs",
-          "title": "Ôn tập SRS: 과정 (Quá trình, tiến trình, khóa học (Hán Hàn: 過程))",
-          "detail": "Khoảng cách ôn: 1 ngày · Ôn tiếp: 16/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:41:11.244Z"
-        },
-        {
-          "id": "srs_1797270071114_470",
-          "type": "srs",
-          "title": "Ôn tập SRS: 새롭다 (Mới mẻ, mới lạ (đối nghĩa với 낡다, 오래되다))",
-          "detail": "Khoảng cách ôn: 3 ngày · Ôn tiếp: 18/12/2026",
-          "xpEarned": 15,
-          "timestamp": "2026-12-14T17:41:11.114Z"
         }
       ],
       "placementResult": {
